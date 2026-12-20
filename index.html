@@ -355,6 +355,10 @@
       #tutModal > div { max-height: calc(var(--app-h, 100dvh) - 16px); border-radius: 22px; }
       .hud-pill { padding-top: 3px; padding-bottom: 3px; }
     }
+    #mobileCamControls { display: none; }
+    @media (pointer: coarse), (max-width: 900px) {
+      #mobileCamControls.cam-visible { display: flex; }
+    }
     @media (orientation: landscape) and (max-height: 520px) {
       .safe-top { top: max(6px, env(safe-area-inset-top)); }
       #topHud .hud-stats { transform: scale(0.86); transform-origin: top left; }
@@ -814,14 +818,22 @@
       </div>
     </div>
     <div class="p-3">
-      <div id="buildPopupTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2.5">
-        <button id="tabCrops" class="build-tab cartoon-btn py-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">🌱 Грядки</button>
-        <button id="tabBldgs" class="build-tab cartoon-btn py-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">🏠 Постройки</button>
-        <button id="tabAuto" class="build-tab cartoon-btn py-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">⚙️ Авто</button>
-        <button id="tabDecor" class="build-tab cartoon-btn py-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">🌸 Декор</button>
+      <div id="buildPopupTabs" class="flex flex-wrap gap-1.5 mb-2.5">
+        <button id="tabCrops" class="build-tab flex-1 min-w-[82px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🌱 Грядки</button>
+        <button id="tabBldgs" class="build-tab flex-1 min-w-[92px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🏠 Постройки</button>
+        <button id="tabProd" class="build-tab flex-1 min-w-[106px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🏭 Производство</button>
+        <button id="tabAuto" class="build-tab flex-1 min-w-[74px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">⚙️ Авто</button>
+        <button id="tabDecor" class="build-tab flex-1 min-w-[78px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🌸 Декор</button>
       </div>
       <div id="buildChoices" class="scroll-touch space-y-1.5 max-h-[42dvh] sm:max-h-[268px] overflow-y-auto pr-0.5"></div>
     </div>
+  </div>
+
+  <!-- MOBILE TOUCH CAMERA ROTATE PILL (one-handed smooth orbit + 45° tap snap) -->
+  <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(12px, env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right));">
+    <button id="btnCamRotL" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру влево" aria-label="Повернуть камеру влево">↶</button>
+    <button id="btnCamRotReset" type="button" class="w-8 h-10 rounded-xl bg-[#fffaf0] active:scale-95 border-2 border-[#e0c38e] text-[#7c3f14] font-black text-xs flex items-center justify-center cursor-pointer" title="Сбросить ракурс" aria-label="Сбросить ракурс">🧭</button>
+    <button id="btnCamRotR" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру вправо" aria-label="Повернуть камеру вправо">↷</button>
   </div>
 
   <!-- MOVE MODE FLOATING PILL -->
@@ -1680,14 +1692,14 @@
         { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,750,2400,7200],      bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
         { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 140,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,750,2100,5800],      siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
         { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 260,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1300,3800,10500],    cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к урожаю.' },
-        { id: 'coop',       cat: 'bldgs', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,1600,4600,13000],    cycleSec: 120,  reward: 19,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 19$).' },
-        { id: 'pigsty',     cat: 'bldgs', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 680,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,2200,5800,15000],    cycleSec: 180,  reward: 38,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 38$).' },
-        { id: 'apiary',     cat: 'bldgs', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3600,9800,26000],    cycleSec: 240,  reward: 46,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 46$).' },
+        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,1600,4600,13000],    cycleSec: 120,  reward: 19,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 19$).' },
+        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 680,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,2200,5800,15000],    cycleSec: 180,  reward: 38,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 38$).' },
+        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3600,9800,26000],    cycleSec: 240,  reward: 46,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 46$).' },
         { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 1850, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,4800,12500,32000],   fieldSpeed: 0.15,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +15% за ур.' },
-        { id: 'cowbarn',    cat: 'bldgs', name: 'Коровник',     emoji: '🐄', size: 2, cost: 3400, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,8500,22000,58000],   cycleSec: 480,  reward: 95,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 95$).' },
-        { id: 'bakery',     cat: 'bldgs', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 5200, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,12500,31000,78000],  cycleSec: 600,  reward: 142, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 142$).' },
-        { id: 'cheese',     cat: 'bldgs', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 6800, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,16000,40000,98000],  cycleSec: 720,  reward: 185, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 185$).' },
-        { id: 'mill',       cat: 'bldgs', name: 'Мельница',     emoji: '💨', size: 2, cost: 8200, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,19000,48000,120000], cycleSec: 810,  reward: 228, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 228$).' },
+        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 3400, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,8500,22000,58000],   cycleSec: 480,  reward: 95,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 95$).' },
+        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 5200, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,12500,31000,78000],  cycleSec: 600,  reward: 142, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 142$).' },
+        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 6800, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,16000,40000,98000],  cycleSec: 720,  reward: 185, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 185$).' },
+        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 8200, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,19000,48000,120000], cycleSec: 810,  reward: 228, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 228$).' },
 
         // --- AUTOMATION (3, ZERO Energy Cost, Per-Field Limits) ---
         { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2400,6500,16500],    autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
@@ -4662,7 +4674,7 @@
             const strawMat = smat(0xf2cb5c);
             const fenceWood = tmat(H_TEX.oakWood, 0xe8c391);
             const darkWood = tmat(H_TEX.oakWood, 0xa8764a);
-            const roofMat = tmat(H_TEX.shingle, 0xffffff);
+            const roofMat = tmat(H_TEX.shingleOrange, 0xffffff);
 
             // Earthen paddock base + glossy mud-wallow puddle
             const yard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.24), yardMat));
@@ -4719,50 +4731,128 @@
             const bWater = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 10), smat(0x38bdf8));
             bWater.position.set(-0.84, 0.29, 0.72); inner.add(bWater);
 
-            // Sculpted 3D Rosy-Pink Pigs helper
-            function make3DPig(sc = 1.0, tint = 0xf9a8b8) {
+            // Realistic Anatomical 3D Farm Pigs with articulated head (rooting/sniffing), floppy ears, wagging curly tail & 4 walking legs
+            function make3DPig(sc = 1.0, tint = 0xeeb7a7, muddy = false) {
               const pg = new THREE.Group();
-              const pink = smat(tint), snoutCol = smat(0xf472b6), hoofCol = smat(0x573b2c), eyeCol = smat(0x1c1917);
-              const body = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), pink));
-              body.scale.set(1.0, 0.88, 1.32); body.position.set(0, 0.28, 0); body.castShadow = true; pg.add(body);
-              const head = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), pink));
-              head.position.set(0, 0.34, 0.28); head.castShadow = true; pg.add(head);
-              const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.09, 10), snoutCol);
-              snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.31, 0.44); pg.add(snout);
-              [-0.025, 0.025].forEach(nx => {
-                const nos = new THREE.Mesh(new THREE.SphereGeometry(0.014, 5, 5), hoofCol);
-                nos.position.set(nx, 0.31, 0.49); pg.add(nos);
-                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 5), eyeCol);
-                eye.position.set(nx * 3.1, 0.39, 0.4); pg.add(eye);
+              const skin = smat(tint);
+              const skinDark = smat(muddy ? 0xd49b89 : 0xe0a291);
+              const snoutCol = smat(0xdf8f84);
+              const earInner = smat(0xd98a82);
+              const hoofCol = smat(0x3e2723);
+              const eyeCol = smat(0x1c1917);
+              const glintCol = smat(0xffffff);
+              const mudSpotCol = smat(0x7c5338);
+
+              // Sculpted torso group (chest + elongated barrel + rounded hindquarters + thick neck)
+              const torso = new THREE.Group();
+              const barrel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.19, 0.34, 14), skin));
+              barrel.rotation.x = Math.PI / 2; barrel.scale.set(0.96, 1.0, 1.02);
+              barrel.position.set(0, 0.31, 0); barrel.castShadow = true; torso.add(barrel);
+              const chest = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.185, 12, 10), skin));
+              chest.scale.set(0.95, 0.98, 0.92); chest.position.set(0, 0.315, 0.16); chest.castShadow = true; torso.add(chest);
+              const rump = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), skin));
+              rump.scale.set(0.98, 0.97, 0.96); rump.position.set(0, 0.31, -0.17); rump.castShadow = true; torso.add(rump);
+              // Subtle lower belly fullness
+              const belly = new THREE.Mesh(new THREE.SphereGeometry(0.165, 10, 8), skinDark);
+              belly.scale.set(0.92, 0.72, 1.35); belly.position.set(0, 0.22, 0); torso.add(belly);
+              if (muddy) {
+                const mudPatch = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mudSpotCol);
+                mudPatch.scale.set(1.1, 0.55, 1.3); mudPatch.position.set(-0.07, 0.21, 0.04); torso.add(mudPatch);
+              }
+              // Muscular neck bridging torso to articulated head
+              const neck = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.155, 0.16, 10), skin));
+              neck.rotation.x = Math.PI / 2 - 0.18; neck.position.set(0, 0.33, 0.27); torso.add(neck);
+              pg.add(torso);
+
+              // Articulated Head Group (pivots at neck for realistic rooting, sniffing & looking around)
+              const headGrp = new THREE.Group();
+              headGrp.position.set(0, 0.33, 0.31);
+              const cranium = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), skin));
+              cranium.scale.set(0.96, 0.94, 1.12); cranium.position.set(0, 0.02, 0.06); cranium.castShadow = true; headGrp.add(cranium);
+              // Full cheeks / jowls
+              [-0.08, 0.08].forEach(cx => {
+                const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skinDark);
+                cheek.scale.set(0.9, 0.85, 1.0); cheek.position.set(cx, -0.04, 0.07); headGrp.add(cheek);
               });
-              [-0.12, 0.12].forEach(ex => {
-                const ear = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.12, 5), snoutCol);
-                ear.position.set(ex, 0.47, 0.28); ear.rotation.z = ex < 0 ? 0.55 : -0.55; ear.rotation.x = 0.35; pg.add(ear);
+              // Tapered muzzle bridge + realistic flattened oval snout disc
+              const muzzle = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.105, 0.13, 10), skin));
+              muzzle.rotation.x = Math.PI / 2 + 0.12; muzzle.scale.set(1.08, 1.0, 0.88);
+              muzzle.position.set(0, -0.02, 0.19); headGrp.add(muzzle);
+              const snoutDisc = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.042, 12), snoutCol));
+              snoutDisc.rotation.x = Math.PI / 2 + 0.08; snoutDisc.scale.set(1.16, 1.0, 0.84);
+              snoutDisc.position.set(0, -0.032, 0.255); headGrp.add(snoutDisc);
+              // Nostrils & realistic eyes with specular glint
+              [-0.024, 0.024].forEach(nx => {
+                const nos = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 5), hoofCol);
+                nos.scale.set(0.85, 1.2, 0.6); nos.position.set(nx, -0.03, 0.278); headGrp.add(nos);
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 7, 6), eyeCol);
+                eye.position.set(nx * 3.8, 0.055, 0.155); headGrp.add(eye);
+                const glint = new THREE.Mesh(new THREE.SphereGeometry(0.006, 5, 4), glintCol);
+                glint.position.set(nx * 3.8 + (nx > 0 ? 0.005 : -0.005), 0.062, 0.171); headGrp.add(glint);
               });
-              const tail = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.015, 6, 10), snoutCol);
-              tail.position.set(0, 0.32, -0.32); pg.add(tail);
-              [[-0.11, 0.16], [0.11, 0.16], [-0.11, -0.16], [0.11, -0.16]].forEach(([lx, lz]) => {
-                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.16, 7), pink);
-                leg.position.set(lx, 0.11, lz); pg.add(leg);
-                const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.04, 0.04, 7), hoofCol);
-                hoof.position.set(lx, 0.02, lz); pg.add(hoof);
+              // Realistic forward-folded floppy farm pig ears
+              [-1, 1].forEach(side => {
+                const earGrp = new THREE.Group();
+                earGrp.position.set(side * 0.105, 0.125, 0.05);
+                const earBase = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.022, 0.125), skinDark));
+                earBase.position.set(side * 0.02, -0.01, 0.04);
+                earGrp.add(earBase);
+                const earTip = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.016, 0.07), earInner);
+                earTip.position.set(side * 0.022, -0.018, 0.055);
+                earGrp.add(earTip);
+                earGrp.rotation.x = 0.52;
+                earGrp.rotation.z = side * -0.48;
+                earGrp.rotation.y = side * -0.18;
+                headGrp.add(earGrp);
               });
+              pg.add(headGrp);
+
+              // Articulated Curly Tail Group (wags!)
+              const tailGrp = new THREE.Group();
+              tailGrp.position.set(0, 0.34, -0.345);
+              const tailCurl = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.013, 6, 12, Math.PI * 1.65), snoutCol);
+              tailCurl.position.set(0, 0.01, -0.025);
+              tailCurl.rotation.y = Math.PI / 2;
+              tailGrp.add(tailCurl);
+              pg.add(tailGrp);
+
+              // Articulated 4-Leg Stance (muscular upper leg + slim shank + cloven hoof)
+              const legs = [];
+              [[-0.095, 0.155], [0.095, 0.155], [-0.095, -0.165], [0.095, -0.165]].forEach(([lx, lz]) => {
+                const legGrp = new THREE.Group();
+                legGrp.position.set(lx, 0.21, lz);
+                const thigh = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.04, 0.11, 8), skin));
+                thigh.position.y = -0.045; thigh.castShadow = true; legGrp.add(thigh);
+                const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.03, 0.10, 7), muddy ? mudSpotCol : skinDark);
+                shank.position.y = -0.135; legGrp.add(shank);
+                const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.042, 7), hoofCol);
+                hoof.position.y = -0.19; legGrp.add(hoof);
+                pg.add(legGrp);
+                legs.push(legGrp);
+              });
+
               pg.scale.setScalar(sc);
-              return pg;
+              return { root: pg, torso, head: headGrp, tail: tailGrp, legs };
             }
+
+            meta.pigs = [];
             const pigCount = Math.min(3, 1 + lvl);
             const pigSpots = [
-              [-0.34, 0.38, 0.65, 1.0,  0xf9a8b8],
-              [ 0.42, 0.18, -0.85, 0.92, 0xfbcfe8],
-              [ 0.12, -0.35, 0.2, 0.86, 0xf4a2b8]
+              [-0.32, 0.34, 0.65, 1.02, 0xeeb7a7, true],
+              [ 0.42, 0.22, -0.95, 0.94, 0xf2c6b8, false],
+              [ 0.08, -0.28, 0.25, 0.88, 0xe6aa98, false]
             ];
             for (let i = 0; i < pigCount; i++) {
-              const [px, pz, prot, psc, pcol] = pigSpots[i];
-              const pig = make3DPig(psc, pcol);
-              pig.position.set(px, 0.08, pz);
-              pig.rotation.y = prot;
-              inner.add(pig);
-              meta.critters.push({ mesh: pig, baseY: 0.08, phase: i * 2.1 });
+              const [px, pz, prot, psc, pcol, muddy] = pigSpots[i];
+              const pigObj = make3DPig(psc, pcol, muddy);
+              pigObj.root.position.set(px, 0.08, pz);
+              pigObj.root.rotation.y = prot;
+              inner.add(pigObj.root);
+              meta.pigs.push({
+                ...pigObj,
+                baseX: px, baseZ: pz, baseRot: prot,
+                phase: i * 2.25
+              });
             }
           } else if (type === 'apiary') {
             // Wooden painted beehives with pitched shingled lids & wildflower patch
@@ -5134,34 +5224,83 @@
             const wRidge = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.10, 0.12), smat(0x7c2d12)));
             wRidge.position.set(0, 2.38, 0); inner.add(wRidge);
           } else if (type === 'fountain') {
-            // Two-Tier Sculpted Marble Fountain with shimmering water, 4 arched streams & animated spray crown
-            const marble = tmat(H_TEX.stone, 0xfafaf9), waterM = new THREE.MeshBasicMaterial({ map: T2D.water });
-            const step = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.18, 0.14, 16), tmat(H_TEX.stone, 0xe7e5e4)));
-            step.position.y = 0.07; inner.add(step);
-            const basin = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.04, 0.34, 16), marble));
-            basin.position.y = 0.28; basin.castShadow = true; inner.add(basin);
-            const rimB = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.07, 8, 18), marble));
-            rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.45; inner.add(rimB);
-            const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.08, 16), waterM);
-            pool.position.y = 0.42; inner.add(pool);
-            const col = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, 1.12, 12), marble));
-            col.position.y = 0.94; col.castShadow = true; inner.add(col);
-            const midB = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.30, 0.22, 14), marble));
-            midB.position.y = 1.24; inner.add(midB);
-            const midWat = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.06, 12), waterM);
-            midWat.position.y = 1.34; inner.add(midWat);
-            const topSpire = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.20, 0.44, 10), marble));
-            topSpire.position.y = 1.56; inner.add(topSpire);
-            // 4 graceful water arcs falling into the main basin
+            // Ornate 3-Tier Carved Marble Park Fountain with Bronze Spouts & Live Animated Water Cascades + Ripples
+            const marble = tmat(H_TEX.stone, 0xfafaf9), marbleWarm = tmat(H_TEX.stone, 0xe7e5e4), bronze = smat(0xb45309), goldTrim = smat(0xd97706);
+            const waterM = new THREE.MeshBasicMaterial({ map: T2D.water, color: 0x7dd3fc });
+            // Octagonal stepped stone plinth
+            const step = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.22, 0.14, 8), marbleWarm));
+            step.position.y = 0.07; step.receiveShadow = true; inner.add(step);
+            // Sculpted octagonal lower basin + carved rim + 8 corner pilasters
+            const basin = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.04, 0.34, 8), marble));
+            basin.position.y = 0.30; basin.castShadow = true; basin.receiveShadow = true; inner.add(basin);
+            const rimB = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.075, 8, 16), marble));
+            rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.47; inner.add(rimB);
+            for (let i = 0; i < 8; i++) {
+              const a = (i * Math.PI) / 4;
+              const pil = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.38, 0.14), marbleWarm));
+              pil.position.set(Math.cos(a) * 0.99, 0.31, Math.sin(a) * 0.99);
+              pil.rotation.y = -a; inner.add(pil);
+            }
+            // Lower shimmering pool
+            const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.89, 0.89, 0.08, 16), waterM);
+            pool.position.y = 0.43; inner.add(pool);
+            // Fluted central pedestal with base collar & capital
+            const colFoot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.18, 12), marbleWarm));
+            colFoot.position.y = 0.52; inner.add(colFoot);
+            const col = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.27, 0.86, 12), marble));
+            col.position.y = 0.96; col.castShadow = true; inner.add(col);
+            const colRing = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 6, 12), bronze));
+            colRing.rotation.x = Math.PI / 2; colRing.position.y = 0.96; inner.add(colRing);
+            // Wide carved middle bowl + bronze spouts
+            const midB = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.24, 0.24, 14), marble));
+            midB.position.y = 1.26; midB.castShadow = true; inner.add(midB);
+            const midRim = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.61, 0.048, 8, 16), marbleWarm));
+            midRim.rotation.x = Math.PI / 2; midRim.position.y = 1.38; inner.add(midRim);
+            const midWat = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 14), waterM);
+            midWat.position.y = 1.36; inner.add(midWat);
             for (let i = 0; i < 4; i++) {
               const a = (i * Math.PI) / 2;
-              const arc = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.032, 6, 12, Math.PI * 0.72), smat(0x7dd3fc));
-              arc.position.set(Math.cos(a) * 0.38, 1.16, Math.sin(a) * 0.38);
-              arc.rotation.y = -a; arc.rotation.z = -0.35; inner.add(arc);
+              const spout = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.14, 6), bronze));
+              spout.rotation.z = Math.PI / 2; spout.rotation.y = -a;
+              spout.position.set(Math.cos(a) * 0.62, 1.33, Math.sin(a) * 0.62);
+              inner.add(spout);
             }
-            const jet = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 8), smat(0xbae6fd));
-            jet.scale.set(1.1, 1.35, 1.1); jet.position.y = 1.92; inner.add(jet);
-            meta.critters.push({ mesh: jet, baseY: 1.90, phase: 0.4 });
+            // Upper chalice stem + small top bowl + bronze finial nozzle (no bouncing egg!)
+            const upperStem = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, 0.36, 10), marble));
+            upperStem.position.y = 1.54; inner.add(upperStem);
+            const topBowl = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.12, 0.14, 12), marble));
+            topBowl.position.y = 1.72; inner.add(topBowl);
+            const topWat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 10), waterM);
+            topWat.position.y = 1.78; inner.add(topWat);
+            const finialBase = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, 0.18, 8), bronze));
+            finialBase.position.y = 1.87; inner.add(finialBase);
+            const finialTip = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.14, 8), goldTrim));
+            finialTip.position.y = 2.01; inner.add(finialTip);
+            // Live animated water droplets (upper crown jets + lower 4-spout cascades) & expanding water ripples
+            const fDropMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.90 });
+            const fFoamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
+            const fDropGeo = new THREE.SphereGeometry(0.048, 6, 5);
+            const upperDrops = [];
+            for (let ui = 0; ui < 12; ui++) {
+              const dm = new THREE.Mesh(fDropGeo, fDropMat);
+              inner.add(dm);
+              upperDrops.push({ mesh: dm, ang: (ui % 4) * (Math.PI / 2) + Math.PI / 4, phase: ui / 12 });
+            }
+            const lowerDrops = [];
+            for (let li = 0; li < 16; li++) {
+              const dm = new THREE.Mesh(fDropGeo, fDropMat);
+              inner.add(dm);
+              lowerDrops.push({ mesh: dm, ang: (li % 4) * (Math.PI / 2), phase: li / 16 });
+            }
+            const ripples = [];
+            for (let ri = 0; ri < 3; ri++) {
+              const rp = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.24, 18), fFoamMat.clone());
+              rp.rotation.x = -Math.PI / 2;
+              rp.position.y = 0.478;
+              inner.add(rp);
+              ripples.push({ mesh: rp, phase: ri / 3 });
+            }
+            meta.fountainAnim = { upperDrops, lowerDrops, ripples, pool, midWat };
           } else if (type === 'statue') {
             // Stepped Marble Pedestal with Golden Plaque + Sculpted Golden Harvest Farmer Statue holding a Sheaf of Wheat
             const marble = tmat(H_TEX.stone, 0xfafaf9), goldM = smat(0xfacc15), goldHi = smat(0xfde047);
@@ -5438,7 +5577,7 @@
         tutRing.visible = false;
       }
       function enterGameFromMenu() {
-        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera();
+        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _mcc = document.getElementById('mobileCamControls'); if (_mcc) _mcc.classList.add('cam-visible');
         SFX.unlock();
         SFX.ui();
         if (!BGM.muted) BGM.start();
@@ -6107,6 +6246,7 @@
         document.getElementById('buildPopupTabs').classList.remove('hidden');
         document.getElementById('tabCrops').classList.toggle('tab-active', activeBuildCat === 'crops');
         document.getElementById('tabBldgs').classList.toggle('tab-active', activeBuildCat === 'bldgs');
+        document.getElementById('tabProd').classList.toggle('tab-active', activeBuildCat === 'prod');
         document.getElementById('tabAuto').classList.toggle('tab-active', activeBuildCat === 'auto');
         document.getElementById('tabDecor').classList.toggle('tab-active', activeBuildCat === 'decor');
         const filterCat = activeBuildCat === 'crops' ? 'plots' : activeBuildCat;
@@ -6123,7 +6263,7 @@
           const atLimit = Boolean(maxCap && builtCnt >= maxCap);
           const locked = tutBlocked || S.level < it.reqLvl;
           const can = !locked && !atLimit && (isGem ? S.gems >= actualCost : S.gold >= actualCost);
-          const sizeBadge = it.cat === 'bldgs' ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-md ${(it.size || 1) >= 2 ? 'bg-amber-200/90 text-amber-950' : 'bg-slate-200/90 text-slate-700'} font-black">${(it.size || 1) >= 2 ? '2×2' : '1×1'}</span>` : '';
+          const sizeBadge = (it.cat === 'bldgs' || it.cat === 'prod') ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-md ${(it.size || 1) >= 2 ? 'bg-amber-200/90 text-amber-950' : 'bg-slate-200/90 text-slate-700'} font-black">${(it.size || 1) >= 2 ? '2×2' : '1×1'}</span>` : '';
           const limitBadge = maxCap ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-md ${atLimit ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'} font-black">${builtCnt}/${maxCap}</span>` : '';
           const priceHtml = atLimit
             ? `<span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700">Лимит</span>`
@@ -6346,6 +6486,7 @@
 
       document.getElementById('tabCrops').addEventListener('click', () => { activeBuildCat = 'crops'; SFX.plant(); renderBuildChoices(); });
       document.getElementById('tabBldgs').addEventListener('click', () => { activeBuildCat = 'bldgs'; SFX.plant(); renderBuildChoices(); });
+      document.getElementById('tabProd').addEventListener('click', () => { activeBuildCat = 'prod'; SFX.plant(); renderBuildChoices(); });
       document.getElementById('tabAuto').addEventListener('click', () => { activeBuildCat = 'auto'; SFX.plant(); renderBuildChoices(); });
       document.getElementById('tabDecor').addEventListener('click', () => { activeBuildCat = 'decor'; SFX.plant(); renderBuildChoices(); });
       function closeBuildPopup() { activeBuildHit = null; document.getElementById('buildPopup').classList.add('hidden'); }
@@ -6611,10 +6752,15 @@
       });
 
       // --- INTERACTIVE BARN BUILDING MODAL (АМБАР И ФАСОВКА) ---
+      const BARN_PACK_ICONS = {
+        breakfast: `<svg viewBox="0 0 40 40" class="w-9 h-9 shrink-0 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-100 p-1 shadow-sm" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><path d="M12 22c0-4.5 3.5-7 7.5-7 3.2 0 5.5 1.8 6.8 4.4 1.2 2.4.7 6.2-2.2 7.6-3.1 1.5-8.4 1.2-10.6-1.2-1-.9-1.5-2.3-1.5-3.8z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/><circle cx="19.5" cy="21.5" r="4.3" fill="#f59e0b"/><circle cx="18.2" cy="20.2" r="1.4" fill="#fef08a"/><path d="M28 11c2.5 1 4 3.5 3.5 6.5-2.8-.3-4.6-2.2-5-5.2" fill="#eab308" stroke="#a16207" stroke-width="1.2"/></svg>`,
+        village: `<svg viewBox="0 0 40 40" class="w-9 h-9 shrink-0 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-lime-50 to-amber-100 p-1 shadow-sm" aria-hidden="true"><path d="M12 19c0-5 3.6-9 8-9s8 4 8 9" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="15" cy="19" rx="4.2" ry="3.2" fill="#b45309" stroke="#78350f" stroke-width="1.1"/><path d="M21 14l6 6-3 3-6-6z" fill="#f97316" stroke="#c2410c" stroke-width="1.1"/><path d="M25.5 12.5c1.5-.8 3.2-.5 4 .8-1.5.9-3 .8-4-.8z" fill="#16a34a"/><path d="M7 20h26l-3 12a3 3 0 0 1-2.9 2.3H12.9A3 3 0 0 1 10 32L7 20z" fill="#d97706" stroke="#78350f" stroke-width="1.8"/><path d="M9 24.5h22M10.5 29h19M15 20v14M25 20v14" stroke="#92400e" stroke-width="1.3"/></svg>`,
+        gourmet: `<svg viewBox="0 0 40 40" class="w-9 h-9 shrink-0 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-rose-100 p-1 shadow-sm" aria-hidden="true"><rect x="7" y="16" width="26" height="17" rx="3.5" fill="#92400e" stroke="#451a03" stroke-width="1.8"/><rect x="17.5" y="16" width="5" height="17" fill="#f59e0b"/><rect x="7" y="22.5" width="26" height="4" fill="#f59e0b"/><ellipse cx="14" cy="14" rx="5.2" ry="3.6" fill="#5c3d2e" stroke="#291710" stroke-width="1.2"/><rect x="12.6" y="15" width="2.8" height="3.2" rx="1" fill="#ede0d4"/><ellipse cx="26.5" cy="13.5" rx="3.8" ry="4.6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/><path d="M20 16c-2.5-3.5-6-3-5.2-.6.6 1.8 3.2 1.8 5.2.6zm0 0c2.5-3.5 6-3 5.2-.6-.6 1.8-3.2 1.8-5.2.6z" fill="#e11d48" stroke="#9f1239" stroke-width="1"/></svg>`
+      };
       const BARN_PACKS = [
-        { id: 'breakfast', emoji: '🧺', name: 'Завтрак фермера',   gold: 75,  xp: 8,  recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
+        { id: 'breakfast', emoji: '🍳', name: 'Завтрак фермера',   gold: 75,  xp: 8,  recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
         { id: 'village',   emoji: '🧺', name: 'Деревенская корзина', gold: 110, xp: 10, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
-        { id: 'gourmet',   emoji: '🧺', name: 'Деликатесный набор',  gold: 175, xp: 16, recipe: [{ id: 'truffle', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'wheat', qty: 2 }] }
+        { id: 'gourmet',   emoji: '🎁', name: 'Деликатесный набор',  gold: 175, xp: 16, recipe: [{ id: 'truffle', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'wheat', qty: 2 }] }
       ];
       const BARN_INSPECT_CD_MS = 10 * 60 * 1000;
       let activeBarnKey = null, activeBarnSx = 0, activeBarnSy = 0;
@@ -6662,7 +6808,7 @@
           row.className = `w-full text-left cartoon-btn p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 cursor-pointer ${canPack ? 'bg-[#fffdf8] border-[#dfbc82] hover:border-[#b47228]' : 'bg-[#f5ebd4]/80 border-[#dcc69c]'}`;
           row.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xl shrink-0">${pk.emoji}</span>
+              ${BARN_PACK_ICONS[pk.id] || `<span class="text-xl shrink-0">${pk.emoji}</span>`}
               <div class="min-w-0">
                 <div class="font-black text-xs text-[#3b1b06]">${pk.name}</div>
                 <div class="flex flex-wrap items-center gap-1 mt-1">${ingHtml}</div>
@@ -7047,29 +7193,8 @@
         }
         const wBtn = document.getElementById('btnWaterCrop');
         const wAllBtn = document.getElementById('btnWaterAllCrops');
-        if (isCrop(tile.type) && (tile.prog || 0) < 1) {
-          wBtn.classList.remove('hidden');
-          if (tile.watered) {
-            wBtn.disabled = true;
-            wBtn.className = 'w-full py-2 mb-2 rounded-2xl font-black text-xs bg-sky-100 border-2 border-sky-300 text-sky-900';
-            wBtn.textContent = '💧 Почва увлажнена (×1.6 к скорости роста)';
-            wAllBtn.classList.add('hidden');
-          } else {
-            wBtn.disabled = false;
-            wBtn.className = 'w-full cartoon-btn py-2 mb-1.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-white border-2 border-sky-200 shadow-[0_3px_0_#1d4ed8] cursor-pointer';
-            wBtn.textContent = '💧 Полить (+25% сразу и ×1.6 рост • 1⚡)';
-            const clusterW = getConnectedUnwateredCrops(key, curTiles());
-            if (clusterW.length >= 2) {
-              wAllBtn.classList.remove('hidden');
-              wAllBtn.textContent = `💧 Полить все рядом (×${clusterW.length} • ${clusterW.length}⚡)`;
-            } else {
-              wAllBtn.classList.add('hidden');
-            }
-          }
-        } else {
-          wBtn.classList.add('hidden');
-          wAllBtn.classList.add('hidden');
-        }
+        if (wBtn) wBtn.classList.add('hidden');
+        if (wAllBtn) wAllBtn.classList.add('hidden');
         const btn = document.getElementById('btnDoUpgrade');
         if (def.cat === 'decor') {
           btn.classList.add('hidden');
@@ -7690,8 +7815,63 @@
 
       const activePtrs = new Map();
       let ptrDownPos = null, isDragging = false, isRotating = false;
-      let lastPinchDist = 0, lastPinchMid = null, pinchCooldownUntil = 0;
-      let panVelX = 0, panVelZ = 0, lastMoveTs = 0;
+      let lastPinchDist = 0, lastPinchMid = null, lastPinchAngle = null, twistAccum = 0, twistUnlocked = false, pinchCooldownUntil = 0;
+      let panVelX = 0, panVelZ = 0, angVel = 0, camTargetAng = null, camHoldDir = 0, lastMoveTs = 0;
+      const normAngleDelta = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+      let longPressTimer = null, touchDragMove = null;
+      function cancelLongPressTimer() {
+        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+      }
+      function revertTouchDragMove(showBlockedToast = false) {
+        if (!touchDragMove) return;
+        const td = touchDragMove;
+        touchDragMove = null;
+        const m = tileMeshes[td.key];
+        if (m && m.group) {
+          m.group.position.set(td.origX, -0.335, td.origZ);
+          m.group.scale.setScalar(1);
+        }
+        hoverMesh.visible = false;
+        hoverMesh.material.color.setHex(0x4ade80);
+        document.getElementById('moveBanner').classList.add('hidden');
+        if (showBlockedToast) {
+          SFX.err();
+          toast(td.sz > 1 ? `Нужно свободное место ${td.sz}×${td.sz}!` : 'Эта клетка занята — перетащите на свободное место!');
+        }
+      }
+      function updateTouchDragTarget(clientX, clientY) {
+        if (!touchDragMove) return;
+        const td = touchDragMove;
+        const tiles = curTiles();
+        // Slight upward offset so finger doesn't cover the destination tile
+        const hit = hitGrid(clientX, clientY - 18);
+        const m = tileMeshes[td.key];
+        if (!hit) {
+          td.valid = false; td.targetAnchor = null;
+          hoverMesh.visible = false;
+          return;
+        }
+        const anchor = resolveAnchorForSize(hit.c, hit.r, td.sz, td.key, tiles);
+        if (anchor) {
+          const pos = tileCenterWorld(anchor.c, anchor.r, td.sz);
+          td.targetAnchor = anchor;
+          td.valid = true;
+          if (m && m.group) m.group.position.set(pos.x, 0.36, pos.z);
+          hoverMesh.scale.set(td.sz, td.sz, 1);
+          hoverMesh.position.set(pos.x, -0.27, pos.z);
+          hoverMesh.material.color.setHex(0x4ade80);
+          hoverMesh.visible = true;
+        } else {
+          const pos = tileToWorld(hit.c, hit.r);
+          td.targetAnchor = null;
+          td.valid = false;
+          if (m && m.group) m.group.position.set(pos.x, 0.36, pos.z);
+          hoverMesh.scale.set(td.sz, td.sz, 1);
+          hoverMesh.position.set(pos.x, -0.27, pos.z);
+          hoverMesh.material.color.setHex(0xf87171);
+          hoverMesh.visible = true;
+        }
+      }
 
       renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
       // Prevent iOS Safari / Android Chrome / VK WebView pull-to-refresh, bounce & page pinch-zoom
@@ -7710,16 +7890,56 @@
         try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
         activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
         if (activePtrs.size === 1) {
+          cancelLongPressTimer();
           ptrDownPos = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, btn: e.button, ts: performance.now(), type: e.pointerType };
           isDragging = false;
           isRotating = (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey));
           lastMoveTs = performance.now();
+          // Mobile touch long-press to pick up & drag any placed object directly onto a free tile
+          if (e.pointerType === 'touch' && !movingKey) {
+            const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
+            const hit = hitGrid(startX, startY);
+            const tiles = curTiles();
+            const ownerKey = hit ? findTileOwner(hit.c, hit.r, tiles) : null;
+            if (ownerKey && tiles[ownerKey]) {
+              longPressTimer = setTimeout(() => {
+                longPressTimer = null;
+                if (!activePtrs.has(pid) || activePtrs.size !== 1 || isDragging || inStartMenu) return;
+                const curT = curTiles()[ownerKey];
+                if (!curT) return;
+                const sz = tileSizeOf(curT.type);
+                const [oc, or] = ownerKey.split(',').map(Number);
+                const origPos = tileCenterWorld(oc, or, sz);
+                const def = ITEM_MAP[curT.type] || { name: 'Объект' };
+                touchDragMove = { key: ownerKey, sz, origX: origPos.x, origZ: origPos.z, targetAnchor: { c: oc, r: or }, valid: true };
+                isDragging = true;
+                closeAllPopups();
+                if (navigator.vibrate) { try { navigator.vibrate(24); } catch (_) {} }
+                SFX.move();
+                const m = tileMeshes[ownerKey];
+                if (m && m.group) {
+                  m.group.position.set(origPos.x, 0.36, origPos.z);
+                  m.group.scale.setScalar(1.06);
+                }
+                document.getElementById('moveBannerText').textContent = `↔️ Перетащите «${def.name}» на свободное место`;
+                document.getElementById('moveBanner').classList.remove('hidden');
+                hoverMesh.scale.set(sz, sz, 1);
+                hoverMesh.position.set(origPos.x, -0.27, origPos.z);
+                hoverMesh.material.color.setHex(0x4ade80);
+                hoverMesh.visible = true;
+              }, 380);
+            }
+          }
         } else if (activePtrs.size === 2) {
+          cancelLongPressTimer();
+          if (touchDragMove) revertTouchDragMove(false);
           isDragging = true; isRotating = false;
           hoverMesh.visible = false; closeAllPopups();
           const pts = Array.from(activePtrs.values());
           lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           lastPinchMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+          lastPinchAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+          twistAccum = 0; twistUnlocked = false; angVel = 0; camTargetAng = null;
           pinchCooldownUntil = performance.now() + 220;
         }
       });
@@ -7729,12 +7949,27 @@
         if (activePtrs.has(e.pointerId)) {
           activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
           if (activePtrs.size === 2) {
+            const now2 = performance.now();
+            const dt2 = Math.max(0.008, Math.min(0.06, (now2 - lastMoveTs) * 0.001));
+            lastMoveTs = now2;
             const pts = Array.from(activePtrs.values());
             const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
             const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+            const ang = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
             if (lastPinchDist > 10) {
               const ratio = lastPinchDist / Math.max(20, d);
               camZoom = Math.max(0.42, Math.min(1.55, camZoom * ratio));
+            }
+            if (lastPinchAngle !== null && d > 28) {
+              const dAng = normAngleDelta(ang - lastPinchAngle);
+              twistAccum += Math.abs(dAng);
+              if (!twistUnlocked && twistAccum > 0.055) twistUnlocked = true;
+              if (twistUnlocked) {
+                const rotStep = -dAng * 1.15;
+                camAng += rotStep;
+                camTargetAng = null;
+                angVel = angVel * 0.45 + (rotStep / dt2) * 0.55;
+              }
             }
             if (lastPinchMid) {
               const mdx = mid.x - lastPinchMid.x, mdy = mid.y - lastPinchMid.y;
@@ -7745,14 +7980,20 @@
             }
             lastPinchDist = d;
             lastPinchMid = mid;
-            pinchCooldownUntil = performance.now() + 220;
+            lastPinchAngle = ang;
+            pinchCooldownUntil = now2 + 220;
             updateCamera();
             return;
           }
           if (activePtrs.size === 1 && ptrDownPos) {
+            if (touchDragMove) {
+              updateTouchDragTarget(e.clientX, e.clientY);
+              return;
+            }
             const dxTotal = e.clientX - ptrDownPos.x, dyTotal = e.clientY - ptrDownPos.y;
             const dragThresh = e.pointerType === 'touch' ? 16 : 8;
             if (!isDragging && Math.hypot(dxTotal, dyTotal) > dragThresh) {
+              cancelLongPressTimer();
               isDragging = true; hoverMesh.visible = false; closeAllPopups();
               ptrDownPos.lastX = e.clientX; ptrDownPos.lastY = e.clientY;
               lastMoveTs = performance.now();
@@ -7805,7 +8046,44 @@
       });
 
       function onPointerEnd(e) {
+        cancelLongPressTimer();
         if (!activePtrs.has(e.pointerId)) return;
+        if (touchDragMove) {
+          const td = touchDragMove;
+          activePtrs.delete(e.pointerId);
+          try { if (renderer.domElement.hasPointerCapture(e.pointerId)) renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
+          ptrDownPos = null; isDragging = false; isRotating = false;
+          pinchCooldownUntil = performance.now() + 200;
+          const tiles = curTiles();
+          const movingTile = tiles[td.key];
+          const newKey = (td.valid && td.targetAnchor) ? `${td.targetAnchor.c},${td.targetAnchor.r}` : null;
+          if (!movingTile || !newKey || newKey === td.key) {
+            revertTouchDragMove(Boolean(movingTile && !td.valid));
+            return;
+          }
+          const def = ITEM_MAP[movingTile.type];
+          const needEnergy = !(def && def.cat === 'decor');
+          if (needEnergy && !spendEnergy(1)) {
+            revertTouchDragMove(false);
+            return;
+          }
+          touchDragMove = null;
+          hoverMesh.visible = false;
+          hoverMesh.material.color.setHex(0x4ade80);
+          document.getElementById('moveBanner').classList.add('hidden');
+          tiles[newKey] = movingTile;
+          delete tiles[td.key];
+          if (tileMeshes[td.key]) { scene.remove(tileMeshes[td.key].group); delete tileMeshes[td.key]; }
+          if (labelEls[td.key]) { labelEls[td.key].remove(); delete labelEls[td.key]; }
+          rebuildTile(newKey, true);
+          if (movingTile.type === 'fence') { refreshAdjacentFences(td.key); refreshAdjacentFences(newKey); }
+          const pos = tileCenterWorld(td.targetAnchor.c, td.targetAnchor.r, td.sz);
+          spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 10);
+          SFX.move();
+          toast('↔️ Объект перемещён!');
+          save();
+          return;
+        }
         const wasTap = activePtrs.size === 1 && !isDragging && ptrDownPos && (performance.now() > pinchCooldownUntil);
         const tapX = (e.pointerType === 'touch' && ptrDownPos) ? ptrDownPos.x : e.clientX;
         const tapY = (e.pointerType === 'touch' && ptrDownPos) ? ptrDownPos.y : e.clientY;
@@ -7822,7 +8100,7 @@
           pinchCooldownUntil = performance.now() + 200;
           return;
         }
-        if (activePtrs.size < 2) { lastPinchDist = 0; lastPinchMid = null; }
+        if (activePtrs.size < 2) { lastPinchDist = 0; lastPinchMid = null; lastPinchAngle = null; twistAccum = 0; twistUnlocked = false; }
         if (activePtrs.size === 0) {
           if (performance.now() - lastMoveTs > 90) { panVelX = 0; panVelZ = 0; }
           if (wasTap && !inStartMenu) {
@@ -7873,7 +8151,45 @@
       renderer.domElement.addEventListener('pointerup', onPointerEnd);
       renderer.domElement.addEventListener('pointercancel', onPointerEnd);
       renderer.domElement.addEventListener('lostpointercapture', onPointerEnd);
-      const resetTouchPointers = () => { activePtrs.clear(); ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; panVelX = 0; panVelZ = 0; };
+      const resetTouchPointers = () => { cancelLongPressTimer(); if (touchDragMove) revertTouchDragMove(false); activePtrs.clear(); ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; lastPinchAngle = null; twistAccum = 0; twistUnlocked = false; panVelX = 0; panVelZ = 0; angVel = 0; camHoldDir = 0; };
+      // Wire mobile touch camera rotate buttons (tap = smooth 45° snap, hold = continuous smooth orbit)
+      (function bindMobileCamControls() {
+        const btnL = document.getElementById('btnCamRotL');
+        const btnR = document.getElementById('btnCamRotR');
+        const btnReset = document.getElementById('btnCamRotReset');
+        if (!btnL || !btnR || !btnReset) return;
+        const bindDir = (el, dir) => {
+          let holdTimer = null, didHold = false;
+          const start = e => {
+            e.preventDefault(); e.stopPropagation();
+            SFX.unlock(); didHold = false; angVel = 0;
+            holdTimer = setTimeout(() => { didHold = true; camTargetAng = null; camHoldDir = dir; }, 170);
+          };
+          const end = e => {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+            if (!didHold) {
+              const base = (camTargetAng !== null) ? camTargetAng : camAng;
+              camTargetAng = base + dir * (Math.PI / 4);
+              SFX.plant();
+            }
+            camHoldDir = 0;
+          };
+          el.addEventListener('pointerdown', start);
+          el.addEventListener('pointerup', end);
+          el.addEventListener('pointercancel', end);
+          el.addEventListener('pointerleave', () => { if (camHoldDir === dir) camHoldDir = 0; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } });
+        };
+        bindDir(btnL, 1);
+        bindDir(btnR, -1);
+        btnReset.addEventListener('pointerdown', e => {
+          e.preventDefault(); e.stopPropagation();
+          angVel = 0; camHoldDir = 0;
+          const curMod = ((camAng % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          camTargetAng = camAng - (curMod > Math.PI ? curMod - Math.PI * 2 : curMod);
+          SFX.plant();
+        });
+      })();
       window.addEventListener('blur', resetTouchPointers);
       document.addEventListener('visibilitychange', () => { if (document.hidden) resetTouchPointers(); });
       renderer.domElement.addEventListener('wheel', e => {
@@ -8669,14 +8985,33 @@
           if (keysDown.has('KeyA')) { camPanX -= cosA * sp; camPanZ += sinA * sp; moved = true; }
           if (keysDown.has('KeyD')) { camPanX += cosA * sp; camPanZ -= sinA * sp; moved = true; }
           if (moved) updateCamera();
-        } else if (activePtrs.size === 0 && (Math.abs(panVelX) > 0.04 || Math.abs(panVelZ) > 0.04)) {
-          camPanX += panVelX * dt;
-          camPanZ += panVelZ * dt;
-          const damp = Math.exp(-7.5 * dt);
-          panVelX *= damp;
-          panVelZ *= damp;
-          if (Math.hypot(panVelX, panVelZ) < 0.05) { panVelX = 0; panVelZ = 0; }
-          updateCamera();
+        } else {
+          let camChanged = false;
+          if (camHoldDir !== 0) {
+            camAng += camHoldDir * dt * 1.65;
+            camTargetAng = null;
+            camChanged = true;
+          } else if (camTargetAng !== null) {
+            const diff = camTargetAng - camAng;
+            if (Math.abs(diff) < 0.004) { camAng = camTargetAng; camTargetAng = null; }
+            else { camAng += diff * Math.min(1, dt * 10.5); }
+            camChanged = true;
+          } else if (activePtrs.size === 0 && Math.abs(angVel) > 0.03) {
+            camAng += angVel * dt;
+            angVel *= Math.exp(-6.8 * dt);
+            if (Math.abs(angVel) < 0.03) angVel = 0;
+            camChanged = true;
+          }
+          if (activePtrs.size === 0 && (Math.abs(panVelX) > 0.04 || Math.abs(panVelZ) > 0.04)) {
+            camPanX += panVelX * dt;
+            camPanZ += panVelZ * dt;
+            const damp = Math.exp(-7.5 * dt);
+            panVelX *= damp;
+            panVelZ *= damp;
+            if (Math.hypot(panVelX, panVelZ) < 0.05) { panVelX = 0; panVelZ = 0; }
+            camChanged = true;
+          }
+          if (camChanged) updateCamera();
         }
         if (tutRing.visible) tutRing.material.opacity = 0.32 + Math.abs(Math.sin(t * 3.5)) * 0.42;
 
@@ -8706,6 +9041,69 @@
               if (meta.droneObj) {
                 meta.droneObj.position.x = Math.sin(t * 1.1) * 4.2; meta.droneObj.position.z = Math.cos(t * 0.85) * 3.1;
                 meta.droneObj.position.y = 2.6 + Math.sin(t * 3.2) * 0.25; meta.droneObj.rotation.y = t * 1.4;
+              }
+              if (meta.fountainAnim) {
+                const fa = meta.fountainAnim;
+                for (let ui = 0; ui < fa.upperDrops.length; ui++) {
+                  const d = fa.upperDrops[ui];
+                  const p = (t * 1.65 + d.phase) % 1.0;
+                  const rDist = 0.05 + p * 0.46;
+                  const yArc = 2.02 + p * 0.56 - p * p * 1.24;
+                  d.mesh.position.set(Math.cos(d.ang) * rDist, Math.max(1.36, yArc), Math.sin(d.ang) * rDist);
+                  const sc = 0.72 + Math.sin(p * Math.PI) * 0.45;
+                  d.mesh.scale.set(0.82 * sc, 1.35 * sc, 0.82 * sc);
+                }
+                for (let li = 0; li < fa.lowerDrops.length; li++) {
+                  const d = fa.lowerDrops[li];
+                  const p = (t * 1.45 + d.phase) % 1.0;
+                  const rDist = 0.58 + p * 0.25;
+                  const yArc = 1.34 + p * 0.18 - p * p * 1.06;
+                  d.mesh.position.set(Math.cos(d.ang) * rDist, Math.max(0.46, yArc), Math.sin(d.ang) * rDist);
+                  const sc = 0.78 + Math.sin(p * Math.PI) * 0.45;
+                  d.mesh.scale.set(0.85 * sc, 1.45 * sc, 0.85 * sc);
+                }
+                for (let ri = 0; ri < fa.ripples.length; ri++) {
+                  const rp = fa.ripples[ri];
+                  const p = (t * 0.75 + rp.phase) % 1.0;
+                  const sc = 0.9 + p * 2.55;
+                  rp.mesh.scale.set(sc, sc, 1);
+                  rp.mesh.material.opacity = (1 - p) * 0.65;
+                }
+                fa.pool.position.y = 0.43 + Math.sin(t * 3.2) * 0.008;
+                fa.midWat.position.y = 1.36 + Math.sin(t * 3.6 + 1.0) * 0.006;
+              }
+              if (meta.pigs) {
+                for (let pi = 0; pi < meta.pigs.length; pi++) {
+                  const p = meta.pigs[pi];
+                  const ph = t + p.phase;
+                  // Smooth grounded strolling cycle: alternates between gentle walking and stopping to root/sniff
+                  const walkWave = Math.sin(ph * 0.55);
+                  const isStepping = Math.max(0, walkWave); // 0 while foraging, >0 while stepping
+                  const stepCycle = Math.sin(ph * 4.4) * isStepping;
+                  // Gentle figure-8 / arc wander inside paddock (stays grounded at y = 0.08)
+                  const wx = Math.sin(ph * 0.36) * 0.13;
+                  const wz = Math.cos(ph * 0.28) * 0.10;
+                  p.root.position.x = p.baseX + wx;
+                  p.root.position.z = p.baseZ + wz;
+                  p.root.position.y = 0.08;
+                  p.root.rotation.y = p.baseRot + Math.sin(ph * 0.36) * 0.42;
+                  // Subtle torso breathing & natural weight shift (no hop!)
+                  const breath = 1 + Math.sin(ph * 2.2) * 0.022;
+                  p.torso.scale.set(breath, 1 / Math.sqrt(breath), 1);
+                  p.torso.rotation.z = stepCycle * 0.045;
+                  // Realistic head rooting/sniffing down toward ground when paused, looking gently around when walking
+                  const rootDip = (1 - isStepping) * (0.28 + Math.sin(ph * 3.8) * 0.14);
+                  p.head.rotation.x = rootDip + Math.sin(ph * 1.4) * 0.05;
+                  p.head.rotation.y = Math.sin(ph * 1.15) * 0.22;
+                  // Cheerful curly tail wag
+                  p.tail.rotation.y = Math.sin(ph * 7.5) * 0.42;
+                  p.tail.rotation.z = Math.cos(ph * 7.5) * 0.18;
+                  // Alternating 4-leg stride swing
+                  p.legs[0].rotation.x = stepCycle * 0.36;
+                  p.legs[3].rotation.x = stepCycle * 0.36;
+                  p.legs[1].rotation.x = -stepCycle * 0.36;
+                  p.legs[2].rotation.x = -stepCycle * 0.36;
+                }
               }
               meta.critters.forEach(cr => { cr.mesh.position.y = cr.baseY + Math.abs(Math.sin(t * 4 + cr.phase)) * 0.12; });
             }
