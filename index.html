@@ -35,21 +35,41 @@
       left: max(12px, env(safe-area-inset-left));
       right: max(12px, env(safe-area-inset-right));
     }
+    @media (pointer: coarse), (max-width: 900px) {
+      /* Disable GPU-heavy backdrop-filter over live 60fps WebGL canvas to eliminate mobile touch lag */
+      .glass-panel, .cartoon-box, .cartoon-btn {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .glass-panel, .cartoon-box { background: rgba(255, 253, 248, 0.94); }
+      .glass-dark {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(20, 28, 24, 0.90) !important;
+      }
+    }
+    .hud-stats, .hud-actions { pointer-events: none; }
+    .hud-stats > *, .hud-actions > *, .hud-stats button, .hud-actions button { pointer-events: auto; }
     @media (max-width: 639px) {
       .safe-top { top: max(16px, calc(env(safe-area-inset-top) + 8px)); }
       .hud-shell {
-        left: max(8px, env(safe-area-inset-left));
-        right: max(8px, env(safe-area-inset-right));
+        /* Keep edge HUD buttons safely outside Android/iOS curved-edge gesture zones */
+        left: max(16px, calc(env(safe-area-inset-left) + 10px));
+        right: max(16px, calc(env(safe-area-inset-right) + 10px));
         flex-direction: row;
         align-items: flex-start;
         justify-content: space-between;
         gap: 6px;
       }
       .hud-stats {
-        gap: 5px;
+        gap: 6px;
       }
       .hud-actions {
         gap: 8px;
+      }
+      .hud-actions button, #btnGemsShop, #btnEnergyBar {
+        min-width: 44px;
+        min-height: 44px;
       }
       .mobile-sheet {
         left: 10px !important; right: 10px !important; top: auto !important;
@@ -113,8 +133,9 @@
       box-shadow: 0 4px 14px rgba(15, 28, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
       transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
     }
-    .cartoon-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 28, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
-    .cartoon-btn:active { transform: translateY(1px) scale(0.98); box-shadow: 0 2px 8px rgba(15, 28, 20, 0.14); }
+    button:not(:disabled) { cursor: pointer; }
+    .cartoon-btn:hover:not(:disabled) { filter: brightness(1.04); box-shadow: 0 6px 18px rgba(15, 28, 20, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+    .cartoon-btn:active:not(:disabled) { transform: scale(0.975); box-shadow: 0 2px 8px rgba(15, 28, 20, 0.14); }
     .text-outline {
       text-shadow: 0 1px 2px rgba(15, 23, 20, 0.42);
     }
@@ -830,7 +851,7 @@
   </div>
 
   <!-- MOBILE TOUCH CAMERA ROTATE PILL (one-handed smooth orbit + 45° tap snap) -->
-  <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(12px, env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right));">
+  <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); right: max(16px, calc(env(safe-area-inset-right) + 10px));">
     <button id="btnCamRotL" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру влево" aria-label="Повернуть камеру влево">↶</button>
     <button id="btnCamRotReset" type="button" class="w-8 h-10 rounded-xl bg-[#fffaf0] active:scale-95 border-2 border-[#e0c38e] text-[#7c3f14] font-black text-xs flex items-center justify-center cursor-pointer" title="Сбросить ракурс" aria-label="Сбросить ракурс">🧭</button>
     <button id="btnCamRotR" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру вправо" aria-label="Повернуть камеру вправо">↷</button>
@@ -1045,7 +1066,7 @@
 
         <!-- Coop Special Bonus Card -->
         <div id="prodCoopPerk" class="hidden rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400/80 px-3 py-2 text-[11px] font-extrabold text-[#5c2d0c] leading-snug">
-          🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">50%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">25%</b> получить <b>×3 🥚</b> сразу!
+          🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">25%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">12.5%</b> получить <b>×3 🥚</b> сразу!
         </div>
 
         <!-- Interactive Actions -->
@@ -1227,8 +1248,8 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnHouseManage" class="px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] active:translate-y-0.5 transition leading-tight" title="Улучшить / Повернуть / Перенести">Меню</button>
-          <button id="btnCloseHouse" class="w-8 h-8 rounded-full bg-white/85 hover:bg-rose-500 hover:text-white text-[#5c3012] font-black text-xs border border-[#d4a359] transition">✕</button>
+          <button id="btnHouseManage" class="px-3.5 py-1.5 rounded-full cursor-pointer bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] active:translate-y-0.5 transition leading-tight" title="Улучшить / Повернуть / Перенести">Меню</button>
+          <button id="btnCloseHouse" class="w-9 h-9 rounded-full cursor-pointer bg-white/85 hover:bg-rose-500 hover:text-white text-[#5c3012] font-black text-xs border border-[#d4a359] transition">✕</button>
         </div>
       </div>
 
@@ -1239,7 +1260,7 @@
             <div class="font-black text-xs text-emerald-950 flex items-center gap-1.5">☕ Отдых в усадьбе</div>
             <div id="houseRestDesc" class="text-[11px] font-bold text-emerald-900/80 mt-0.5">Восстанови +25 ⚡ энергии (бесплатно раз в 10 мин)</div>
           </div>
-          <button id="btnHouseRest" class="cartoon-btn shrink-0 px-3 py-2 rounded-xl bg-gradient-to-b from-emerald-500 to-green-600 text-white font-black text-xs shadow">Отдохнуть</button>
+          <button id="btnHouseRest" class="cartoon-btn shrink-0 px-3.5 py-2.5 min-h-[40px] cursor-pointer rounded-xl bg-gradient-to-b from-emerald-500 to-green-600 text-white font-black text-xs shadow">Отдохнуть</button>
         </div>
 
         <!-- Home Buffs (15 min) -->
@@ -1692,7 +1713,7 @@
         { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,750,2400,7200],      bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
         { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 140,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,750,2100,5800],      siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
         { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 260,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1300,3800,10500],    cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к урожаю.' },
-        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,1600,4600,13000],    cycleSec: 120,  reward: 19,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 19$).' },
+        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,1600,4600,13000],    cycleSec: 120,  reward: 19,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 19$).' },
         { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 680,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,2200,5800,15000],    cycleSec: 180,  reward: 38,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 38$).' },
         { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3600,9800,26000],    cycleSec: 240,  reward: 46,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 46$).' },
         { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 1850, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,4800,12500,32000],   fieldSpeed: 0.15,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +15% за ур.' },
@@ -1700,27 +1721,38 @@
         { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 5200, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,12500,31000,78000],  cycleSec: 600,  reward: 142, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 142$).' },
         { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 6800, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,16000,40000,98000],  cycleSec: 720,  reward: 185, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 185$).' },
         { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 8200, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,19000,48000,120000], cycleSec: 810,  reward: 228, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 228$).' },
+        // --- NEW FARM INFRASTRUCTURE BUILDINGS ---
+        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 950,   reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,2600,6800,17500],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
+        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🪨', size: 1, cost: 1600,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,4200,10500,26000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
+        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 6200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,15000,38000,95000],   bonus: 0.12,      desc: 'Нарядный торговый павильон (2×2): повышает доход всей фермы на +12% за ур.' },
+        // --- NEW HIGH-LEVEL PRODUCTION (LVL 10-15) ---
+        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 10500, reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,24000,60000,145000],  cycleSec: 900,  reward: 275, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 275$).' },
+        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 13500, reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,31000,76000,185000],  cycleSec: 960,  reward: 340, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 16 мин (киоск 340$).' },
+        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 17500, reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,40000,98000,235000],  cycleSec: 1080, reward: 430, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 18 мин (киоск 430$).' },
+        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 24000, reqLvl: 14, maxLvl: 4, maxPerField: 1, upg: [0,0,54000,130000,310000], cycleSec: 1200, reward: 560, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 20 мин (киоск 560$).' },
+        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 32000, reqLvl: 15, maxLvl: 4, maxPerField: 1, upg: [0,0,72000,175000,420000], cycleSec: 1320, reward: 720, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 22 мин (киоск 720$).' },
 
         // --- AUTOMATION (3, ZERO Energy Cost, Per-Field Limits) ---
         { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2400,6500,16500],    autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
-        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1200,3200,8500], autoType: 'egg', desc: 'Сам собирает готовые яйца со всех курятников на поле без ⚡ (сохраняет бонус ×2/×3, до 2 на поле).' },
+        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1200,3200,8500], autoType: 'egg', desc: 'Сам собирает готовые яйца с 3 ближайших курятников без ⚡ (сохраняет бонус ×2/×3, до 2 на поле).' },
         { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 2600, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,6400,16000,38000],   autoType: 'harvest',        desc: 'Сам собирает урожай и монеты рядом без ⚡ (до 3 на поле).' },
         { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 9500, reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,22000,52000,125000], autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +6% к доходу (1 на поле).' },
 
-        // --- DECOR SHOP (5 Charming Decorative Objects priced in Diamonds!) ---
-        { id: 'stone_tile', cat: 'decor', name: 'Садовая плитка', emoji: '🪨', cost: 18, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Каменная тротуарная плитка для уютных дорожек и дворика (+1% к доходу).' },
-        { id: 'flowerbed', cat: 'decor', name: 'Клумба',         emoji: '🌻', cost: 5,  currency: 'gems', reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Уютная цветочная клумба. Украшает хутор и даёт +2% к доходу.' },
-        { id: 'lantern',   cat: 'decor', name: 'Садовый фонарь', emoji: '🏮', cost: 10, currency: 'gems', reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Тёплый деревянный фонарь для дорожек (+2% к доходу).' },
-        { id: 'haystack',  cat: 'decor', name: 'Стог сена',        emoji: '🌾', cost: 35,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Золотой стог душистого сена с вилами (+1% к доходу).' },
-        { id: 'bench',     cat: 'decor', name: 'Садовая скамейка', emoji: '🪑', cost: 45,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Резная деревянная лавочка с цветком для отдыха (+1% к доходу).' },
-        { id: 'fence',     cat: 'decor', name: 'Деревянный забор', emoji: '🪵', cost: 25,  reqLvl: 2, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Уютный деревенский забор из брёвен (открывается на 2 уровне, +1% к доходу).' },
-        { id: 'scarecrow', cat: 'decor', name: 'Весёлое пугало',   emoji: '🎃', cost: 65,  reqLvl: 2, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Доброе пугало в соломенной шляпе охраняет урожай (+2% к доходу).' },
-        { id: 'wagon',     cat: 'decor', name: 'Деревенская телега', emoji: '🛞', cost: 95, reqLvl: 2, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Деревянная тележка с тыквами и луговыми цветами (+2% к доходу).' },
-        { id: 'well',      cat: 'decor', name: 'Колодец',          emoji: '🪣', cost: 18,  currency: 'gems', reqLvl: 2, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Деревенский каменный колодец с навесом (+4% к доходу).' },
-        { id: 'pond',      cat: 'decor', name: 'Уютный пруд',      emoji: '🦆', cost: 140, reqLvl: 3, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Каменный прудик с кувшинками и плавающей уточкой (+3% к доходу).' },
-        { id: 'fountain',  cat: 'decor', name: 'Фонтан',           emoji: '⛲', cost: 30,  currency: 'gems', reqLvl: 3, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Красивый каменный фонтан с живой водой (+5% к доходу).' },
-        { id: 'gazebo',    cat: 'decor', name: 'Резная беседка',   emoji: '⛩️', cost: 220, reqLvl: 4, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Светлая деревянная беседка с черепичной крышей (+4% к доходу).' },
-        { id: 'statue',    cat: 'decor', name: 'Золотая статуя',   emoji: '🗿', cost: 65,  currency: 'gems', reqLvl: 5, maxLvl: 1, upg: [0,0], decorBonus: 0.10, desc: 'Символ богатого урожая — даёт +10% ко всему доходу!' }
+        // --- DECOR SHOP (All for Gold, Zero Energy, No Level Locks!) ---
+        { id: 'stone_tile', cat: 'decor', name: 'Садовая плитка',     emoji: '🪨', cost: 18,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Каменная тротуарная плитка для уютных дорожек и дворика (+1% к доходу).' },
+        { id: 'fence',      cat: 'decor', name: 'Деревянный забор',   emoji: '🪵', cost: 25,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Уютный деревенский забор из брёвен, сам стыкуется с углами и калиткой (+1% к доходу).' },
+        { id: 'gate',       cat: 'decor', name: 'Деревянная калитка', emoji: '🚪', cost: 40,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Резная калитка с аркой — стыкуется с забором и открывается по клику (+1% к доходу).' },
+        { id: 'haystack',   cat: 'decor', name: 'Стог сена',          emoji: '🌾', cost: 35,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Золотой стог душистого сена с вилами (+1% к доходу).' },
+        { id: 'bench',      cat: 'decor', name: 'Садовая скамейка',   emoji: '🪑', cost: 45,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Резная деревянная лавочка с цветком для отдыха (+1% к доходу).' },
+        { id: 'flowerbed',  cat: 'decor', name: 'Клумба',             emoji: '🌻', cost: 55,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Уютная цветочная клумба. Украшает хутор и даёт +2% к доходу.' },
+        { id: 'scarecrow',  cat: 'decor', name: 'Весёлое пугало',     emoji: '🎃', cost: 65,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Доброе пугало в соломенной шляпе охраняет урожай (+2% к доходу).' },
+        { id: 'lantern',    cat: 'decor', name: 'Садовый фонарь',     emoji: '🏮', cost: 85,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Тёплый деревянный фонарь для дорожек (+2% к доходу).' },
+        { id: 'wagon',      cat: 'decor', name: 'Деревенская телега', emoji: '🛞', cost: 95,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Деревянная тележка с тыквами и луговыми цветами (+2% к доходу).' },
+        { id: 'pond',       cat: 'decor', name: 'Уютный пруд',        emoji: '🦆', cost: 140, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Каменный прудик с кувшинками и плавающей уточкой (+3% к доходу).' },
+        { id: 'well',       cat: 'decor', name: 'Колодец',            emoji: '🪣', cost: 160, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Деревенский каменный колодец с навесом (+4% к доходу).' },
+        { id: 'gazebo',     cat: 'decor', name: 'Резная беседка',     emoji: '⛩️', cost: 220, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Светлая деревянная беседка с черепичной крышей (+4% к доходу).' },
+        { id: 'fountain',   cat: 'decor', name: 'Фонтан',             emoji: '⛲', cost: 280, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Красивый каменный фонтан с живой водой (+5% к доходу).' },
+        { id: 'statue',     cat: 'decor', name: 'Золотая статуя',     emoji: '🗿', cost: 650, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.10, desc: 'Символ богатого урожая — даёт +10% ко всему доходу!' }
       ];
       const ITEM_MAP = Object.fromEntries(ITEMS.map(x => [x.id, x]));
       const isCrop = id => ITEM_MAP[id] && ITEM_MAP[id].cat === 'crops';
@@ -1814,9 +1846,14 @@
         milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 95,  reqLvl: 6 },
         bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 142, reqLvl: 7 },
         cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 185, reqLvl: 8 },
-        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 228, reqLvl: 9 }
+        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 228, reqLvl: 9 },
+        wool:         { id: 'wool',         name: 'Шерсть',    emoji: '🧶', price: 275, reqLvl: 10 },
+        jam:          { id: 'jam',          name: 'Варенье',   emoji: '🫙', price: 340, reqLvl: 11 },
+        wine:         { id: 'wine',         name: 'Вино',      emoji: '🍷', price: 430, reqLvl: 12 },
+        oil:          { id: 'oil',          name: 'Масло',     emoji: '🫒', price: 560, reqLvl: 14 },
+        cake:         { id: 'cake',         name: 'Торт',      emoji: '🎂', price: 720, reqLvl: 15 }
       };
-      const BLDG_PRODUCT = { coop: 'egg', pigsty: 'truffle', apiary: 'honey', cowbarn: 'milk', bakery: 'bread', cheese: 'cheese_wheel', mill: 'flour' };
+      const BLDG_PRODUCT = { coop: 'egg', pigsty: 'truffle', apiary: 'honey', cowbarn: 'milk', bakery: 'bread', cheese: 'cheese_wheel', mill: 'flour', sheepfold: 'wool', jam_house: 'jam', winery: 'wine', oil_press: 'oil', pastry_shop: 'cake' };
       const ORDER_CUSTOMERS = ['Пекарь Иван', 'Фермерша Мария', 'Сельская ярмарка', 'Лавка у дороги', 'Шеф Антон', 'Соседняя усадьба', 'Трактир «Колос»'];
 
       const isSiloGood = gid => !!(ITEM_MAP[gid] && ITEM_MAP[gid].cat === 'crops');
@@ -1825,7 +1862,7 @@
       }
       function siloCapacity() {
         let extra = 0;
-        S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t.type === 'silo') extra += 25 * (t.lvl || 1); }));
+        S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t.type === 'silo') extra += 25 * (t.lvl || 1); if (t.type === 'cellar') extra += 30 * (t.lvl || 1); }));
         return 35 + extra;
       }
       function barnProdTotal() {
@@ -1833,7 +1870,7 @@
       }
       function barnProdCapacity() {
         let extra = 0;
-        S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t.type === 'barn') extra += 25 * (t.lvl || 1); }));
+        S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t.type === 'barn') extra += 25 * (t.lvl || 1); if (t.type === 'cellar') extra += 30 * (t.lvl || 1); }));
         return 25 + extra;
       }
       function barnTotal() { return siloTotal() + barnProdTotal(); }
@@ -1970,6 +2007,7 @@
           Object.values(S.fields[zid] || {}).forEach(t => {
             const d = ITEM_MAP[t.type];
             if (t.type === 'house') m += 0.08 * t.lvl;
+            if (t.type === 'market_hall') m += 0.12 * t.lvl;
             if (t.type === 'drone') m += 0.06 * t.lvl;
             if (forCrop && t.type === 'barn') m += 0.05 * t.lvl;
             if (d && d.decorBonus) m += d.decorBonus;
@@ -1986,6 +2024,7 @@
         const selfTile = fieldTiles[`${c},${r}`];
         Object.entries(fieldTiles).forEach(([k, t]) => {
           if (t.type === 'greenhouse') mult += 0.15 * t.lvl;
+          if (t.type === 'watertower') mult += 0.10 * t.lvl;
           if (t.type !== 'sprinkler') return;
           const [sc, sr] = k.split(',').map(Number);
           const rad = t.lvl >= 4 ? 2 : 1;
@@ -2779,8 +2818,15 @@
         cabRoof.position.set(0.66, 1.83, 0); g.add(cabRoof);
         const sunVisor = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 1.38), tealMat));
         sunVisor.position.set(1.24, 1.72, 0); sunVisor.rotation.z = -0.25; g.add(sunVisor);
-        const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.42, 1.28), glassMat);
-        windshield.position.set(0.70, 1.48, 0); g.add(windshield);
+        // Cleanly offset front, rear & side cab windows (zero z-fighting with cab walls or outlines)
+        const winFront = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.40, 1.24), glassMat);
+        winFront.position.set(1.23, 1.48, 0); g.add(winFront);
+        const winRear = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 1.06), glassMat);
+        winRear.position.set(0.13, 1.50, 0); g.add(winRear);
+        [-0.745, 0.745].forEach(wz => {
+          const winSide = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.38, 0.05), glassMat);
+          winSide.position.set(0.70, 1.48, wz); g.add(winSide);
+        });
         // Chrome side mirrors & door handles
         [-0.84, 0.84].forEach(mz => {
           const mir = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.08), chromeMat);
@@ -3056,39 +3102,39 @@
           brace.position.set(px * 0.82, 2.42, 0); brace.rotation.z = px < 0 ? -0.75 : 0.75; brace.castShadow = true; g.add(brace);
         });
 
-        // Heavy mitered oak board frame + recessed cork + brass corner brackets + chalk ledge
-        const frame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.58, 0.2), darkWood));
+        // Heavy mitered oak board frame + recessed cork + brass corner brackets + chalk ledge (clean depth separation)
+        const frame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.58, 0.20), darkWood));
         frame.position.set(0, 1.6, 0); frame.castShadow = true; frame.receiveShadow = true; g.add(frame);
-        const cork = new THREE.Mesh(new THREE.BoxGeometry(2.18, 1.3, 0.22), corkMat);
+        const cork = new THREE.Mesh(new THREE.BoxGeometry(2.18, 1.30, 0.25), corkMat);
         cork.position.set(0, 1.6, 0); cork.receiveShadow = true; g.add(cork);
         [[-1.14, 2.3], [1.14, 2.3], [-1.14, 0.9], [1.14, 0.9]].forEach(([bx, by]) => {
-          const br = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.24), brassMat);
+          const br = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.27), brassMat);
           br.position.set(bx, by, 0); g.add(br);
         });
         const ledge = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.08, 0.24), warmWood));
-        ledge.position.set(0, 0.88, 0.14); ledge.castShadow = true; g.add(ledge);
+        ledge.position.set(0, 0.86, 0.19); ledge.castShadow = true; g.add(ledge);
 
         // Ornate carved wooden header plaque «ЗАКАЗЫ»
         const hdrMat = new THREE.MeshBasicMaterial({ map: LM_TEX.boardSign });
         const hdr = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.38, 0.13), [darkWood, darkWood, darkWood, darkWood, hdrMat, hdrMat]));
-        hdr.position.set(0, 2.42, 0.14); hdr.castShadow = true; g.add(hdr);
+        hdr.position.set(0, 2.40, 0.20); hdr.castShadow = true; g.add(hdr);
 
-        // 6 detailed parchment order sheets with colored wax seals & brass pushpins on both sides
+        // 6 detailed parchment order sheets with colored wax seals & brass pushpins cleanly proud of corkboard
         const sealCols = [0xdc2626, 0x16a34a, 0xd97706, 0x2563eb, 0xdc2626, 0x9333ea];
         [[-0.66, 1.88, 0.04], [0, 1.9, -0.03], [0.66, 1.86, 0.05], [-0.6, 1.32, -0.04], [0.04, 1.3, 0.03], [0.66, 1.34, -0.05]].forEach(([nx, ny, tilt], idx) => {
-          [-0.13, 0.13].forEach(nz => {
-            const note = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.03), noteMat);
+          [-0.16, 0.16].forEach(nz => {
+            const note = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.035), noteMat);
             note.position.set(nx, ny, nz); note.rotation.z = tilt; g.add(note);
             const pin = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 6), smat(sealCols[idx % sealCols.length]));
-            pin.position.set(nx, ny + 0.17, nz + (nz > 0 ? 0.03 : -0.03)); g.add(pin);
+            pin.position.set(nx, ny + 0.17, nz + (nz > 0 ? 0.036 : -0.036)); g.add(pin);
           });
         });
 
-        // Terracotta Shingled Gable Roof Canopy with Timber Gables, Ridge Beam & Finial Knobs
-        const roofF = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.14, 0.88), roofMat));
-        roofF.position.set(0, 2.76, 0.31); roofF.rotation.x = 0.42; roofF.castShadow = true; roofF.receiveShadow = true; g.add(roofF);
-        const roofB = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.14, 0.88), roofMat));
-        roofB.position.set(0, 2.76, -0.31); roofB.rotation.x = -0.42; roofB.castShadow = true; roofB.receiveShadow = true; g.add(roofB);
+        // Terracotta Shingled Gable Roof Canopy (clean non-overlapping slopes meeting inside ridge beam)
+        const roofF = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.13, 0.80), roofMat));
+        roofF.position.set(0, 2.75, 0.37); roofF.rotation.x = 0.42; roofF.castShadow = true; roofF.receiveShadow = true; g.add(roofF);
+        const roofB = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.13, 0.80), roofMat));
+        roofB.position.set(0, 2.75, -0.37); roofB.rotation.x = -0.42; roofB.castShadow = true; roofB.receiveShadow = true; g.add(roofB);
         const ridge = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.14, 0.16), darkWood));
         ridge.position.set(0, 2.98, 0); ridge.castShadow = true; g.add(ridge);
         [-1.44, 1.44].forEach(fx => {
@@ -3117,7 +3163,7 @@
         // Shipping Parcel Crate tied with Twine + Burlap Mailbag beside left post
         const parcel = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.46, 0.5), warmWood));
         parcel.position.set(-1.58, 0.3, 0.26); parcel.rotation.y = 0.24; parcel.castShadow = true; parcel.receiveShadow = true; g.add(parcel);
-        const twine1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 0.05), smat(0x92400e));
+        const twine1 = new THREE.Mesh(new THREE.BoxGeometry(0.59, 0.51, 0.055), smat(0x92400e));
         twine1.position.copy(parcel.position); twine1.rotation.y = 0.24; g.add(twine1);
         const mailbag = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.42, 10), smat(0xd4a373)));
         mailbag.position.set(-1.54, 0.28, -0.22); mailbag.castShadow = true; g.add(mailbag);
@@ -3965,7 +4011,7 @@
           const inner = new THREE.Group();
           const isLarge2x2 = tileSizeOf(type) >= 2;
           inner.scale.setScalar(
-            (type === 'stone_tile' || type === 'fence')
+            (type === 'stone_tile' || type === 'fence' || type === 'gate')
               ? 1.0
               : (type === 'house'
                 ? (0.94 + (lvl-1)*0.03)
@@ -4217,10 +4263,11 @@
             let hasE = false, hasW = false, hasS = false, hasN = false;
             if (tileKey && tiles) {
               const [fc, fr] = tileKey.split(',').map(Number);
-              hasE = Boolean(tiles[`${fc + 1},${fr}`] && tiles[`${fc + 1},${fr}`].type === 'fence');
-              hasW = Boolean(tiles[`${fc - 1},${fr}`] && tiles[`${fc - 1},${fr}`].type === 'fence');
-              hasS = Boolean(tiles[`${fc},${fr + 1}`] && tiles[`${fc},${fr + 1}`].type === 'fence');
-              hasN = Boolean(tiles[`${fc},${fr - 1}`] && tiles[`${fc},${fr - 1}`].type === 'fence');
+              const _isFL = t => t && (t.type === 'fence' || t.type === 'gate');
+              hasE = Boolean(_isFL(tiles[`${fc + 1},${fr}`]));
+              hasW = Boolean(_isFL(tiles[`${fc - 1},${fr}`]));
+              hasS = Boolean(_isFL(tiles[`${fc},${fr + 1}`]));
+              hasN = Boolean(_isFL(tiles[`${fc},${fr - 1}`]));
             }
             const connDirs = [];
             if (hasE) connDirs.push([1, 0]);
@@ -4281,6 +4328,97 @@
                 diag.position.set(bx, 0.54, 0); diag.rotation.z = i === 0 ? 0.42 : -0.42; inner.add(diag);
               });
             }
+          } else if (type === 'gate') {
+            // Cozy Rustic Wooden Gate with overhead timber arch, iron hinges, latch & seamless fence connections!
+            const postMat = tmat(H_TEX.oakWood, 0xdfc2a4), railMat = tmat(H_TEX.oakWood, 0xffffff), doorMat = tmat(H_TEX.oakWood, 0xf3dec0);
+            const ironMat = smat(0x334155), capMat = smat(0x5c3317), footMat = tmat(H_TEX.stone, 0xd6d3d1), warmGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            const tiles = curTiles();
+            let hasE = false, hasW = false, hasS = false, hasN = false;
+            if (tileKey && tiles) {
+              const [gc, gr] = tileKey.split(',').map(Number);
+              const _isFL = t => t && (t.type === 'fence' || t.type === 'gate');
+              hasE = Boolean(_isFL(tiles[`${gc + 1},${gr}`]));
+              hasW = Boolean(_isFL(tiles[`${gc - 1},${gr}`]));
+              hasS = Boolean(_isFL(tiles[`${gc},${gr + 1}`]));
+              hasN = Boolean(_isFL(tiles[`${gc},${gr - 1}`]));
+            }
+            const autoNS = (hasN || hasS) && !(hasE || hasW);
+            const autoEW = (hasE || hasW) && !(hasN || hasS);
+            meta.gateAutoAxis = autoNS ? 'ns' : (autoEW ? 'ew' : null);
+
+            const gateWrap = new THREE.Group();
+            if (autoNS) gateWrap.rotation.y = Math.PI / 2;
+            inner.add(gateWrap);
+
+            // Subtle cobblestone threshold strip underfoot
+            const thresh = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.05, 0.56), footMat);
+            thresh.position.set(0, 0.025, 0); thresh.receiveShadow = true; gateWrap.add(thresh);
+
+            // Tall sturdy side gateposts with stone footings and wooden caps
+            [-0.82, 0.82].forEach(px => {
+              const foot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.16, 8), footMat));
+              foot.position.set(px, 0.08, 0); gateWrap.add(foot);
+              const post = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.56, 8), postMat));
+              post.position.set(px, 0.84, 0); post.castShadow = true; gateWrap.add(post);
+              const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.18, 6), capMat));
+              cap.position.set(px, 1.69, 0); gateWrap.add(cap);
+            });
+
+            // Overhead rustic timber lintel beam + angled knee braces + cozy mini-lantern
+            const lintel = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.14, 0.16), capMat));
+            lintel.position.set(0, 1.58, 0); lintel.castShadow = true; gateWrap.add(lintel);
+            const topTrim = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.08, 0.22), railMat));
+            topTrim.position.set(0, 1.68, 0); gateWrap.add(topTrim);
+            [-0.58, 0.58].forEach(bx => {
+              const brace = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.09), postMat));
+              brace.position.set(bx, 1.42, 0); brace.rotation.z = bx < 0 ? 0.62 : -0.62; gateWrap.add(brace);
+            });
+            // Mini hanging lantern under center of arch
+            const lChain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 6), ironMat);
+            lChain.position.set(0, 1.46, 0); gateWrap.add(lChain);
+            const lBody = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.13), warmGlow));
+            lBody.position.set(0, 1.33, 0); gateWrap.add(lBody);
+            const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.08, 4), ironMat);
+            lCap.position.set(0, 1.43, 0); lCap.rotation.y = Math.PI / 4; gateWrap.add(lCap);
+
+            // Side connector stubs extending to ±1.20 so adjacent fences join with zero gap
+            const connLeft = autoNS ? hasN : hasW;
+            const connRight = autoNS ? hasS : hasE;
+            const addStub = (dir) => {
+              [0.34, 0.74].forEach(ry => {
+                const stub = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.09), railMat));
+                stub.position.set(dir * 1.00, ry, 0); stub.castShadow = true; gateWrap.add(stub);
+              });
+            };
+            if (connLeft || !meta.gateAutoAxis) addStub(-1);
+            if (connRight || !meta.gateAutoAxis) addStub(1);
+
+            // Articulated swinging gate leaf hinged on left gatepost (x = -0.70)
+            const gateLeaf = new THREE.Group();
+            gateLeaf.position.set(-0.70, 0, 0);
+            const slatXs = [0.12, 0.36, 0.60, 0.84, 1.08, 1.28];
+            slatXs.forEach((sx, si) => {
+              const h = 0.88 + Math.sin((si / (slatXs.length - 1)) * Math.PI) * 0.16;
+              const slat = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, h, 0.065), doorMat));
+              slat.position.set(sx, 0.12 + h / 2, 0); slat.castShadow = true; gateLeaf.add(slat);
+            });
+            [0.32, 0.78].forEach(ry => {
+              const bar = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.10, 0.09), railMat));
+              bar.position.set(0.70, ry, 0); gateLeaf.add(bar);
+              const strap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.11), ironMat);
+              strap.position.set(0.12, ry, 0); gateLeaf.add(strap);
+            });
+            const gDiag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.075), postMat));
+            gDiag.position.set(0.70, 0.55, 0); gDiag.rotation.z = 0.34; gateLeaf.add(gDiag);
+            const latch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.11), ironMat);
+            latch.position.set(1.30, 0.66, 0); gateLeaf.add(latch);
+            const ringH = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 10), ironMat);
+            ringH.position.set(1.30, 0.60, 0.065); gateLeaf.add(ringH);
+
+            const isOpen = Boolean(tileKey && tiles && tiles[tileKey] && tiles[tileKey].gateOpen);
+            gateLeaf.rotation.y = isOpen ? Math.PI * 0.48 : 0;
+            gateWrap.add(gateLeaf);
+            meta.gateLeaf = gateLeaf;
           } else if (type === 'haystack') {
             // Layered Golden Haystack with twin woven rope ties, loose straw sheaves & 3-prong pitchfork
             const strawMat = tmat(H_TEX.straw, 0xffffff), ropeMat = smat(0x92400e), steelMat = smat(0x94a3b8);
@@ -4731,120 +4869,222 @@
             const bWater = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 10), smat(0x38bdf8));
             bWater.position.set(-0.84, 0.29, 0.72); inner.add(bWater);
 
-            // Realistic Anatomical 3D Farm Pigs with articulated head (rooting/sniffing), floppy ears, wagging curly tail & 4 walking legs
-            function make3DPig(sc = 1.0, tint = 0xeeb7a7, muddy = false) {
+            // High-Quality Sculpted 3D Farm Pigs: seamless LatheGeometry organic torso, curved floppy ears,
+            // upturned rimmed snout, expressive eyes, split cloven hooves & 3D corkscrew tail!
+            const PIG_BODY_GEO = (() => {
+              const pts = [
+                new THREE.Vector2(0.001, -0.34),
+                new THREE.Vector2(0.085, -0.325),
+                new THREE.Vector2(0.155, -0.28),
+                new THREE.Vector2(0.195, -0.20),
+                new THREE.Vector2(0.208, -0.08),
+                new THREE.Vector2(0.202,  0.05),
+                new THREE.Vector2(0.192,  0.17),
+                new THREE.Vector2(0.168,  0.255),
+                new THREE.Vector2(0.128,  0.31),
+                new THREE.Vector2(0.001,  0.33)
+              ];
+              return new THREE.LatheGeometry(pts, 18);
+            })();
+            const PIG_EAR_GEO = (() => {
+              const sh = new THREE.Shape();
+              sh.moveTo(0, 0);
+              sh.bezierCurveTo(0.055, 0.025, 0.072, 0.095, 0.018, 0.145);
+              sh.bezierCurveTo(-0.008, 0.158, -0.032, 0.145, -0.048, 0.105);
+              sh.bezierCurveTo(-0.062, 0.062, -0.042, 0.015, 0, 0);
+              return new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2 });
+            })();
+            const PIG_TAIL_GEO = (() => {
+              const pts = [];
+              for (let k = 0; k <= 16; k++) {
+                const u = k / 16;
+                const ang = u * Math.PI * 3.1;
+                const r = 0.014 + Math.sin(u * Math.PI) * 0.024;
+                pts.push(new THREE.Vector3(Math.cos(ang) * r, 0.015 + u * 0.035 + Math.sin(ang) * r * 0.6, -u * 0.085));
+              }
+              return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.012, 6, false);
+            })();
+
+            function make3DPig(sc = 1.0, tint = 0xf4a0ad, muddy = false, spotted = false) {
               const pg = new THREE.Group();
               const skin = smat(tint);
-              const skinDark = smat(muddy ? 0xd49b89 : 0xe0a291);
-              const snoutCol = smat(0xdf8f84);
-              const earInner = smat(0xd98a82);
-              const hoofCol = smat(0x3e2723);
-              const eyeCol = smat(0x1c1917);
+              const skinWarm = smat(muddy ? 0xe3919c : 0xea8f9f);
+              const snoutCol = smat(0xe57389);
+              const snoutRimCol = smat(0xd9627a);
+              const earInner = smat(0xe67a90);
+              const spotCol = smat(0x9a6b5e);
+              const hoofCol = smat(0x3a231c);
+              const eyeCol = smat(0x181312);
               const glintCol = smat(0xffffff);
-              const mudSpotCol = smat(0x7c5338);
+              const blushCol = smat(0xf4728c);
+              const mudCol = smat(0x6d472e);
 
-              // Sculpted torso group (chest + elongated barrel + rounded hindquarters + thick neck)
+              // Unified Seamless Organic Torso (zero internal cylinder seams!)
               const torso = new THREE.Group();
-              const barrel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.19, 0.34, 14), skin));
-              barrel.rotation.x = Math.PI / 2; barrel.scale.set(0.96, 1.0, 1.02);
-              barrel.position.set(0, 0.31, 0); barrel.castShadow = true; torso.add(barrel);
-              const chest = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.185, 12, 10), skin));
-              chest.scale.set(0.95, 0.98, 0.92); chest.position.set(0, 0.315, 0.16); chest.castShadow = true; torso.add(chest);
-              const rump = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), skin));
-              rump.scale.set(0.98, 0.97, 0.96); rump.position.set(0, 0.31, -0.17); rump.castShadow = true; torso.add(rump);
-              // Subtle lower belly fullness
-              const belly = new THREE.Mesh(new THREE.SphereGeometry(0.165, 10, 8), skinDark);
-              belly.scale.set(0.92, 0.72, 1.35); belly.position.set(0, 0.22, 0); torso.add(belly);
-              if (muddy) {
-                const mudPatch = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mudSpotCol);
-                mudPatch.scale.set(1.1, 0.55, 1.3); mudPatch.position.set(-0.07, 0.21, 0.04); torso.add(mudPatch);
+              const bodyMesh = addOutline(new THREE.Mesh(PIG_BODY_GEO, skin));
+              bodyMesh.rotation.x = Math.PI / 2;
+              bodyMesh.scale.set(0.95, 1.02, 1.04);
+              bodyMesh.position.set(0, 0.315, 0);
+              bodyMesh.castShadow = true;
+              torso.add(bodyMesh);
+
+              // Soft lower belly fullness & sculpted haunches
+              const belly = new THREE.Mesh(new THREE.SphereGeometry(0.165, 12, 10), skinWarm);
+              belly.scale.set(0.94, 0.72, 1.38);
+              belly.position.set(0, 0.215, -0.01);
+              torso.add(belly);
+
+              [-0.085, 0.085].forEach(hx => {
+                const ham = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), skin);
+                ham.scale.set(0.85, 1.05, 1.15);
+                ham.position.set(hx, 0.295, -0.17);
+                torso.add(ham);
+              });
+
+              if (spotted) {
+                const sp1 = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 8), spotCol);
+                sp1.scale.set(1.06, 0.82, 0.92); sp1.position.set(0.06, 0.39, -0.12); torso.add(sp1);
+                const sp2 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), spotCol);
+                sp2.scale.set(1.0, 0.75, 0.9); sp2.position.set(-0.09, 0.37, 0.10); torso.add(sp2);
               }
-              // Muscular neck bridging torso to articulated head
-              const neck = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.155, 0.16, 10), skin));
-              neck.rotation.x = Math.PI / 2 - 0.18; neck.position.set(0, 0.33, 0.27); torso.add(neck);
+              if (muddy) {
+                const mud1 = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), mudCol);
+                mud1.scale.set(1.08, 0.56, 1.35); mud1.position.set(-0.06, 0.20, 0.02); torso.add(mud1);
+                const mud2 = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), mudCol);
+                mud2.scale.set(1.1, 0.5, 0.95); mud2.position.set(0.09, 0.23, -0.15); torso.add(mud2);
+              }
               pg.add(torso);
 
-              // Articulated Head Group (pivots at neck for realistic rooting, sniffing & looking around)
+              // Sculpted Articulated Head Group (pear-shaped cranium, rosy jowls, rimmed snout, curved ears)
               const headGrp = new THREE.Group();
-              headGrp.position.set(0, 0.33, 0.31);
-              const cranium = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), skin));
-              cranium.scale.set(0.96, 0.94, 1.12); cranium.position.set(0, 0.02, 0.06); cranium.castShadow = true; headGrp.add(cranium);
-              // Full cheeks / jowls
-              [-0.08, 0.08].forEach(cx => {
-                const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skinDark);
-                cheek.scale.set(0.9, 0.85, 1.0); cheek.position.set(cx, -0.04, 0.07); headGrp.add(cheek);
+              headGrp.position.set(0, 0.335, 0.295);
+
+              const cranium = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.148, 14, 12), skin));
+              cranium.scale.set(0.96, 0.95, 1.08);
+              cranium.position.set(0, 0.02, 0.055);
+              cranium.castShadow = true;
+              headGrp.add(cranium);
+
+              [-0.082, 0.082].forEach(cx => {
+                const jowl = new THREE.Mesh(new THREE.SphereGeometry(0.076, 10, 8), skinWarm);
+                jowl.scale.set(0.92, 0.86, 1.02);
+                jowl.position.set(cx, -0.042, 0.065);
+                headGrp.add(jowl);
+                const blush = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), blushCol);
+                blush.scale.set(0.65, 0.55, 0.75);
+                blush.position.set(cx * 1.38, -0.005, 0.125);
+                headGrp.add(blush);
               });
-              // Tapered muzzle bridge + realistic flattened oval snout disc
-              const muzzle = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.105, 0.13, 10), skin));
-              muzzle.rotation.x = Math.PI / 2 + 0.12; muzzle.scale.set(1.08, 1.0, 0.88);
-              muzzle.position.set(0, -0.02, 0.19); headGrp.add(muzzle);
-              const snoutDisc = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.042, 12), snoutCol));
-              snoutDisc.rotation.x = Math.PI / 2 + 0.08; snoutDisc.scale.set(1.16, 1.0, 0.84);
-              snoutDisc.position.set(0, -0.032, 0.255); headGrp.add(snoutDisc);
-              // Nostrils & realistic eyes with specular glint
-              [-0.024, 0.024].forEach(nx => {
-                const nos = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 5), hoofCol);
-                nos.scale.set(0.85, 1.2, 0.6); nos.position.set(nx, -0.03, 0.278); headGrp.add(nos);
-                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 7, 6), eyeCol);
-                eye.position.set(nx * 3.8, 0.055, 0.155); headGrp.add(eye);
-                const glint = new THREE.Mesh(new THREE.SphereGeometry(0.006, 5, 4), glintCol);
-                glint.position.set(nx * 3.8 + (nx > 0 ? 0.005 : -0.005), 0.062, 0.171); headGrp.add(glint);
+              const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), skinWarm);
+              jaw.scale.set(1.02, 0.62, 1.15);
+              jaw.position.set(0, -0.072, 0.115);
+              headGrp.add(jaw);
+
+              // Upturned porcine muzzle bridge + fleshy oval snout disc + raised 3D snout rim
+              const muzzle = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.108, 0.125, 14), skin));
+              muzzle.rotation.x = Math.PI / 2 + 0.06;
+              muzzle.scale.set(1.12, 1.0, 0.88);
+              muzzle.position.set(0, -0.018, 0.175);
+              headGrp.add(muzzle);
+
+              const snoutDisc = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.074, 0.04, 16), snoutCol));
+              snoutDisc.rotation.x = Math.PI / 2 + 0.04;
+              snoutDisc.scale.set(1.18, 1.0, 0.84);
+              snoutDisc.position.set(0, -0.026, 0.242);
+              headGrp.add(snoutDisc);
+
+              const snoutRim = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.012, 8, 16), snoutRimCol);
+              snoutRim.scale.set(1.15, 0.82, 0.9);
+              snoutRim.position.set(0, -0.025, 0.258);
+              headGrp.add(snoutRim);
+
+              // Vertical oval nostrils + expressive eyes with soft brow ridges & catchlights
+              [-0.028, 0.028].forEach(nx => {
+                const nos = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), hoofCol);
+                nos.scale.set(0.75, 1.32, 0.55);
+                nos.position.set(nx, -0.024, 0.264);
+                headGrp.add(nos);
+
+                const side = nx > 0 ? 1 : -1;
+                const brow = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), skinWarm);
+                brow.scale.set(1.15, 0.45, 0.85);
+                brow.position.set(side * 0.088, 0.082, 0.142);
+                brow.rotation.z = side * -0.22;
+                headGrp.add(brow);
+
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 9, 8), eyeCol);
+                eye.position.set(side * 0.088, 0.056, 0.152);
+                headGrp.add(eye);
+
+                const glint = new THREE.Mesh(new THREE.SphereGeometry(0.007, 6, 5), glintCol);
+                glint.position.set(side * 0.094, 0.064, 0.170);
+                headGrp.add(glint);
               });
-              // Realistic forward-folded floppy farm pig ears
+
+              // Curved sculpted floppy farm pig ears (animated!)
+              const ears = [];
               [-1, 1].forEach(side => {
                 const earGrp = new THREE.Group();
-                earGrp.position.set(side * 0.105, 0.125, 0.05);
-                const earBase = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.022, 0.125), skinDark));
-                earBase.position.set(side * 0.02, -0.01, 0.04);
-                earGrp.add(earBase);
-                const earTip = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.016, 0.07), earInner);
-                earTip.position.set(side * 0.022, -0.018, 0.055);
-                earGrp.add(earTip);
-                earGrp.rotation.x = 0.52;
-                earGrp.rotation.z = side * -0.48;
-                earGrp.rotation.y = side * -0.18;
+                earGrp.position.set(side * 0.098, 0.125, 0.035);
+                const earOuter = addOutline(new THREE.Mesh(PIG_EAR_GEO, spotted && side < 0 ? spotCol : skinWarm));
+                earOuter.scale.set(side, 1, 1);
+                earGrp.add(earOuter);
+                const earIn = new THREE.Mesh(PIG_EAR_GEO, earInner);
+                earIn.scale.set(side * 0.72, 0.72, 0.6);
+                earIn.position.set(side * 0.006, 0.016, 0.014);
+                earGrp.add(earIn);
+                earGrp.rotation.x = 1.05;
+                earGrp.rotation.z = side * -0.58;
+                earGrp.rotation.y = side * -0.22;
                 headGrp.add(earGrp);
+                ears.push(earGrp);
               });
               pg.add(headGrp);
 
-              // Articulated Curly Tail Group (wags!)
+              // True 3D Corkscrew Curly Tail (wags happily!)
               const tailGrp = new THREE.Group();
-              tailGrp.position.set(0, 0.34, -0.345);
-              const tailCurl = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.013, 6, 12, Math.PI * 1.65), snoutCol);
-              tailCurl.position.set(0, 0.01, -0.025);
-              tailCurl.rotation.y = Math.PI / 2;
-              tailGrp.add(tailCurl);
+              tailGrp.position.set(0, 0.345, -0.325);
+              const tailMesh = addOutline(new THREE.Mesh(PIG_TAIL_GEO, snoutCol));
+              tailGrp.add(tailMesh);
               pg.add(tailGrp);
 
-              // Articulated 4-Leg Stance (muscular upper leg + slim shank + cloven hoof)
+              // Sculpted 4-Leg Stance (muscular upper ham/shoulder + knee + tapered shank + split cloven hooves)
               const legs = [];
-              [[-0.095, 0.155], [0.095, 0.155], [-0.095, -0.165], [0.095, -0.165]].forEach(([lx, lz]) => {
+              [[-0.096, 0.155], [0.096, 0.155], [-0.098, -0.165], [0.098, -0.165]].forEach(([lx, lz]) => {
                 const legGrp = new THREE.Group();
-                legGrp.position.set(lx, 0.21, lz);
-                const thigh = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.04, 0.11, 8), skin));
+                legGrp.position.set(lx, 0.215, lz);
+                const thigh = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.044, 0.11, 10), skin));
                 thigh.position.y = -0.045; thigh.castShadow = true; legGrp.add(thigh);
-                const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.03, 0.10, 7), muddy ? mudSpotCol : skinDark);
-                shank.position.y = -0.135; legGrp.add(shank);
-                const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.042, 7), hoofCol);
-                hoof.position.y = -0.19; legGrp.add(hoof);
+                const knee = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), skinWarm);
+                knee.position.y = -0.095; legGrp.add(knee);
+                const shank = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.032, 0.095, 8), muddy ? mudCol : skinWarm));
+                shank.position.y = -0.14; legGrp.add(shank);
+                [-0.016, 0.016].forEach(tx => {
+                  const toe = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.022, 0.044, 7), hoofCol);
+                  toe.position.set(tx, -0.194, 0.008);
+                  legGrp.add(toe);
+                });
+                const dewclaw = new THREE.Mesh(new THREE.SphereGeometry(0.013, 6, 5), hoofCol);
+                dewclaw.position.set(0, -0.175, -0.024);
+                legGrp.add(dewclaw);
                 pg.add(legGrp);
                 legs.push(legGrp);
               });
 
               pg.scale.setScalar(sc);
-              return { root: pg, torso, head: headGrp, tail: tailGrp, legs };
+              return { root: pg, torso, head: headGrp, ears, tail: tailGrp, legs };
             }
 
             meta.pigs = [];
             const pigCount = Math.min(3, 1 + lvl);
             const pigSpots = [
-              [-0.32, 0.34, 0.65, 1.02, 0xeeb7a7, true],
-              [ 0.42, 0.22, -0.95, 0.94, 0xf2c6b8, false],
-              [ 0.08, -0.28, 0.25, 0.88, 0xe6aa98, false]
+              [-0.32, 0.34, 0.65, 1.04, 0xf4a0ad, true,  false],
+              [ 0.42, 0.22, -0.95, 0.96, 0xf7b2bd, false, true ],
+              [ 0.08, -0.28, 0.25, 0.90, 0xee95a4, false, false]
             ];
             for (let i = 0; i < pigCount; i++) {
-              const [px, pz, prot, psc, pcol, muddy] = pigSpots[i];
-              const pigObj = make3DPig(psc, pcol, muddy);
+              const [px, pz, prot, psc, pcol, muddy, spotted] = pigSpots[i];
+              const pigObj = make3DPig(psc, pcol, muddy, spotted);
               pigObj.root.position.set(px, 0.08, pz);
               pigObj.root.rotation.y = prot;
               inner.add(pigObj.root);
@@ -5046,6 +5286,148 @@
               inner.add(dm);
               meta.waterDrops.push({ mesh: dm, arm: di % 4, phase: (di / 16) });
             }
+          } else if (type === 'watertower') {
+            const base = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.55), tmat(H_TEX.stone, 0xe7e5e4)));
+            base.position.y = 0.07; base.receiveShadow = true; inner.add(base);
+            const woodD = tmat(H_TEX.oakWood, 0xb08056), iron = smat(0x334155);
+            [[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45]].forEach(([px, pz]) => {
+              const leg = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.45, 0.14), woodD));
+              leg.position.set(px * 0.85, 0.80, pz * 0.85);
+              leg.rotation.z = px > 0 ? 0.12 : -0.12; leg.rotation.x = pz > 0 ? -0.12 : 0.12;
+              leg.castShadow = true; inner.add(leg);
+            });
+            const deck = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.12, 12), woodD));
+            deck.position.y = 1.48; inner.add(deck);
+            const tank = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.68, 0.96, 14), tmat(H_TEX.oakWood, 0xdfb98a)));
+            tank.position.y = 2.02; tank.castShadow = true; inner.add(tank);
+            [1.76, 2.02, 2.28].forEach(hy => {
+              const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.67, 0.028, 6, 16), iron);
+              hoop.rotation.x = Math.PI / 2; hoop.position.y = hy; inner.add(hoop);
+            });
+            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.84, 0.56, 14), tmat(H_TEX.shingleOrange, 0xffffff)));
+            roof.position.y = 2.76; roof.castShadow = true; inner.add(roof);
+            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.42, 8), smat(0x64748b));
+            pipe.position.set(0, 0.78, 0); inner.add(pipe);
+          } else if (type === 'cellar') {
+            const mound = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), smat(0x4d9a36)));
+            mound.scale.set(1.05, 0.68, 1.08); mound.position.set(0, 0.22, -0.06); mound.castShadow = true; inner.add(mound);
+            const stoneF = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.72, 0.52), tmat(H_TEX.stone, 0xd6d3d1)));
+            stoneF.position.set(0, 0.36, 0.46); stoneF.castShadow = true; inner.add(stoneF);
+            const door = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.54, 0.12), tmat(H_TEX.oakWood, 0xa8764a)));
+            door.position.set(0, 0.30, 0.76); door.rotation.x = -0.32; inner.add(door);
+            const vent = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.38, 8), tmat(H_TEX.stone, 0xa8a29e)));
+            vent.position.set(0, 0.94, -0.10); inner.add(vent);
+          } else if (type === 'market_hall') {
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.12, 2.24), tmat(H_TEX.stone, 0xe7e5e4)));
+            pad.position.y = 0.06; pad.receiveShadow = true; inner.add(pad);
+            const wood = tmat(H_TEX.oakWood, 0xc89f72);
+            [[-0.92,-0.92],[0.92,-0.92],[-0.92,0.92],[0.92,0.92]].forEach(([px, pz]) => {
+              const p = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.42, 0.16), wood));
+              p.position.set(px, 0.78, pz); p.castShadow = true; inner.add(p);
+            });
+            const counter = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.44, 0.52), tmat(H_TEX.oakWood, 0xdfb98a)));
+            counter.position.set(0, 0.34, 0.52); counter.castShadow = true; inner.add(counter);
+            [-0.5, 0, 0.5].forEach((cx, ci) => {
+              const cr = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.34), smat(ci===0?0xef4444:(ci===1?0xfacc15:0x22c55e)));
+              cr.position.set(cx, 0.64, 0.52); inner.add(cr);
+            });
+            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.62, 0.78, 4), tmat(H_TEX.greenAwning, 0xffffff)));
+            roof.rotation.y = Math.PI / 4; roof.position.y = 1.84; roof.castShadow = true; inner.add(roof);
+            const flag = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 4), smat(0xef4444));
+            flag.position.set(0, 2.34, 0); inner.add(flag);
+          } else if (type === 'sheepfold') {
+            const yard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.24), smat(0x84cc16)));
+            yard.position.y = 0.04; yard.receiveShadow = true; inner.add(yard);
+            const wood = tmat(H_TEX.oakWood, 0xd4a373);
+            [[-1.04,-1.04],[1.04,-1.04],[-1.04,1.04],[1.04,1.04]].forEach(([px, pz]) => {
+              const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.54, 0.11), wood));
+              post.position.set(px, 0.31, pz); inner.add(post);
+            });
+            [0.24, 0.44].forEach(ry => {
+              const rb = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.05), wood); rb.position.set(0, ry, -1.04); inner.add(rb);
+              const rl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.1), wood); rl.position.set(-1.04, ry, 0); inner.add(rl);
+              const rr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.1), wood); rr.position.set(1.04, ry, 0); inner.add(rr);
+            });
+            const shed = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.78, 0.78), tmat(H_TEX.oakWood, 0xb08056)));
+            shed.position.set(0, 0.47, -0.62); shed.castShadow = true; inner.add(shed);
+            const sRoof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.12, 1.06), tmat(H_TEX.shingleOrange, 0xffffff)));
+            sRoof.position.set(0, 0.98, -0.58); sRoof.rotation.x = 0.22; sRoof.castShadow = true; inner.add(sRoof);
+            const woolM = smat(0xfefce8), faceM = smat(0x44403c);
+            [[-0.42, 0.36, 0.5], [0.40, 0.28, -0.7], [0.02, 0.66, 0.1]].slice(0, Math.min(3, 1 + lvl)).forEach(([sx, sz, srot]) => {
+              const sh = new THREE.Group();
+              sh.position.set(sx, 0.08, sz); sh.rotation.y = srot;
+              const fl = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), woolM));
+              fl.scale.set(0.95, 0.9, 1.25); fl.position.y = 0.28; fl.castShadow = true; sh.add(fl);
+              const hd = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), faceM));
+              hd.position.set(0, 0.34, 0.25); sh.add(hd);
+              [[-0.08,0.12],[0.08,0.12],[-0.08,-0.12],[0.08,-0.12]].forEach(([lx, lz]) => {
+                const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.18, 6), faceM);
+                lg.position.set(lx, 0.09, lz); sh.add(lg);
+              });
+              inner.add(sh);
+            });
+          } else if (type === 'jam_house') {
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.12, 2.18), tmat(H_TEX.stone, 0xe7e5e4)));
+            pad.position.y = 0.06; inner.add(pad);
+            const wall = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.12, 1.38), tmat(H_TEX.plaster, 0xfff1f2)));
+            wall.position.set(0, 0.68, -0.12); wall.castShadow = true; inner.add(wall);
+            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.36, 0.76, 4), smat(0xbe123c)));
+            roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.62, -0.12); roof.castShadow = true; inner.add(roof);
+            const chim = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.28), tmat(H_TEX.stone, 0x78716c)));
+            chim.position.set(0.46, 1.72, -0.32); inner.add(chim);
+            const pot = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), smat(0xb45309)));
+            pot.scale.set(1.0, 0.78, 1.0); pot.position.set(-0.42, 0.34, 0.72); inner.add(pot);
+            const jamTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 10), smat(0xe11d48));
+            jamTop.position.set(-0.42, 0.56, 0.72); inner.add(jamTop);
+            [0.24, 0.46, 0.68].forEach((jx, ji) => {
+              const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 8), smat(ji===1?0x9333ea:0xe11d48));
+              jar.position.set(jx, 0.36, 0.74); inner.add(jar);
+            });
+          } else if (type === 'winery') {
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.12, 2.22), tmat(H_TEX.stone, 0xd6d3d1)));
+            pad.position.y = 0.06; inner.add(pad);
+            const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.18, 1.32), tmat(H_TEX.stone, 0xf5f5f4)));
+            body.position.set(0, 0.70, -0.18); body.castShadow = true; inner.add(body);
+            const roofL = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.12, 0.92), smat(0x7e22ce)));
+            roofL.position.set(0, 1.48, -0.52); roofL.rotation.x = -0.38; roofL.castShadow = true; inner.add(roofL);
+            const roofR = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.12, 0.92), smat(0x7e22ce)));
+            roofR.position.set(0, 1.48, 0.16); roofR.rotation.x = 0.38; roofR.castShadow = true; inner.add(roofR);
+            [-0.46, 0.46].forEach(bx => {
+              const bar = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.46, 12), tmat(H_TEX.oakWood, 0x9a5b2c)));
+              bar.rotation.z = Math.PI / 2; bar.position.set(bx, 0.34, 0.72); bar.castShadow = true; inner.add(bar);
+            });
+          } else if (type === 'oil_press') {
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.12, 2.22), tmat(H_TEX.stone, 0xe7e5e4)));
+            pad.position.y = 0.06; inner.add(pad);
+            const hall = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.16, 1.24), tmat(H_TEX.logs, 0xffffff)));
+            hall.position.set(0, 0.68, -0.22); hall.castShadow = true; inner.add(hall);
+            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.74, 4), tmat(H_TEX.shingleOrange, 0xfde047)));
+            roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.62, -0.22); roof.castShadow = true; inner.add(roof);
+            const pressGrp = new THREE.Group(); pressGrp.position.set(-0.34, 0.46, 0.68);
+            const wheel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.18, 14), tmat(H_TEX.stone, 0xa8a29e)));
+            pressGrp.add(wheel);
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.07, 0.07), tmat(H_TEX.oakWood, 0x92400e));
+            bar.position.y = 0.14; pressGrp.add(bar);
+            inner.add(pressGrp); meta.spinY = pressGrp;
+            [0.36, 0.66].forEach(jx => {
+              const jug = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.36, 10), smat(0xeab308)));
+              jug.position.set(jx, 0.30, 0.72); inner.add(jug);
+            });
+          } else if (type === 'pastry_shop') {
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.12, 2.22), tmat(H_TEX.stone, 0xf5f5f4)));
+            pad.position.y = 0.06; inner.add(pad);
+            const shop = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.24, 1.44), tmat(H_TEX.plaster, 0xfef3c7)));
+            shop.position.set(0, 0.74, -0.10); shop.castShadow = true; inner.add(shop);
+            const roof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 1.66), smat(0xf472b6)));
+            roof.position.set(0, 1.48, -0.10); roof.castShadow = true; inner.add(roof);
+            const awn = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.10, 0.48), smat(0xfb7185)));
+            awn.position.set(0, 1.06, 0.78); awn.rotation.x = 0.28; inner.add(awn);
+            const c1 = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.42, 0.26, 14), smat(0xfffbeb)));
+            c1.position.set(0, 1.72, -0.10); inner.add(c1);
+            const c2 = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.22, 12), smat(0xfbcfe8)));
+            c2.position.set(0, 1.95, -0.10); inner.add(c2);
+            const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), smat(0xe11d48));
+            cherry.position.set(0, 2.12, -0.10); inner.add(cherry);
           } else if (type === 'egg_collector') {
             // Cozy Wooden Auto-Egg Collector Station with straw egg basket, mini shingle roof & brass spinning vane
             const base = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.14, 1.58), tmat(H_TEX.stone, 0xe7e5e4)));
@@ -5224,61 +5606,61 @@
             const wRidge = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.10, 0.12), smat(0x7c2d12)));
             wRidge.position.set(0, 2.38, 0); inner.add(wRidge);
           } else if (type === 'fountain') {
-            // Ornate 3-Tier Carved Marble Park Fountain with Bronze Spouts & Live Animated Water Cascades + Ripples
+            // Clean 3-Tier Carved Marble Park Fountain with Bronze Spouts & Live Animated Water Cascades (zero z-fighting!)
             const marble = tmat(H_TEX.stone, 0xfafaf9), marbleWarm = tmat(H_TEX.stone, 0xe7e5e4), bronze = smat(0xb45309), goldTrim = smat(0xd97706);
             const waterM = new THREE.MeshBasicMaterial({ map: T2D.water, color: 0x7dd3fc });
-            // Octagonal stepped stone plinth
-            const step = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.22, 0.14, 8), marbleWarm));
+            // Stepped stone plinth (top y = 0.14)
+            const step = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.22, 0.14, 16), marbleWarm));
             step.position.y = 0.07; step.receiveShadow = true; inner.add(step);
-            // Sculpted octagonal lower basin + carved rim + 8 corner pilasters
-            const basin = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.04, 0.34, 8), marble));
-            basin.position.y = 0.30; basin.castShadow = true; basin.receiveShadow = true; inner.add(basin);
-            const rimB = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.075, 8, 16), marble));
-            rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.47; inner.add(rimB);
+            // Smooth 16-sided marble lower basin (top y = 0.40) + proud torus rim (y = 0.47) + 8 decorative exterior pilasters
+            const basin = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.04, 0.26, 16), marble));
+            basin.position.y = 0.27; basin.castShadow = true; basin.receiveShadow = true; inner.add(basin);
+            const rimB = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.085, 8, 20), marble);
+            rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.45; rimB.castShadow = true; inner.add(rimB);
             for (let i = 0; i < 8; i++) {
               const a = (i * Math.PI) / 4;
-              const pil = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.38, 0.14), marbleWarm));
-              pil.position.set(Math.cos(a) * 0.99, 0.31, Math.sin(a) * 0.99);
+              const pil = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 0.13), marbleWarm);
+              pil.position.set(Math.cos(a) * 1.02, 0.28, Math.sin(a) * 1.02);
               pil.rotation.y = -a; inner.add(pil);
             }
-            // Lower shimmering pool
-            const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.89, 0.89, 0.08, 16), waterM);
-            pool.position.y = 0.43; inner.add(pool);
-            // Fluted central pedestal with base collar & capital
-            const colFoot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.18, 12), marbleWarm));
-            colFoot.position.y = 0.52; inner.add(colFoot);
-            const col = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.27, 0.86, 12), marble));
-            col.position.y = 0.96; col.castShadow = true; inner.add(col);
-            const colRing = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 6, 12), bronze));
-            colRing.rotation.x = Math.PI / 2; colRing.position.y = 0.96; inner.add(colRing);
-            // Wide carved middle bowl + bronze spouts
-            const midB = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.24, 0.24, 14), marble));
-            midB.position.y = 1.26; midB.castShadow = true; inner.add(midB);
-            const midRim = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.61, 0.048, 8, 16), marbleWarm));
-            midRim.rotation.x = Math.PI / 2; midRim.position.y = 1.38; inner.add(midRim);
-            const midWat = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 14), waterM);
-            midWat.position.y = 1.36; inner.add(midWat);
+            // Lower water pool cleanly above basin floor (y = 0.435, top = 0.455 vs basin top = 0.40)
+            const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.89, 0.89, 0.04, 18), waterM);
+            pool.position.y = 0.435; inner.add(pool);
+            // Central pedestal with base collar & bronze band
+            const colFoot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.38, 0.18, 12), marbleWarm));
+            colFoot.position.y = 0.54; inner.add(colFoot);
+            const col = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.26, 0.72, 12), marble));
+            col.position.y = 0.92; col.castShadow = true; inner.add(col);
+            const colRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.036, 6, 14), bronze);
+            colRing.rotation.x = Math.PI / 2; colRing.position.y = 0.94; inner.add(colRing);
+            // Wide carved middle bowl (top y = 1.34) + rim + water cleanly above at y = 1.365
+            const midB = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.24, 0.22, 16), marble));
+            midB.position.y = 1.23; midB.castShadow = true; inner.add(midB);
+            const midRim = new THREE.Mesh(new THREE.TorusGeometry(0.59, 0.052, 8, 18), marbleWarm);
+            midRim.rotation.x = Math.PI / 2; midRim.position.y = 1.37; inner.add(midRim);
+            const midWat = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.53, 0.03, 14), waterM);
+            midWat.position.y = 1.365; inner.add(midWat);
             for (let i = 0; i < 4; i++) {
               const a = (i * Math.PI) / 2;
-              const spout = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.14, 6), bronze));
+              const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.14, 6), bronze);
               spout.rotation.z = Math.PI / 2; spout.rotation.y = -a;
-              spout.position.set(Math.cos(a) * 0.62, 1.33, Math.sin(a) * 0.62);
+              spout.position.set(Math.cos(a) * 0.62, 1.34, Math.sin(a) * 0.62);
               inner.add(spout);
             }
-            // Upper chalice stem + small top bowl + bronze finial nozzle (no bouncing egg!)
-            const upperStem = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, 0.36, 10), marble));
+            // Upper chalice stem + top bowl (top y = 1.76) + water cleanly above (y = 1.785) + bronze finial nozzle
+            const upperStem = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.34, 10), marble));
             upperStem.position.y = 1.54; inner.add(upperStem);
-            const topBowl = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.12, 0.14, 12), marble));
-            topBowl.position.y = 1.72; inner.add(topBowl);
-            const topWat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 10), waterM);
-            topWat.position.y = 1.78; inner.add(topWat);
-            const finialBase = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, 0.18, 8), bronze));
+            const topBowl = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.12, 0.12, 12), marble));
+            topBowl.position.y = 1.70; inner.add(topBowl);
+            const topWat = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.025, 10), waterM);
+            topWat.position.y = 1.785; inner.add(topWat);
+            const finialBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.09, 0.16, 8), bronze);
             finialBase.position.y = 1.87; inner.add(finialBase);
-            const finialTip = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.14, 8), goldTrim));
+            const finialTip = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.14, 8), goldTrim);
             finialTip.position.y = 2.01; inner.add(finialTip);
             // Live animated water droplets (upper crown jets + lower 4-spout cascades) & expanding water ripples
             const fDropMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.90 });
-            const fFoamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
+            const fFoamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide });
             const fDropGeo = new THREE.SphereGeometry(0.048, 6, 5);
             const upperDrops = [];
             for (let ui = 0; ui < 12; ui++) {
@@ -5339,7 +5721,7 @@
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(data.type));
         const meta = buildMesh(data.type, data.lvl || 1, Boolean(data.watered), key);
         meta.group.position.set(pos.x, -0.335, pos.z);
-        meta.group.rotation.y = (data.type === 'fence' && meta.fenceConnected) ? 0 : (((data.rot || 0) % 4) * (Math.PI / 2));
+        meta.group.rotation.y = ((data.type === 'fence' && meta.fenceConnected) || (data.type === 'gate' && meta.gateAutoAxis)) ? 0 : (((data.rot || 0) % 4) * (Math.PI / 2));
         meta.popScale = pop ? 0.1 : 1; meta.group.scale.setScalar(meta.popScale);
         scene.add(meta.group); tileMeshes[key] = meta;
       }
@@ -5350,7 +5732,7 @@
         const [c, r] = key.split(',').map(Number);
         [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc, dr]) => {
           const nk = `${c + dc},${r + dr}`;
-          if (tiles[nk] && tiles[nk].type === 'fence') rebuildTile(nk, false);
+          if (tiles[nk] && (tiles[nk].type === 'fence' || tiles[nk].type === 'gate')) rebuildTile(nk, false);
         });
       }
 
@@ -5363,9 +5745,287 @@
         Object.keys(curTiles()).forEach(k => rebuildTile(k, false));
       }
 
+      // Shared geometries & materials for realistic 3D grown crops (fast on mobile & desktop!)
+      const CROP3D = (() => {
+        const M = {
+          stemDark:   smat(0x2d6a2e),
+          stemMid:    smat(0x3f8f33),
+          stemLight:  smat(0x65a30d),
+          leafDark:   smat(0x1f5c24),
+          leafLush:   smat(0x367c2b),
+          leafBright: smat(0x4d9a36),
+          wheatStem:  smat(0xc8a951),
+          wheatEar:   smat(0xeab308),
+          wheatTip:   smat(0xfde047),
+          potato:     smat(0xb88b5a),
+          potatoDark: smat(0x9a6f42),
+          soilMound:  smat(0x5c4028),
+          carrot:     smat(0xea580c),
+          carrotTop:  smat(0xf97316),
+          sfCenter:   smat(0x3b1f0e),
+          sfRing:     smat(0x6b3a17),
+          sfPetal:    smat(0xfacc15),
+          sfPetal2:   smat(0xf59e0b),
+          berryRed:   smat(0xdc2626),
+          berryRipe:  smat(0xb91c1c),
+          blossom:    smat(0xfffbeb),
+          cornCob:    smat(0xfacc15),
+          cornHusk:   smat(0x84cc16),
+          cornTassel: smat(0xd4a359),
+          grapeDark:  smat(0x581c87),
+          grapeMid:   smat(0x7e22ce),
+          grapePost:  smat(0x854d0e),
+          pumpkin:    smat(0xea580c),
+          pumpkinAlt: smat(0xf97316),
+          pumpkinSt:  smat(0x3f6212)
+        };
+        const G = {
+          wheatStalk: new THREE.CylinderGeometry(0.014, 0.02, 0.56, 5),
+          wheatEar:   new THREE.CylinderGeometry(0.024, 0.044, 0.28, 6),
+          wheatTip:   new THREE.ConeGeometry(0.024, 0.12, 5),
+          leafBlade:  new THREE.BoxGeometry(0.06, 0.015, 0.28),
+          leafOval:   new THREE.SphereGeometry(0.11, 7, 5),
+          mound:      new THREE.SphereGeometry(0.17, 8, 5),
+          tuber:      new THREE.SphereGeometry(0.095, 8, 6),
+          blossom:    new THREE.SphereGeometry(0.032, 6, 5),
+          carrotBody: new THREE.ConeGeometry(0.075, 0.22, 8),
+          carrotLeaf: new THREE.ConeGeometry(0.035, 0.26, 5),
+          sfStem:     new THREE.CylinderGeometry(0.032, 0.045, 0.96, 6),
+          sfDisc:     new THREE.CylinderGeometry(0.19, 0.17, 0.07, 12),
+          sfPetal:    new THREE.ConeGeometry(0.052, 0.17, 4),
+          berry:      new THREE.ConeGeometry(0.058, 0.115, 7),
+          cornStalk:  new THREE.CylinderGeometry(0.035, 0.048, 1.05, 6),
+          cornCob:    new THREE.CylinderGeometry(0.048, 0.058, 0.24, 8),
+          cornLeaf:   new THREE.BoxGeometry(0.085, 0.014, 0.42),
+          grapePost:  new THREE.CylinderGeometry(0.042, 0.048, 0.88, 6),
+          grapeBar:   new THREE.CylinderGeometry(0.02, 0.02, 1.32, 6),
+          grapeOrb:   new THREE.SphereGeometry(0.046, 6, 5),
+          pumpLobe:   new THREE.SphereGeometry(0.16, 9, 7),
+          pumpStem:   new THREE.CylinderGeometry(0.024, 0.042, 0.14, 6),
+          vineSeg:    new THREE.CylinderGeometry(0.018, 0.022, 0.46, 5)
+        };
+        return { M, G };
+      })();
+
+      function buildGrownCrop3D(type) {
+        const grp = new THREE.Group();
+        const { M, G } = CROP3D;
+        const spots5 = [[-0.48,-0.44],[0.48,-0.44],[0,0],[-0.48,0.46],[0.48,0.46]];
+
+        if (type === 'wheat') {
+          spots5.forEach(([px, pz], si) => {
+            const clump = new THREE.Group();
+            clump.position.set(px, 0, pz);
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2 + si * 0.7;
+              const lean = 0.14 + (i % 3) * 0.06;
+              const hScale = 0.88 + (i % 3) * 0.12;
+              const stalkGrp = new THREE.Group();
+              stalkGrp.position.set(Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07);
+              stalkGrp.rotation.y = a;
+              stalkGrp.rotation.z = lean;
+              const st = new THREE.Mesh(G.wheatStalk, M.wheatStem);
+              st.scale.y = hScale; st.position.y = 0.28 * hScale; st.castShadow = true; stalkGrp.add(st);
+              const ear = new THREE.Mesh(G.wheatEar, i % 2 === 0 ? M.wheatEar : M.wheatTip);
+              ear.position.set(0.03, 0.56 * hScale + 0.08, 0); ear.rotation.z = 0.22; stalkGrp.add(ear);
+              const tip = new THREE.Mesh(G.wheatTip, M.wheatTip);
+              tip.position.set(0.07, 0.56 * hScale + 0.25, 0); tip.rotation.z = 0.28; stalkGrp.add(tip);
+              clump.add(stalkGrp);
+            }
+            grp.add(clump);
+          });
+        } else if (type === 'potato') {
+          spots5.forEach(([px, pz], si) => {
+            const hill = new THREE.Group();
+            hill.position.set(px, 0, pz);
+            const mound = new THREE.Mesh(G.mound, M.soilMound);
+            mound.scale.set(1.25, 0.45, 1.25); mound.position.y = 0.03; hill.add(mound);
+            for (let ti = 0; ti < 3; ti++) {
+              const a = ti * 2.1 + si * 0.9;
+              const tub = new THREE.Mesh(G.tuber, ti === 0 ? M.potato : M.potatoDark);
+              tub.scale.set(1.25, 0.78, 0.92);
+              tub.position.set(Math.cos(a) * 0.14, 0.065, Math.sin(a) * 0.14);
+              tub.rotation.set(0.2, a, 0.35);
+              tub.castShadow = true; hill.add(tub);
+            }
+            for (let li = 0; li < 5; li++) {
+              const a = (li / 5) * Math.PI * 2 + si;
+              const lf = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
+              lf.scale.set(1.1, 0.55, 1.35);
+              lf.position.set(Math.cos(a) * 0.11, 0.18 + (li % 2) * 0.07, Math.sin(a) * 0.11);
+              lf.rotation.set(0.25, a, 0.18); lf.castShadow = true; hill.add(lf);
+            }
+            const fl = new THREE.Mesh(G.blossom, M.blossom);
+            fl.position.set(0.02, 0.31, 0.02); hill.add(fl);
+            grp.add(hill);
+          });
+        } else if (type === 'carrot') {
+          const cSpots = [[-0.52,-0.46],[0,-0.46],[0.52,-0.46],[-0.52,0.02],[0,0.02],[0.52,0.02],[-0.52,0.48],[0,0.48],[0.52,0.48]];
+          cSpots.forEach(([px, pz], ci) => {
+            const cg = new THREE.Group();
+            cg.position.set(px, 0, pz);
+            const root = new THREE.Mesh(G.carrotBody, ci % 2 === 0 ? M.carrot : M.carrotTop);
+            root.rotation.x = Math.PI; root.position.y = 0.05; root.castShadow = true; cg.add(root);
+            for (let fi = 0; fi < 5; fi++) {
+              const a = (fi / 5) * Math.PI * 2 + ci * 0.6;
+              const fr = new THREE.Mesh(G.carrotLeaf, fi % 2 === 0 ? M.leafLush : M.leafBright);
+              fr.position.set(Math.cos(a) * 0.05, 0.22, Math.sin(a) * 0.05);
+              fr.rotation.set(Math.sin(a) * 0.45, a, -Math.cos(a) * 0.45);
+              fr.castShadow = true; cg.add(fr);
+            }
+            grp.add(cg);
+          });
+        } else if (type === 'sunflower') {
+          const sfSpots = [[-0.45,-0.42],[0.45,-0.42],[0,0.02],[-0.45,0.45],[0.45,0.45]];
+          sfSpots.forEach(([px, pz], si) => {
+            const sg = new THREE.Group();
+            sg.position.set(px, 0, pz);
+            sg.rotation.y = (si * 0.55) - 0.5;
+            const h = 0.88 + (si % 2) * 0.16;
+            const stem = new THREE.Mesh(G.sfStem, M.stemMid);
+            stem.scale.y = h; stem.position.y = 0.48 * h; stem.castShadow = true; sg.add(stem);
+            [-1, 1].forEach((side, li) => {
+              const lf = new THREE.Mesh(G.leafOval, M.leafLush);
+              lf.scale.set(1.25, 0.25, 1.5);
+              lf.position.set(side * 0.14, 0.34 + li * 0.20, 0.04);
+              lf.rotation.set(0.35, side * 0.4, side * -0.45); sg.add(lf);
+            });
+            const head = new THREE.Group();
+            head.position.set(0, 0.96 * h, 0.04);
+            head.rotation.x = 0.58;
+            const disc = new THREE.Mesh(G.sfDisc, M.sfCenter);
+            disc.castShadow = true; head.add(disc);
+            const innerR = new THREE.Mesh(G.sfDisc, M.sfRing);
+            innerR.scale.set(0.68, 1.18, 0.68); head.add(innerR);
+            for (let pi = 0; pi < 12; pi++) {
+              const pa = (pi / 12) * Math.PI * 2;
+              const pet = new THREE.Mesh(G.sfPetal, pi % 2 === 0 ? M.sfPetal : M.sfPetal2);
+              pet.position.set(Math.cos(pa) * 0.23, 0, Math.sin(pa) * 0.23);
+              pet.rotation.z = -Math.PI / 2;
+              pet.rotation.y = -pa;
+              head.add(pet);
+            }
+            sg.add(head);
+            grp.add(sg);
+          });
+        } else if (type === 'berry') {
+          spots5.forEach(([px, pz], si) => {
+            const bg = new THREE.Group();
+            bg.position.set(px, 0, pz);
+            for (let li = 0; li < 6; li++) {
+              const a = (li / 6) * Math.PI * 2 + si * 0.5;
+              const lf = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
+              lf.scale.set(1.2, 0.48, 1.35);
+              lf.position.set(Math.cos(a) * 0.13, 0.13 + (li % 2) * 0.05, Math.sin(a) * 0.13);
+              lf.rotation.set(0.25, a, 0.15); lf.castShadow = true; bg.add(lf);
+            }
+            for (let bi = 0; bi < 4; bi++) {
+              const a = (bi / 4) * Math.PI * 2 + 0.4 + si;
+              const b = new THREE.Mesh(G.berry, bi % 2 === 0 ? M.berryRed : M.berryRipe);
+              b.rotation.x = Math.PI;
+              b.position.set(Math.cos(a) * 0.19, 0.11, Math.sin(a) * 0.19);
+              b.castShadow = true; bg.add(b);
+            }
+            const fl = new THREE.Mesh(G.blossom, M.blossom);
+            fl.position.set(0.04, 0.25, -0.03); bg.add(fl);
+            grp.add(bg);
+          });
+        } else if (type === 'corn') {
+          const cornSpots = [[-0.48,-0.42],[0.48,-0.42],[0,-0.04],[-0.48,0.44],[0.48,0.44]];
+          cornSpots.forEach(([px, pz], ci) => {
+            const cg = new THREE.Group();
+            cg.position.set(px, 0, pz);
+            cg.rotation.y = ci * 1.1;
+            const h = 0.92 + (ci % 2) * 0.14;
+            const stalk = new THREE.Mesh(G.cornStalk, M.stemMid);
+            stalk.scale.y = h; stalk.position.y = 0.52 * h; stalk.castShadow = true; cg.add(stalk);
+            for (let li = 0; li < 4; li++) {
+              const a = (li / 4) * Math.PI * 2 + 0.3;
+              const lf = new THREE.Mesh(G.cornLeaf, li % 2 === 0 ? M.leafLush : M.leafBright);
+              lf.position.set(Math.cos(a) * 0.16, 0.30 + li * 0.16, Math.sin(a) * 0.16);
+              lf.rotation.y = -a + Math.PI / 2;
+              lf.rotation.x = 0.48; cg.add(lf);
+            }
+            [-1, 1].forEach((side, bi) => {
+              const cob = new THREE.Mesh(G.cornCob, M.cornCob);
+              cob.position.set(side * 0.085, 0.48 + bi * 0.16, 0.03);
+              cob.rotation.z = side * -0.32; cob.castShadow = true; cg.add(cob);
+              const husk = new THREE.Mesh(G.cornCob, M.cornHusk);
+              husk.scale.set(1.12, 0.58, 1.12);
+              husk.position.set(side * 0.075, 0.43 + bi * 0.16, 0.03);
+              husk.rotation.z = side * -0.32; cg.add(husk);
+            });
+            for (let ti = 0; ti < 3; ti++) {
+              const ta = (ti / 3) * Math.PI * 2;
+              const tas = new THREE.Mesh(G.wheatTip, M.cornTassel);
+              tas.position.set(Math.cos(ta) * 0.035, 1.05 * h + 0.04, Math.sin(ta) * 0.035);
+              tas.rotation.z = -Math.cos(ta) * 0.35; tas.rotation.x = Math.sin(ta) * 0.35;
+              cg.add(tas);
+            }
+            grp.add(cg);
+          });
+        } else if (type === 'grape') {
+          [-0.64, 0.64].forEach(px => {
+            const post = new THREE.Mesh(G.grapePost, M.grapePost);
+            post.position.set(px, 0.44, 0); post.castShadow = true; grp.add(post);
+          });
+          [0.42, 0.78].forEach(ry => {
+            const bar = new THREE.Mesh(G.grapeBar, M.grapePost);
+            bar.rotation.z = Math.PI / 2; bar.position.set(0, ry, 0); grp.add(bar);
+          });
+          [-0.44, 0, 0.44].forEach((gx, gi) => {
+            for (let li = 0; li < 5; li++) {
+              const lf = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
+              lf.scale.set(1.25, 0.72, 1.0);
+              lf.position.set(gx + (li - 2) * 0.09, 0.66 + (li % 2) * 0.14, (li % 2 === 0 ? 0.09 : -0.09));
+              lf.castShadow = true; grp.add(lf);
+            }
+            [-0.14, 0.14].forEach((gz, si) => {
+              const bunch = new THREE.Group();
+              bunch.position.set(gx + (si ? 0.04 : -0.04), 0.56, gz);
+              [[0,0,0],[-0.045,-0.03,0.02],[0.045,-0.03,0.02],[0,-0.05,-0.03],[-0.03,-0.09,0.01],[0.03,-0.09,0.01],[0,-0.14,0]].forEach(([bx, by, bz], bi) => {
+                const orb = new THREE.Mesh(G.grapeOrb, (bi + gi) % 2 === 0 ? M.grapeDark : M.grapeMid);
+                orb.position.set(bx, by, bz); bunch.add(orb);
+              });
+              grp.add(bunch);
+            });
+          });
+        } else if (type === 'pumpkin') {
+          [[-0.36,-0.34,1.02],[0.38,-0.28,0.88],[-0.26,0.38,0.92],[0.34,0.34,1.08]].forEach(([px, pz, psc], pi) => {
+            const pg = new THREE.Group();
+            pg.position.set(px, 0, pz);
+            pg.scale.setScalar(psc);
+            for (let ri = 0; ri < 5; ri++) {
+              const a = (ri / 5) * Math.PI * 2;
+              const lobe = new THREE.Mesh(G.pumpLobe, pi % 2 === 0 ? M.pumpkin : M.pumpkinAlt);
+              lobe.scale.set(0.85, 0.78, 1.05);
+              lobe.position.set(Math.cos(a) * 0.055, 0.135, Math.sin(a) * 0.055);
+              lobe.rotation.y = -a; lobe.castShadow = true; pg.add(lobe);
+            }
+            const stem = new THREE.Mesh(G.pumpStem, M.pumpkinSt);
+            stem.position.set(0, 0.28, 0); stem.rotation.z = 0.26; pg.add(stem);
+            grp.add(pg);
+          });
+          [[0,0,0],[0.06,-0.52,0.8],[-0.54,0.06,1.6],[0.52,0.04,2.3]].forEach(([lx, lz, lr]) => {
+            const lf = new THREE.Mesh(G.leafOval, M.leafDark);
+            lf.scale.set(1.5, 0.28, 1.4); lf.position.set(lx, 0.06, lz); lf.rotation.y = lr; grp.add(lf);
+            const vn = new THREE.Mesh(G.vineSeg, M.stemDark);
+            vn.rotation.z = Math.PI / 2; vn.rotation.y = lr; vn.position.set(lx * 0.6, 0.03, lz * 0.6); grp.add(vn);
+          });
+        } else {
+          return null;
+        }
+        return grp;
+      }
+
       function rebuildCrop(meta, type, stage) {
         while (meta.cropHolder.children.length) meta.cropHolder.remove(meta.cropHolder.children[0]);
         meta.stage = stage;
+        meta.cropType = type;
+        if (stage === 2) {
+          const crop3d = buildGrownCrop3D(type);
+          if (crop3d) { meta.cropHolder.add(crop3d); return; }
+        }
         const mat = stage === 0 ? cropMats.stage0 : (stage === 1 ? cropMats.stage1 : (cropMats[type] || cropMats.wheat));
         const sc = stage === 0 ? 0.62 : (stage === 1 ? 0.82 : 1.05);
         [[-0.48,-0.44],[0.48,-0.44],[0,0],[-0.48,0.46],[0.48,0.46]].forEach(([px, pz]) => {
@@ -5399,10 +6059,27 @@
       const labelsLayer = document.getElementById('labelsLayer'), labelEls = {};
       const coinSpan = (v, pre = '') => `<span class="inline-flex items-center gap-0.5 tabular-nums">${pre}${v}<span class="coin-ico">$</span></span>`;
 
+      let _canvasRect = { left: 0, top: 0, width: window.innerWidth || 1, height: window.innerHeight || 1 };
+      function refreshCanvasRect() {
+        if (!renderer || !renderer.domElement) return;
+        const r = renderer.domElement.getBoundingClientRect();
+        if (r && r.width > 0 && r.height > 0) {
+          _canvasRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+        }
+      }
+      function clientToNDC(cx, cy, outVec) {
+        const r = _canvasRect;
+        outVec.x = ((cx - r.left) / Math.max(1, r.width)) * 2 - 1;
+        outVec.y = -((cy - r.top) / Math.max(1, r.height)) * 2 + 1;
+        return outVec;
+      }
       const _projVec = new THREE.Vector3();
       function project(x, y, z) {
         _projVec.set(x, y, z).project(camera);
-        return { x: (_projVec.x*0.5+0.5)*window.innerWidth, y: (-_projVec.y*0.5+0.5)*window.innerHeight };
+        return {
+          x: _canvasRect.left + (_projVec.x * 0.5 + 0.5) * _canvasRect.width,
+          y: _canvasRect.top + (-_projVec.y * 0.5 + 0.5) * _canvasRect.height
+        };
       }
       function spawnTapRipple(cx, cy) {
         const layer = document.getElementById('floatLayer');
@@ -6230,7 +6907,7 @@
           S.gold += 20;
           toast('🏡 Алёна: «Главный Дом (4 клетки) готов! Держи +20$ — теперь покажу все значки сверху!»');
         }
-        rebuildTile(placeKey, true); if (def.id === 'fence') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 15 : 3);
+        rebuildTile(placeKey, true); if (def.id === 'fence' || def.id === 'gate') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 15 : 3);
         if (def.cat === 'crops' || def.id === 'plot') SFX.dig();
         else if (def.id === 'sprinkler' || def.id === 'well' || def.id === 'fountain') SFX.splash();
         else if (def.cat === 'decor') SFX.gem();
@@ -6242,7 +6919,9 @@
 
       function renderBuildChoices() {
         const box = document.getElementById('buildChoices'); box.innerHTML = '';
-        document.getElementById('buildPopupTitle').innerHTML = 'Что построить? <span class="text-xs text-emerald-700 font-extrabold">(1–2⚡)</span>';
+        document.getElementById('buildPopupTitle').innerHTML = activeBuildCat === 'decor'
+          ? 'Декор хутора <span class="text-xs text-emerald-700 font-extrabold">(без ⚡ и 💎)</span>'
+          : 'Что построить? <span class="text-xs text-emerald-700 font-extrabold">(1–2⚡)</span>';
         document.getElementById('buildPopupTabs').classList.remove('hidden');
         document.getElementById('tabCrops').classList.toggle('tab-active', activeBuildCat === 'crops');
         document.getElementById('tabBldgs').classList.toggle('tab-active', activeBuildCat === 'bldgs');
@@ -6397,44 +7076,85 @@
         document.getElementById('buildPopupTitle').innerHTML = `🌱 Что посадить? <span class="text-[11px] text-emerald-700 font-extrabold">${_pBonus ? `Ур.${_pLvl} (+${_pBonus}%)` : `Ур.${_pLvl}`}${clusterCount >= 2 ? ` • рядом ${clusterCount}` : ''}</span>`;
         document.getElementById('buildPopupTabs').classList.add('hidden');
         const box = document.getElementById('buildChoices'); box.innerHTML = '';
-        ITEMS.filter(it => it.cat === 'crops').forEach(it => {
-          const actualCost = getItemCost(it);
-          const locked = S.level < it.reqLvl;
-          const can = !locked && S.gold >= actualCost;
-          const wrapRow = document.createElement('div');
-          wrapRow.className = `w-full cartoon-btn p-2 rounded-2xl flex items-center justify-between gap-1.5 border-2 transition ${can ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:from-[#ffffff] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]' : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75'}`;
+        let selectedPlantQty = 1;
+        const renderPlantCropRows = () => {
+          box.innerHTML = '';
+          if (clusterCount >= 2) {
+            const qtyBar = document.createElement('div');
+            qtyBar.className = 'w-full rounded-2xl bg-[#f5e7c4] border-2 border-[#d4af71] px-2.5 py-2 mb-1 flex flex-col gap-1.5';
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-2';
+            topRow.innerHTML = `<span class="text-[11px] font-black text-[#4a260a]">🌱 Сколько грядок засадить:</span>`;
+            const stepper = document.createElement('div');
+            stepper.className = 'inline-flex items-center gap-1';
+            const btnMinus = document.createElement('button');
+            btnMinus.className = 'w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#b47228] font-black text-sm text-[#3b1b06] cursor-pointer flex items-center justify-center';
+            btnMinus.textContent = '−';
+            btnMinus.disabled = selectedPlantQty <= 1;
+            btnMinus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty > 1) { selectedPlantQty--; SFX.plant(); renderPlantCropRows(); } });
+            const qtyBadge = document.createElement('span');
+            qtyBadge.className = 'min-w-[44px] text-center font-black text-xs px-2 py-1 rounded-xl bg-white border border-[#d4af71] text-[#291608] tabular-nums';
+            qtyBadge.textContent = `${selectedPlantQty} / ${clusterCount}`;
+            const btnPlus = document.createElement('button');
+            btnPlus.className = 'w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#b47228] font-black text-sm text-[#3b1b06] cursor-pointer flex items-center justify-center';
+            btnPlus.textContent = '+';
+            btnPlus.disabled = selectedPlantQty >= clusterCount;
+            btnPlus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty < clusterCount) { selectedPlantQty++; SFX.plant(); renderPlantCropRows(); } });
+            stepper.append(btnMinus, qtyBadge, btnPlus);
+            topRow.appendChild(stepper);
+            qtyBar.appendChild(topRow);
 
-          const mainBtn = document.createElement('button');
-          mainBtn.className = 'flex-1 text-left flex items-center gap-2 min-w-0';
-          mainBtn.innerHTML = `
-            <span class="text-2xl leading-none shrink-0">${locked ? '🔒' : it.emoji}</span>
-            <div class="min-w-0">
-              <div class="font-black text-xs text-[#291608] leading-tight flex items-center flex-wrap">${it.name} ${locked ? `<span class="ml-1 text-rose-600">(Ур.${it.reqLvl})</span>` : ''}</div>
-              <div class="text-[10px] font-bold text-amber-950/75 leading-snug line-clamp-1">${it.desc}</div>
-            </div>`;
-          mainBtn.addEventListener('click', ev => { ev.stopPropagation(); plantCropOnPlot(key, it.id); });
-
-          const actionsDiv = document.createElement('div');
-          actionsDiv.className = 'flex items-center gap-1 shrink-0';
-          const oneBtn = document.createElement('button');
-          oneBtn.className = 'font-black text-[11px] px-2.5 py-1 rounded-xl bg-gradient-to-b from-[#6b3410] to-[#3b1b06] text-amber-200 border border-[#b47228] shadow-sm inline-flex items-center gap-1 cursor-pointer';
-          oneBtn.innerHTML = `${actualCost}<span class="coin-ico" style="width:11px;height:11px;font-size:7px;border-width:1.5px">$</span>`;
-          oneBtn.addEventListener('click', ev => { ev.stopPropagation(); plantCropOnPlot(key, it.id); });
-          actionsDiv.appendChild(oneBtn);
-
-          if (!locked && clusterCount >= 2) {
-            const allBtn = document.createElement('button');
-            allBtn.className = 'font-black text-[10px] px-2.5 py-1 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border border-emerald-900/40 shadow-[0_2px_0_#14532d] cursor-pointer';
-            allBtn.textContent = `Все ×${clusterCount}`;
-            allBtn.title = `Засеять ${clusterCount} соседних грядок`;
-            allBtn.addEventListener('click', ev => { ev.stopPropagation(); plantAllEmptyPlots(it.id, cluster); });
-            actionsDiv.appendChild(allBtn);
+            const presetsRow = document.createElement('div');
+            presetsRow.className = 'flex items-center gap-1 flex-wrap';
+            const presetVals = Array.from(new Set([1, 2, 4, 6, clusterCount].filter(v => v >= 1 && v <= clusterCount))).sort((a, b) => a - b);
+            presetVals.forEach(v => {
+              const pBtn = document.createElement('button');
+              const isAct = selectedPlantQty === v;
+              pBtn.className = `px-2.5 py-1 rounded-xl text-[11px] font-black border cursor-pointer transition ${isAct ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border-emerald-900/40 shadow-sm' : 'bg-white/90 hover:bg-amber-50 text-[#3b1b06] border-[#d4af71]'}`;
+              pBtn.textContent = v === clusterCount ? `Все (${v})` : `×${v}`;
+              pBtn.addEventListener('click', ev => { ev.stopPropagation(); selectedPlantQty = v; SFX.plant(); renderPlantCropRows(); });
+              presetsRow.appendChild(pBtn);
+            });
+            qtyBar.appendChild(presetsRow);
+            box.appendChild(qtyBar);
           }
 
-          wrapRow.appendChild(mainBtn);
-          wrapRow.appendChild(actionsDiv);
-          box.appendChild(wrapRow);
-        });
+          ITEMS.filter(it => it.cat === 'crops').forEach(it => {
+            const unitCost = getItemCost(it);
+            const totalCost = unitCost * selectedPlantQty;
+            const locked = S.level < it.reqLvl;
+            const can = !locked && S.gold >= totalCost && S.energy >= selectedPlantQty;
+            const doPlant = () => {
+              if (selectedPlantQty <= 1) plantCropOnPlot(key, it.id);
+              else plantAllEmptyPlots(it.id, cluster.slice(0, selectedPlantQty));
+            };
+            const wrapRow = document.createElement('div');
+            wrapRow.className = `w-full cartoon-btn p-2 rounded-2xl flex items-center justify-between gap-1.5 border-2 transition ${can ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:from-[#ffffff] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]' : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75'}`;
+
+            const mainBtn = document.createElement('button');
+            mainBtn.className = 'flex-1 text-left flex items-center gap-2 min-w-0 cursor-pointer';
+            mainBtn.innerHTML = `
+              <span class="text-2xl leading-none shrink-0">${locked ? '🔒' : it.emoji}</span>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-[#291608] leading-tight flex items-center flex-wrap">${it.name}${selectedPlantQty > 1 ? ` <span class="ml-1 text-emerald-700">×${selectedPlantQty}</span>` : ''} ${locked ? `<span class="ml-1 text-rose-600">(Ур.${it.reqLvl})</span>` : ''}</div>
+                <div class="text-[10px] font-bold text-amber-950/75 leading-snug line-clamp-1">${it.desc}</div>
+              </div>`;
+            mainBtn.addEventListener('click', ev => { ev.stopPropagation(); doPlant(); });
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'flex items-center gap-1 shrink-0';
+            const plantBtn = document.createElement('button');
+            plantBtn.className = 'font-black text-[11px] px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-[#6b3410] to-[#3b1b06] text-amber-200 border border-[#b47228] shadow-sm inline-flex items-center gap-1 cursor-pointer';
+            plantBtn.innerHTML = `${totalCost}<span class="coin-ico" style="width:11px;height:11px;font-size:7px;border-width:1.5px">$</span>${selectedPlantQty > 1 ? ` <span class="text-emerald-300 text-[10px]">• ${selectedPlantQty}⚡</span>` : ''}`;
+            plantBtn.addEventListener('click', ev => { ev.stopPropagation(); doPlant(); });
+            actionsDiv.appendChild(plantBtn);
+
+            wrapRow.appendChild(mainBtn);
+            wrapRow.appendChild(actionsDiv);
+            box.appendChild(wrapRow);
+          });
+        };
+        renderPlantCropRows();
         const plotTile = curTiles()[key];
         const plotLvl = (plotTile && plotTile.lvl) ? plotTile.lvl : 1;
         const plotDef = ITEM_MAP.plot;
@@ -6888,7 +7608,12 @@
         cowbarn: { feedTitle: 'Дать свежего корма',   feedItem: 'wheat', feedQty: 2, careTitle: 'Почесать коров' },
         bakery:  { feedTitle: 'Подкинуть зерна',      feedItem: 'wheat', feedQty: 2, careTitle: 'Раздуть печь' },
         cheese:  { feedTitle: 'Добавить закваски',    feedItem: 'wheat', feedQty: 2, careTitle: 'Проверить сыроварню' },
-        mill:    { feedTitle: 'Засыпать зерно',       feedItem: 'wheat', feedQty: 2, careTitle: 'Смазать жернова' }
+        mill:    { feedTitle: 'Засыпать зерно',       feedItem: 'wheat', feedQty: 2, careTitle: 'Смазать жернова' },
+        sheepfold:   { feedTitle: 'Дать свежего сена',   feedItem: 'wheat',     feedQty: 2, careTitle: 'Расчесать овечек' },
+        jam_house:   { feedTitle: 'Засыпать клубнику',   feedItem: 'berry',     feedQty: 2, careTitle: 'Помешать варенье' },
+        winery:      { feedTitle: 'Загрузить виноград',  feedItem: 'grape',     feedQty: 2, careTitle: 'Проверить бочки' },
+        oil_press:   { feedTitle: 'Засыпать семечки',    feedItem: 'sunflower', feedQty: 2, careTitle: 'Прокрутить пресс' },
+        pastry_shop: { feedTitle: 'Добавить муку и яйца',feedItem: 'egg',       feedQty: 2, careTitle: 'Украсить торт' }
       };
       const PROD_CARE_CD_MS = 5 * 60 * 1000;
       let activeProdKey = null, activeProdSx = 0, activeProdSy = 0;
@@ -6925,7 +7650,7 @@
         const perkEl = document.getElementById('prodCoopPerk');
         if (tile.type === 'coop') {
           perkEl.classList.remove('hidden');
-          perkEl.innerHTML = '🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">50%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">25%</b> получить <b>×3 🥚</b> сразу!';
+          perkEl.innerHTML = '🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">25%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">12.5%</b> получить <b>×3 🥚</b> сразу!';
         } else if (tile.type === 'pigsty') {
           perkEl.classList.remove('hidden');
           perkEl.innerHTML = '🐷 <b>Трюфельный нюх:</b> при сборе есть шанс <b class="text-emerald-700">40%</b> выкопать <b>×2 🍄</b> и <b class="text-amber-700">15%</b> выкопать <b>×3 🍄</b>! Корми картофелем 🥔 для ускорения.';
@@ -7043,7 +7768,7 @@
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
           const cropRoll = Math.random();
-          const dropMult = cropRoll < 0.25 ? 3 : (cropRoll < 0.75 ? 2 : 1);
+          const dropMult = cropRoll < 0.125 ? 3 : (cropRoll < 0.375 ? 2 : 1);
           const qty = Math.max(1, Math.round(cropYieldMult(tile.lvl)) * dropMult + (isCrit ? 1 : 0) + evBonus);
           const harvestedType = tile.type;
           const added = addGood(harvestedType, qty);
@@ -7080,13 +7805,13 @@
             let bonusLabel = '';
             if (tile.type === 'coop') {
               const eggRoll = Math.random();
-              if (eggRoll < 0.25) { pQty = 3; bonusLabel = ' ТРОЙНОЙ СБОР!'; }
-              else if (eggRoll < 0.75) { pQty = 2; bonusLabel = ' ДВОЙНОЙ СБОР!'; }
+              if (eggRoll < 0.125) { pQty = 3; bonusLabel = ' ТРОЙНОЙ СБОР!'; }
+              else if (eggRoll < 0.375) { pQty = 2; bonusLabel = ' ДВОЙНОЙ СБОР!'; }
               else { pQty = 1; }
             } else if (tile.type === 'pigsty') {
               const trRoll = Math.random();
-              if (trRoll < 0.15) { pQty = 3; bonusLabel = ' ТРОЙНОЙ ТРЮФЕЛЬ!'; }
-              else if (trRoll < 0.55) { pQty = 2; bonusLabel = ' ДВОЙНОЙ ТРЮФЕЛЬ!'; }
+              if (trRoll < 0.075) { pQty = 3; bonusLabel = ' ТРОЙНОЙ ТРЮФЕЛЬ!'; }
+              else if (trRoll < 0.275) { pQty = 2; bonusLabel = ' ДВОЙНОЙ ТРЮФЕЛЬ!'; }
               else { pQty = 1; }
             }
             const added = addGood(prodId, pQty);
@@ -7141,7 +7866,7 @@
           delete tiles[movingKey];
           if (tileMeshes[movingKey]) { scene.remove(tileMeshes[movingKey].group); delete tileMeshes[movingKey]; }
           if (labelEls[movingKey]) { labelEls[movingKey].remove(); delete labelEls[movingKey]; }
-          rebuildTile(newKey, true); if (movingTile.type === 'fence') { refreshAdjacentFences(movingKey); refreshAdjacentFences(newKey); }
+          rebuildTile(newKey, true); if (movingTile.type === 'fence' || movingTile.type === 'gate') { refreshAdjacentFences(movingKey); refreshAdjacentFences(newKey); }
           const pos = tileCenterWorld(anchor.c, anchor.r, sz);
           spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 10);
           SFX.move();
@@ -7189,14 +7914,24 @@
               </div>
             </div>`;
         } else {
-          document.getElementById('popDesc').textContent = def.desc;
+          if (tile.type === 'egg_collector') {
+            const coopsNow = Math.min(3, Object.values(curTiles()).filter(t => t && t.type === 'coop').length);
+            document.getElementById('popDesc').innerHTML = `${def.desc}<div class="mt-1.5 text-[11px] font-black text-emerald-700">🐔 Подключено курятников: ${coopsNow} / 3</div>`;
+          } else {
+            document.getElementById('popDesc').textContent = def.desc;
+          }
         }
         const wBtn = document.getElementById('btnWaterCrop');
         const wAllBtn = document.getElementById('btnWaterAllCrops');
         if (wBtn) wBtn.classList.add('hidden');
         if (wAllBtn) wAllBtn.classList.add('hidden');
         const btn = document.getElementById('btnDoUpgrade');
-        if (def.cat === 'decor') {
+        if (tile.type === 'gate') {
+          btn.classList.remove('hidden');
+          btn.disabled = false;
+          btn.className = 'w-full cartoon-btn py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white text-outline cursor-pointer';
+          btn.textContent = tile.gateOpen ? '🚪 Закрыть калитку' : '🚪 Открыть калитку';
+        } else if (def.cat === 'decor') {
           btn.classList.add('hidden');
         } else {
           btn.classList.remove('hidden');
@@ -7285,7 +8020,7 @@
         delete tiles[key];
         if (tileMeshes[key]) { scene.remove(tileMeshes[key].group); delete tileMeshes[key]; }
         if (labelEls[key]) { labelEls[key].remove(); delete labelEls[key]; }
-        if (tile.type === 'fence') refreshAdjacentFences(key);
+        if (tile.type === 'fence' || tile.type === 'gate') refreshAdjacentFences(key);
         if (refund.isGem) {
           S.gems += refund.amount;
           SFX.gem();
@@ -7368,6 +8103,15 @@
         const tiles = curTiles();
         if (!activePopKey || !tiles[activePopKey]) return;
         const tile = tiles[activePopKey], def = ITEM_MAP[tile.type];
+        if (tile.type === 'gate') {
+          tile.gateOpen = !tile.gateOpen;
+          SFX.move();
+          const btn = document.getElementById('btnDoUpgrade');
+          if (btn) btn.textContent = tile.gateOpen ? '🚪 Закрыть калитку' : '🚪 Открыть калитку';
+          toast(tile.gateOpen ? '🚪 Калитка открыта!' : '🚪 Калитка закрыта!');
+          save();
+          return;
+        }
         if (tile.lvl >= def.maxLvl) return;
         const cost = def.upg[tile.lvl + 1];
         if (S.gold < cost) { SFX.err(); toast(`Нужно ${cost}$!`); return; }
@@ -7753,19 +8497,19 @@
             const remSec = Math.max(1, Math.ceil(((1 - (tile.prog || 0)) * def.growSec) / Math.max(0.1, cropSpeedMult(tiles, c, r))));
             const pct = Math.min(99, Math.max(4, Math.round((tile.prog || 0) * 100)));
             const isW = !!tile.watered;
-            const sig = `cg:${isW ? 1 : 0}:${remSec}:${Math.floor(pct / 4)}`;
-            if (el._sig !== sig) {
-              el._sig = sig;
+            const structSig = `cg:${tile.type}:${isW ? 1 : 0}`;
+            if (el._sig !== structSig) {
+              el._sig = structSig;
               const barGrad = isW ? 'from-sky-300 to-emerald-400' : 'from-lime-400 to-emerald-400';
               const waterChip = !isW
-                ? `<button data-water-key="${k}" class="w-5 h-5 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border border-sky-200 text-[10px] leading-none flex items-center justify-center shadow cursor-pointer shrink-0 active:scale-90 transition" title="Полить (+25% и ×1.6 рост • 1⚡)">💧</button>`
-                : `<span class="text-[9px] leading-none text-sky-300">💧</span>`;
+                ? `<button type="button" data-water-key="${k}" class="w-7 h-7 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-sky-200 text-xs leading-none flex items-center justify-center shadow-md cursor-pointer shrink-0 active:scale-90 transition" title="Полить (+25% и ×1.6 рост • 1⚡)">💧</button>`
+                : '';
               el.innerHTML = `<div class="flex items-center gap-1">
                 <div class="bg-[#291608]/88 border ${isW ? 'border-sky-300/80' : 'border-amber-300/70'} px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[54px]">
-                  <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">${def.emoji} ${fmtGrowTime(remSec)}${isW ? ' <span class="text-sky-300">💧</span>' : ''}</div>
-                  <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div class="h-full rounded-full bg-gradient-to-r ${barGrad}" style="width:${pct}%"></div></div>
+                  <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">${def.emoji} <span data-lbl-time>${fmtGrowTime(remSec)}</span>${isW ? ' <span class="text-sky-300">💧</span>' : ''}</div>
+                  <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div data-lbl-bar class="h-full rounded-full bg-gradient-to-r ${barGrad}" style="width:${pct}%"></div></div>
                 </div>
-                ${!isW ? waterChip : ''}
+                ${waterChip}
               </div>`;
               const wb = el.querySelector('button[data-water-key]');
               if (wb) {
@@ -7775,6 +8519,11 @@
                   if (waterSingleCrop(k, false)) save();
                 });
               }
+            } else {
+              const tSpan = el.querySelector('[data-lbl-time]');
+              const bDiv = el.querySelector('[data-lbl-bar]');
+              if (tSpan) tSpan.textContent = fmtGrowTime(remSec);
+              if (bDiv) bDiv.style.width = `${pct}%`;
             }
             continue;
           }
@@ -7801,7 +8550,7 @@
       // ============================================================
       const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
       function hitGridWithDist(cx, cy) {
-        pointer.x = (cx / window.innerWidth) * 2 - 1; pointer.y = -(cy / window.innerHeight) * 2 + 1;
+        clientToNDC(cx, cy, pointer);
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObject(gridPlane, false);
         if (!hits.length) return null;
@@ -7874,8 +8623,8 @@
       }
 
       renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
-      // Prevent iOS Safari / Android Chrome / VK WebView pull-to-refresh, bounce & page pinch-zoom
-      renderer.domElement.addEventListener('touchstart', e => { if (!inStartMenu) e.preventDefault(); }, { passive: false });
+      // Prevent iOS Safari / Android Chrome / VK WebView pull-to-refresh & pinch-zoom without delaying touchstart edge taps
+      let camNeedsSync = false, pendingTouchDragPos = null;
       renderer.domElement.addEventListener('touchmove', e => { if (!inStartMenu) e.preventDefault(); }, { passive: false });
 
       function screenPanScale(isTouch) {
@@ -7886,8 +8635,11 @@
       renderer.domElement.addEventListener('pointerdown', e => {
         if (inStartMenu) return;
         SFX.unlock(); if (!BGM.muted && !BGM.timer) BGM.start();
+        refreshCanvasRect();
         panVelX = 0; panVelZ = 0;
-        try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+        if (e.pointerType !== 'touch') {
+          try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+        }
         activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
         if (activePtrs.size === 1) {
           cancelLongPressTimer();
@@ -7982,16 +8734,16 @@
             lastPinchMid = mid;
             lastPinchAngle = ang;
             pinchCooldownUntil = now2 + 220;
-            updateCamera();
+            camNeedsSync = true;
             return;
           }
           if (activePtrs.size === 1 && ptrDownPos) {
             if (touchDragMove) {
-              updateTouchDragTarget(e.clientX, e.clientY);
+              pendingTouchDragPos = { x: e.clientX, y: e.clientY };
               return;
             }
             const dxTotal = e.clientX - ptrDownPos.x, dyTotal = e.clientY - ptrDownPos.y;
-            const dragThresh = e.pointerType === 'touch' ? 16 : 8;
+            const dragThresh = e.pointerType === 'touch' ? 20 : 8;
             if (!isDragging && Math.hypot(dxTotal, dyTotal) > dragThresh) {
               cancelLongPressTimer();
               isDragging = true; hoverMesh.visible = false; closeAllPopups();
@@ -8021,7 +8773,7 @@
                   panVelZ = panVelZ * 0.45 + instVZ * 0.55;
                 }
               }
-              updateCamera();
+              camNeedsSync = true;
               return;
             }
           }
@@ -8076,7 +8828,7 @@
           if (tileMeshes[td.key]) { scene.remove(tileMeshes[td.key].group); delete tileMeshes[td.key]; }
           if (labelEls[td.key]) { labelEls[td.key].remove(); delete labelEls[td.key]; }
           rebuildTile(newKey, true);
-          if (movingTile.type === 'fence') { refreshAdjacentFences(td.key); refreshAdjacentFences(newKey); }
+          if (movingTile.type === 'fence' || movingTile.type === 'gate') { refreshAdjacentFences(td.key); refreshAdjacentFences(newKey); }
           const pos = tileCenterWorld(td.targetAnchor.c, td.targetAnchor.r, td.sz);
           spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 10);
           SFX.move();
@@ -8084,7 +8836,8 @@
           save();
           return;
         }
-        const wasTap = activePtrs.size === 1 && !isDragging && ptrDownPos && (performance.now() > pinchCooldownUntil);
+        const isRealUp = (e.type === 'pointerup');
+        const wasTap = isRealUp && activePtrs.size === 1 && !isDragging && ptrDownPos && (performance.now() > pinchCooldownUntil);
         const tapX = (e.pointerType === 'touch' && ptrDownPos) ? ptrDownPos.x : e.clientX;
         const tapY = (e.pointerType === 'touch' && ptrDownPos) ? ptrDownPos.y : e.clientY;
         activePtrs.delete(e.pointerId);
@@ -8110,7 +8863,7 @@
             if (movingKey && gRes) {
               onTileTap(gRes.tile, tapX, tapY);
             } else {
-              pointer.x = (tapX / window.innerWidth) * 2 - 1; pointer.y = -(tapY / window.innerHeight) * 2 + 1;
+              clientToNDC(tapX, tapY, pointer);
               raycaster.setFromCamera(pointer, camera);
               const worldHits = raycaster.intersectObjects(worldClickables, false);
               if (worldHits.length && (!gRes || worldHits[0].distance < gRes.dist - 0.15)) {
@@ -8151,6 +8904,8 @@
       renderer.domElement.addEventListener('pointerup', onPointerEnd);
       renderer.domElement.addEventListener('pointercancel', onPointerEnd);
       renderer.domElement.addEventListener('lostpointercapture', onPointerEnd);
+      window.addEventListener('pointerup', onPointerEnd);
+      window.addEventListener('pointercancel', onPointerEnd);
       const resetTouchPointers = () => { cancelLongPressTimer(); if (touchDragMove) revertTouchDragMove(false); activePtrs.clear(); ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; lastPinchAngle = null; twistAccum = 0; twistUnlocked = false; panVelX = 0; panVelZ = 0; angVel = 0; camHoldDir = 0; };
       // Wire mobile touch camera rotate buttons (tap = smooth 45° snap, hold = continuous smooth orbit)
       (function bindMobileCamControls() {
@@ -8553,7 +9308,9 @@
       }
       setInterval(() => {
         const om = document.getElementById('ordersModal');
-        if (om && !om.classList.contains('hidden') && S.orders.some(o => o && o.cooldownUntil)) {
+        if (!om || om.classList.contains('hidden')) return;
+        const now = Date.now();
+        if (S.orders.some(o => o && o.cooldownUntil && o.cooldownUntil <= now)) {
           renderOrdersModal();
         }
       }, 1000);
@@ -8798,6 +9555,7 @@
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.25 : 2));
         renderer.setSize(w, h);
+        refreshCanvasRect();
         updateCamera();
       }
       // Mobile browser guards: prevent iOS Safari pinch-zoom page scaling & unlock audio on first touch
@@ -8909,6 +9667,11 @@
         if (document.hidden) { lastTime = rafNow; rafId = requestAnimationFrame(animate); return; }
         const dt = Math.min(0.05, (rafNow - lastTime) / 1000 || 0.016);
         lastTime = rafNow; const t = rafNow * 0.001;
+        if (camNeedsSync) { camNeedsSync = false; updateCamera(); }
+        if (pendingTouchDragPos && touchDragMove) {
+          const _pt = pendingTouchDragPos; pendingTouchDragPos = null;
+          updateTouchDragTarget(_pt.x, _pt.y);
+        }
         if (typeof shaderUniforms !== "undefined") shaderUniforms.uTime.value = t;
         if (boatMeshGroup) {
           boatMeshGroup.position.y = 0.22 + Math.sin(t * 2.2) * 0.06;
@@ -9069,8 +9832,8 @@
                   rp.mesh.scale.set(sc, sc, 1);
                   rp.mesh.material.opacity = (1 - p) * 0.65;
                 }
-                fa.pool.position.y = 0.43 + Math.sin(t * 3.2) * 0.008;
-                fa.midWat.position.y = 1.36 + Math.sin(t * 3.6 + 1.0) * 0.006;
+                fa.pool.position.y = 0.435 + Math.sin(t * 3.0) * 0.004;
+                fa.midWat.position.y = 1.365 + Math.sin(t * 3.4 + 1.0) * 0.003;
               }
               if (meta.pigs) {
                 for (let pi = 0; pi < meta.pigs.length; pi++) {
@@ -9098,12 +9861,22 @@
                   // Cheerful curly tail wag
                   p.tail.rotation.y = Math.sin(ph * 7.5) * 0.42;
                   p.tail.rotation.z = Math.cos(ph * 7.5) * 0.18;
+                  // Gentle floppy ear twitch
+                  if (p.ears && p.ears.length === 2) {
+                    const eTwitch = Math.sin(ph * 3.1) * 0.09 + stepCycle * 0.06;
+                    p.ears[0].rotation.x = 1.05 + eTwitch;
+                    p.ears[1].rotation.x = 1.05 - eTwitch * 0.7;
+                  }
                   // Alternating 4-leg stride swing
                   p.legs[0].rotation.x = stepCycle * 0.36;
                   p.legs[3].rotation.x = stepCycle * 0.36;
                   p.legs[1].rotation.x = -stepCycle * 0.36;
                   p.legs[2].rotation.x = -stepCycle * 0.36;
                 }
+              }
+              if (meta.gateLeaf) {
+                const targetRot = tile.gateOpen ? Math.PI * 0.48 : 0;
+                meta.gateLeaf.rotation.y += (targetRot - meta.gateLeaf.rotation.y) * Math.min(1, dt * 8);
               }
               meta.critters.forEach(cr => { cr.mesh.position.y = cr.baseY + Math.abs(Math.sin(t * 4 + cr.phase)) * 0.12; });
             }
@@ -9113,7 +9886,12 @@
                 const st = tile.prog >= 1 ? 2 : (tile.prog >= 0.45 ? 1 : 0);
                 if (meta.stage !== st) rebuildCrop(meta, tile.type, st);
                 meta.ring.visible = st === 2;
-                meta.cropHolder.position.y = st === 2 ? 0.26 + Math.sin(t * 5) * 0.06 : 0.26;
+                meta.cropHolder.position.y = 0.26;
+                if (st === 2 && (tile.type === 'wheat' || tile.type === 'sunflower' || tile.type === 'corn')) {
+                  meta.cropHolder.rotation.z = Math.sin(t * 1.85 + c * 0.7 + r * 0.5) * 0.032;
+                } else {
+                  meta.cropHolder.rotation.z = 0;
+                }
               }
             } else if (def.cycleSec && tile.ready < def.reward * tile.lvl * storageCapMult(fid)) {
               tile.prog = (tile.prog || 0) + dt / def.cycleSec;
@@ -9148,16 +9926,23 @@
               const cd = Math.max(1.2, 3.6 - tile.lvl * 0.6);
               if (tile.autoTimer >= cd) {
                 tile.autoTimer = 0;
-                for (const [tk, nt] of Object.entries(fTiles)) {
-                  if (nt && nt.type === 'coop' && (nt.ready || 0) > 0) {
-                    if (collectTile(fid, tk, true)) {
-                      if (isVis) {
-                        const wpos = tileCenterWorld(c, r, 1);
-                        spawnBurst(wpos.x, 1.15, wpos.z, 0xfef08a, 5);
-                      }
-                      break;
-                    }
+                const nearestCoops = Object.entries(fTiles)
+                  .filter(([, nt]) => nt && nt.type === 'coop')
+                  .map(([tk, nt]) => {
+                    const [tc, tr] = tk.split(',').map(Number);
+                    return { tk, nt, dist: Math.hypot(tc - c, tr - r) };
+                  })
+                  .sort((a, b) => a.dist - b.dist)
+                  .slice(0, 3);
+                let collectedAny = false;
+                for (const item of nearestCoops) {
+                  if ((item.nt.ready || 0) > 0 && collectTile(fid, item.tk, true)) {
+                    collectedAny = true;
                   }
+                }
+                if (collectedAny && isVis) {
+                  const wpos = tileCenterWorld(c, r, 1);
+                  spawnBurst(wpos.x, 1.15, wpos.z, 0xfef08a, 5);
                 }
               }
             } else if (def.autoType === 'harvest' || def.autoType === 'drone') {
