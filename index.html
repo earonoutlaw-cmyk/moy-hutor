@@ -915,8 +915,6 @@
     </div>
     <div class="p-3">
       <div id="popDesc" class="bg-[#fffdf8] border-2 border-[#e2c289] text-xs font-bold text-[#5c2d0c] rounded-2xl p-2.5 mb-2.5 leading-snug"></div>
-      <button id="btnWaterCrop" class="hidden w-full cartoon-btn py-2 mb-1.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-white border-2 border-sky-200 shadow-[0_3px_0_#1d4ed8] cursor-pointer">💧 Полить (+25% сразу и ×1.6 рост • 1⚡)</button>
-      <button id="btnWaterAllCrops" class="hidden w-full cartoon-btn py-1.5 mb-2 rounded-2xl font-black text-xs bg-gradient-to-b from-cyan-400 to-sky-600 text-white border-2 border-cyan-200 shadow-[0_2px_0_#0369a1] cursor-pointer">💧 Полить все рядом</button>
       <button id="btnDoUpgrade" class="w-full cartoon-btn py-2 rounded-2xl font-black text-sm bg-gradient-to-b from-emerald-400 to-green-600 text-white border-2 border-emerald-200 shadow-[0_3px_0_#14532d]"></button>
       <div class="grid grid-cols-3 gap-1.5 mt-2.5">
         <button id="btnRotateTile" class="cartoon-btn py-1.5 px-1.5 rounded-xl font-black text-[11px] bg-[#fff5db] hover:bg-amber-200 text-[#5c2d0c] border-2 border-[#d4a359]">🔄 Повернуть</button>
@@ -1364,16 +1362,16 @@
           </div>
         </div>
 
-        <!-- VK Cloud Save Card -->
+        <!-- VK Profile & Cloud Sync Card -->
         <div class="tut-step-card rounded-2xl p-3 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-lg leading-none">☁️</span>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="setVkAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 border-2 border-white shadow-sm flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden">VK</div>
             <div class="min-w-0">
-              <div class="font-black text-[13px] text-[#451a03] leading-tight">Сохранение VK Cloud</div>
-              <div id="setCloudStatus" class="text-[11px] font-bold text-[#78350f]/75 truncate">Автосохранение активно</div>
+              <div id="setVkUserName" class="font-black text-[13px] text-[#451a03] leading-tight truncate">Профиль ВКонтакте</div>
+              <div id="setCloudStatus" class="text-[11px] font-bold text-[#78350f]/75 truncate">Синхронизация с VK Cloud</div>
             </div>
           </div>
-          <button id="btnCloudSync" class="shrink-0 cartoon-btn px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-white text-outline">Сохранить</button>
+          <button id="btnCloudSync" class="shrink-0 cartoon-btn px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-white text-outline">☁️ Синхр.</button>
         </div>
 
         <!-- Quick Actions: Tutorial, Main Menu & Reset -->
@@ -1395,41 +1393,165 @@
       // 1. VK BRIDGE & AUTO-SAVE
       // ============================================================
       const SAVE_KEY = 'moy_hutor_rpg_daily_v4';
-      const CLOUD_KEYS = ['moy_hutor_cloud_0', 'moy_hutor_cloud_1'];
+      const CLOUD_KEY_COUNT = 12;
+      const CLOUD_KEYS = Array.from({ length: CLOUD_KEY_COUNT }, (_, i) => `moy_hutor_cloud_${i}`);
+      const CLOUD_CHUNK_CHARS = 1800; // <= 3600 UTF-8 bytes even for pure Cyrillic (VK limit = 4096 bytes/key)
+      const _urlVkUserId = (() => {
+        try {
+          const p = new URLSearchParams(window.location.search).get('vk_user_id');
+          return p && /^\d+$/.test(p) ? String(p) : null;
+        } catch (_) { return null; }
+      })();
       const VK = {
-        ready: false, cloudState: 'Локально (вне VK)', lastCloudSync: 0,
+        ready: false, cloudChecked: false,
+        userId: _urlVkUserId, user: null,
+        cloudState: _urlVkUserId ? `Подключение VK ID ${_urlVkUserId}...` : 'Локально (вне ВКонтакте)',
+        lastCloudSync: 0, _cloudTimer: null, _pendingData: null, _lastCloudChunks: {},
+        getLocalKey() {
+          return this.userId ? `moy_hutor_vk_${this.userId}` : SAVE_KEY;
+        },
+        _fmtTime() {
+          try {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          } catch (_) { return ''; }
+        },
+        syncProfileUI() {
+          const nameEl = document.getElementById('setVkUserName');
+          const statusEl = document.getElementById('setCloudStatus');
+          const avEl = document.getElementById('setVkAvatar');
+          if (nameEl) {
+            if (this.user && this.user.name) {
+              nameEl.textContent = `${this.user.name} (ID ${this.user.id})`;
+            } else if (this.userId) {
+              nameEl.textContent = `ВКонтакте • ID ${this.userId}`;
+            } else {
+              nameEl.textContent = 'Профиль ВКонтакте';
+            }
+          }
+          if (statusEl) statusEl.textContent = this.cloudState;
+          if (avEl && this.user && this.user.photo && !avEl.dataset.loadedPhoto) {
+            avEl.dataset.loadedPhoto = '1';
+            avEl.innerHTML = `<img src="${this.user.photo}" alt="VK" class="w-full h-full object-cover" />`;
+          }
+        },
         async init(onCloudLoaded) {
           try {
             if (window.vkBridge && typeof window.vkBridge.send === 'function') {
               await window.vkBridge.send('VKWebAppInit');
               this.ready = true;
-              this.cloudState = 'VK Cloud подключён';
               window.vkBridge.send('VKWebAppDisableSwipeBack').catch(() => {});
+              // Fetch authenticated VK user profile (id, name, avatar)
+              try {
+                const u = await window.vkBridge.send('VKWebAppGetUserInfo');
+                if (u && u.id) {
+                  this.userId = String(u.id);
+                  const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+                  this.user = {
+                    id: String(u.id),
+                    name: fullName || `Игрок #${u.id}`,
+                    photo: u.photo_100 || u.photo_200 || ''
+                  };
+                }
+              } catch (_) {}
+              this.cloudState = this.user ? `Профиль VK подключён ✓` : 'VK Cloud подключён';
+              this.syncProfileUI();
               const cloudData = await this.loadCloud();
+              this.cloudChecked = true;
               if (cloudData && onCloudLoaded) onCloudLoaded(cloudData);
+              if (this._pendingData) {
+                const d = this._pendingData; this._pendingData = null;
+                this._flushCloud(d);
+              }
+              this.syncProfileUI();
+              return;
             }
           } catch (_) {
-            this.cloudState = 'Локальное сохранение';
+            this.cloudState = 'Локальное сохранение (вне VK)';
           }
+          this.cloudChecked = true;
+          this.syncProfileUI();
+        },
+        _writeLocal(str) {
+          const key = this.getLocalKey();
+          try { localStorage.setItem(key, str); return true; } catch (_) {}
+          try { sessionStorage.setItem(key, str); return true; } catch (_) {}
+          return false;
+        },
+        _flushCloud(data) {
+          if (!this.ready || !window.vkBridge || !this.cloudChecked) return Promise.resolve(false);
+          if (this.userId) data.vkUserId = this.userId;
+          if (this.user && this.user.name) data.vkUserName = this.user.name;
+          const str = JSON.stringify(data);
+          this.lastCloudSync = Date.now();
+          const chunks = [];
+          for (let i = 0; i < CLOUD_KEY_COUNT; i++) {
+            chunks.push(str.slice(i * CLOUD_CHUNK_CHARS, (i + 1) * CLOUD_CHUNK_CHARS));
+          }
+          const reqs = [];
+          for (let i = 0; i < CLOUD_KEY_COUNT; i++) {
+            const val = chunks[i];
+            const prev = this._lastCloudChunks[i];
+            if (val !== prev && (val.length > 0 || (prev && prev.length > 0) || i < 2)) {
+              reqs.push(
+                window.vkBridge.send('VKWebAppStorageSet', { key: CLOUD_KEYS[i], value: val })
+                  .then(() => { this._lastCloudChunks[i] = val; })
+              );
+            }
+          }
+          if (!reqs.length) {
+            this.cloudState = `Синхронизировано с VK ✓ • ${this._fmtTime()}`;
+            this.syncProfileUI();
+            return Promise.resolve(true);
+          }
+          return Promise.all(reqs).then(() => {
+            this.cloudState = `Синхронизировано с VK ✓ • ${this._fmtTime()}`;
+            this.syncProfileUI();
+            return true;
+          }).catch(() => false);
         },
         save(data, forceCloud = false) {
+          if (!data) return;
           data.lastSeenAt = Date.now();
+          if (this.userId) data.vkUserId = this.userId;
+          if (this.user && this.user.name) data.vkUserName = this.user.name;
           const str = JSON.stringify(data);
-          try { localStorage.setItem(SAVE_KEY, str); } catch (_) {}
+          this._writeLocal(str);
           if (this.ready && window.vkBridge) {
+            if (!this.cloudChecked) {
+              this._pendingData = data;
+              return;
+            }
             const now = Date.now();
-            if (!forceCloud && now - this.lastCloudSync < 2500) return;
-            this.lastCloudSync = now;
-            const c0 = str.slice(0, 3900), c1 = str.slice(3900, 7800);
-            Promise.all([
-              window.vkBridge.send('VKWebAppStorageSet', { key: CLOUD_KEYS[0], value: c0 }),
-              window.vkBridge.send('VKWebAppStorageSet', { key: CLOUD_KEYS[1], value: c1 })
-            ]).then(() => {
-              this.cloudState = 'Сохранено в VK Cloud ✓';
-              const el = document.getElementById('setCloudStatus');
-              if (el) el.textContent = this.cloudState;
-            }).catch(() => {});
+            if (forceCloud || now - this.lastCloudSync >= 2000) {
+              if (this._cloudTimer) { clearTimeout(this._cloudTimer); this._cloudTimer = null; }
+              this._flushCloud(data);
+            } else {
+              this._pendingData = data;
+              if (!this._cloudTimer) {
+                this._cloudTimer = setTimeout(() => {
+                  this._cloudTimer = null;
+                  if (this._pendingData) {
+                    const d = this._pendingData; this._pendingData = null;
+                    this._flushCloud(d);
+                  }
+                }, 2100);
+              }
+            }
           }
+        },
+        async syncNow(data, onCloudLoaded) {
+          if (!this.ready || !window.vkBridge) {
+            this.save(data, false);
+            return 'local';
+          }
+          const cloudData = await this.loadCloud();
+          if (cloudData && cloudData.fields && (cloudData.lastSeenAt || 0) > (data.lastSeenAt || 0)) {
+            if (onCloudLoaded) onCloudLoaded(cloudData);
+            return 'loaded';
+          }
+          await this._flushCloud(data);
+          return 'saved';
         },
         async loadCloud() {
           if (!this.ready || !window.vkBridge) return null;
@@ -1437,17 +1559,38 @@
             const res = await window.vkBridge.send('VKWebAppStorageGet', { keys: CLOUD_KEYS });
             if (res && Array.isArray(res.keys)) {
               const map = Object.fromEntries(res.keys.map(x => [x.key, x.value || '']));
-              const raw = (map[CLOUD_KEYS[0]] || '') + (map[CLOUD_KEYS[1]] || '');
+              let raw = '';
+              for (let i = 0; i < CLOUD_KEY_COUNT; i++) {
+                const v = map[CLOUD_KEYS[i]] || '';
+                this._lastCloudChunks[i] = v;
+                raw += v;
+              }
               if (raw && raw.startsWith('{')) {
-                this.cloudState = 'Загружено из VK Cloud ✓';
-                return JSON.parse(raw);
+                const parsed = JSON.parse(raw);
+                this.cloudState = `Загружено из профиля VK ✓ • ${this._fmtTime()}`;
+                return parsed;
               }
             }
           } catch (_) {}
           return null;
         },
         load() {
-          try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+          const keys = this.userId ? [this.getLocalKey(), SAVE_KEY] : [SAVE_KEY];
+          for (const k of keys) {
+            for (const store of [() => localStorage.getItem(k), () => sessionStorage.getItem(k)]) {
+              try {
+                const raw = store();
+                if (!raw) continue;
+                const parsed = JSON.parse(raw);
+                // Prevent loading another VK user's legacy localStorage save
+                if (k === SAVE_KEY && this.userId && parsed && parsed.vkUserId && String(parsed.vkUserId) !== this.userId) {
+                  continue;
+                }
+                return parsed;
+              } catch (_) {}
+            }
+          }
+          return null;
         }
       };
 
@@ -1948,13 +2091,15 @@
           fieldSizes: { 0: 0, 1: 0, 2: 0, 3: 0 },
           activeField: 0, zones: [0], tutDone: false, tutBigV2Done: false, tutFullDone: false, tutIconStep: 0, tutSoldKiosk: false, tutShippedOrder: false, tutHouseRewarded: false,
           sfxVol: 80, bgmVol: 60,
-          claimedAch: [], lastSeenAt: Date.now(),
+          claimedAch: [], lastSeenAt: 0,
           inv: {}, orders: [],
           stats: { cropsBuilt: 0, totalBuilt: 0, autoBuilt: 0, harvests: 0, upgrades: 0, totalEarned: 0, maxLvl: 1 }
         };
       }
 
-      let S = VK.load() || defaultState();
+      const _loadedLocalSave = VK.load();
+      let hasLocalSave = Boolean(_loadedLocalSave && _loadedLocalSave.fields);
+      let S = _loadedLocalSave || defaultState();
       if (!S.fields || typeof S.fields !== 'object') S = defaultState();
       [0, 1, 2, 3].forEach(id => { if (!S.fields[id] || typeof S.fields[id] !== 'object') S.fields[id] = {}; });
       if (!Array.isArray(S.zones) || !S.zones.length) S.zones = [0];
@@ -8433,8 +8578,9 @@
                 <span class="text-emerald-700 tabular-nums">${remSec > 0 ? fmtGrowTime(remSec) : '100%'}</span>
               </div>
               <div class="w-full h-2 rounded-full bg-amber-200/80 overflow-hidden border border-amber-400/60">
-                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-600" style="width:${progPct}%"></div>
+                <div class="h-full rounded-full bg-gradient-to-r ${tile.watered ? 'from-sky-400 to-emerald-500' : 'from-emerald-400 to-green-600'}" style="width:${progPct}%"></div>
               </div>
+              <div class="mt-1 text-[10px] font-extrabold ${tile.watered ? 'text-sky-700' : 'text-[#78350f]/70'}">${tile.watered ? '💧 Полито автополивалкой (×1.6 рост)' : '💧 Полив доступен только автополивалкой'}</div>
             </div>`;
         } else {
           if (tile.type === 'egg_collector') {
@@ -8444,10 +8590,6 @@
             document.getElementById('popDesc').textContent = def.desc;
           }
         }
-        const wBtn = document.getElementById('btnWaterCrop');
-        const wAllBtn = document.getElementById('btnWaterAllCrops');
-        if (wBtn) wBtn.classList.add('hidden');
-        if (wAllBtn) wAllBtn.classList.add('hidden');
         const btn = document.getElementById('btnDoUpgrade');
         if (tile.type === 'gate') {
           btn.classList.remove('hidden');
@@ -8559,67 +8701,6 @@
         }
         closeSellConfirm();
         save();
-      });
-
-      function getConnectedUnwateredCrops(startKey, tiles) {
-        const st = tiles[startKey];
-        if (!st || !isCrop(st.type) || st.watered || (st.prog || 0) >= 1) return [];
-        const visited = new Set([startKey]), queue = [startKey], out = [];
-        while (queue.length) {
-          const cur = queue.shift();
-          out.push(cur);
-          const [c, r] = cur.split(',').map(Number);
-          [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc, dr]) => {
-            const nk = `${c + dc},${r + dr}`;
-            const nt = tiles[nk];
-            if (!visited.has(nk) && nt && isCrop(nt.type) && !nt.watered && (nt.prog || 0) < 1) {
-              visited.add(nk); queue.push(nk);
-            }
-          });
-        }
-        return out;
-      }
-
-      function waterSingleCrop(key, silent = false) {
-        const tiles = curTiles();
-        const tile = tiles[key];
-        if (!tile || !isCrop(tile.type) || tile.watered || (tile.prog || 0) >= 1) return false;
-        if (!spendEnergy(1)) return false;
-        tile.watered = true;
-        tile.prog = Math.min(1, (tile.prog || 0) + 0.25);
-        S.daily.actions++;
-        if (tileMeshes[key] && tileMeshes[key].soilMesh) tileMeshes[key].soilMesh.material.color.setHex(0x6b4e38);
-        const [c, r] = key.split(',').map(Number), pos = tileToWorld(c, r);
-        if (!silent) {
-          SFX.splash();
-          spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 14);
-          floatMsg(pos.x, 1.45, pos.z, tile.prog >= 1 ? '💧 Созрело!' : '💧 +25% и ×1.6 рост!', '#7dd3fc');
-        } else {
-          spawnBurst(pos.x, 0.85, pos.z, 0x38bdf8, 6);
-        }
-        return true;
-      }
-
-      document.getElementById('btnWaterCrop').addEventListener('click', () => {
-        if (!activePopKey) return;
-        if (waterSingleCrop(activePopKey, false)) {
-          closePopup(); save();
-        }
-      });
-
-      document.getElementById('btnWaterAllCrops').addEventListener('click', () => {
-        if (!activePopKey) return;
-        const cluster = getConnectedUnwateredCrops(activePopKey, curTiles());
-        let watered = 0;
-        for (const k of cluster) {
-          if (S.energy < 1) { if (watered === 0) spendEnergy(1); break; }
-          if (waterSingleCrop(k, true)) watered++;
-        }
-        if (watered > 0) {
-          SFX.splash();
-          toast(`💧 Полито соседних грядок: ${watered} шт. (+25% сразу и ×1.6 рост)!`);
-          closePopup(); save();
-        }
       });
 
       document.getElementById('btnDoUpgrade').addEventListener('click', () => {
@@ -9024,28 +9105,14 @@
             if (el._sig !== structSig) {
               el._sig = structSig;
               const barGrad = isW ? 'from-sky-300 to-emerald-400' : 'from-lime-400 to-emerald-400';
-              const waterChip = !isW
-                ? `<button type="button" data-water-key="${k}" class="w-7 h-7 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-sky-200 text-xs leading-none flex items-center justify-center shadow-md cursor-pointer shrink-0 active:scale-90 transition" title="Полить (+25% и ×1.6 рост • 1⚡)">💧</button>`
-                : '';
-              el.innerHTML = `<div class="flex items-center gap-1">
-                <div class="bg-[#291608]/88 border ${isW ? 'border-sky-300/80' : 'border-amber-300/70'} px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[54px]">
-                  <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">${def.emoji} <span data-lbl-time>${fmtGrowTime(remSec)}</span>${isW ? ' <span class="text-sky-300">💧</span>' : ''}</div>
-                  <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div data-lbl-bar class="h-full rounded-full bg-gradient-to-r ${barGrad}" style="width:${pct}%"></div></div>
-                </div>
-                ${waterChip}
+              el.innerHTML = `<div class="bg-[#291608]/88 border ${isW ? 'border-sky-300/80' : 'border-amber-300/70'} px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[54px]">
+                <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">${def.emoji} <span data-lbl-time>${fmtGrowTime(remSec)}</span>${isW ? ' <span class="text-sky-300">💧</span>' : ''}</div>
+                <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div data-lbl-bar class="h-full rounded-full bg-gradient-to-r ${barGrad}" style="width:${pct}%"></div></div>
               </div>`;
               el._tSpan = el.querySelector('[data-lbl-time]');
               el._bDiv = el.querySelector('[data-lbl-bar]');
               el._lastRem = remSec;
               el._lastPct = pct;
-              const wb = el.querySelector('button[data-water-key]');
-              if (wb) {
-                wb.addEventListener('pointerdown', ev => ev.stopPropagation());
-                wb.addEventListener('click', ev => {
-                  ev.stopPropagation();
-                  if (waterSingleCrop(k, false)) save();
-                });
-              }
             } else {
               if (el._lastRem !== remSec) {
                 el._lastRem = remSec;
@@ -9565,8 +9632,7 @@
         });
         const fn = document.getElementById('setFarmNamePreview');
         if (fn) fn.textContent = `«${S.farmName || 'Мой Хутор'}» (до 12 букв)`;
-        const cs = document.getElementById('setCloudStatus');
-        if (cs) cs.textContent = VK.cloudState;
+        VK.syncProfileUI();
         const rb = document.getElementById('btnResetSave');
         if (rb) {
           rb.textContent = resetArmed ? '⚠️ Точно?' : '🗑️ Сброс';
@@ -10077,10 +10143,22 @@
         if (!BGM.muted && !BGM.timer) BGM.start();
         SFX.ui(); renderSettingsModal(); save();
       });
-      document.getElementById('btnCloudSync').addEventListener('click', () => {
-        VK.save(S, true);
+      document.getElementById('btnCloudSync').addEventListener('click', async () => {
         SFX.ui();
-        toast(VK.ready ? '☁️ Прогресс сохранён в VK Cloud!' : '💾 Сохранено локально (в VK включится VK Cloud)');
+        const res = await VK.syncNow(S, cloudData => {
+          S = Object.assign(defaultState(), cloudData);
+          hasLocalSave = true;
+          VK._writeLocal(JSON.stringify(S));
+          if (typeof updateArchSignTexture === 'function') updateArchSignTexture(S.farmName);
+          applyAudioSettings();
+          syncDailyAndOffline();
+          loadActiveField();
+          updateHUD();
+          if (inStartMenu) updateStartMenuUI(); else updateTutorialUI();
+        });
+        if (res === 'loaded') toast('☁️ Загружен более свежий прогресс из профиля ВКонтакте!');
+        else if (res === 'saved') toast(VK.user ? `☁️ Прогресс синхронизирован с профилем ${VK.user.name}!` : '☁️ Прогресс синхронизирован с профилем ВКонтакте!');
+        else toast('💾 Сохранено локально (в приложении ВКонтакте включится синхронизация с профилем)');
         renderSettingsModal();
       });
       document.getElementById('btnBackToMenu').addEventListener('click', () => {
@@ -10136,12 +10214,25 @@
       document.addEventListener('touchstart', () => { SFX.unlock(); }, { once: true, passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+          if (typeof VK !== 'undefined' && typeof S !== 'undefined') VK.save(S, true);
           if (typeof BGM !== 'undefined' && BGM.pause) BGM.pause();
         } else {
           handleResize();
           if (typeof BGM !== 'undefined' && !BGM.muted && !inStartMenu && BGM.start) BGM.start();
         }
       });
+      window.addEventListener('pagehide', () => {
+        if (typeof VK !== 'undefined' && typeof S !== 'undefined') VK.save(S, true);
+      });
+      window.addEventListener('beforeunload', () => {
+        if (typeof VK !== 'undefined' && typeof S !== 'undefined') VK.save(S, true);
+      });
+      // Periodic background auto-save every 15s while playing so passive crop growth & energy regen are never lost
+      setInterval(() => {
+        if (typeof inStartMenu !== 'undefined' && !inStartMenu && typeof VK !== 'undefined' && typeof S !== 'undefined') {
+          VK.save(S, false);
+        }
+      }, 15000);
       function isFullscreenActive() {
         return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
       }
@@ -10584,8 +10675,14 @@
       window.onload = () => {
         runSplashOnce();
         VK.init(cloudData => {
-          if (cloudData && cloudData.fields && (cloudData.lastSeenAt || 0) > (S.lastSeenAt || 0)) {
+          if (!cloudData || !cloudData.fields) return;
+          const localFresh = !hasLocalSave || ((S.level || 1) === 1 && ((S.stats && S.stats.harvests) || 0) === 0 && ((cloudData.level || 1) > 1 || ((cloudData.stats && cloudData.stats.harvests) || 0) > 0));
+          const cloudNewer = (cloudData.lastSeenAt || 0) > (S.lastSeenAt || 0);
+          if (localFresh || cloudNewer) {
             S = Object.assign(defaultState(), cloudData);
+            hasLocalSave = true;
+            VK._writeLocal(JSON.stringify(S));
+            if (typeof updateArchSignTexture === 'function') updateArchSignTexture(S.farmName);
             applyAudioSettings();
             syncDailyAndOffline();
             loadActiveField();
