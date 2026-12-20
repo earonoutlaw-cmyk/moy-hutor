@@ -377,8 +377,23 @@
       .hud-pill { padding-top: 3px; padding-bottom: 3px; }
     }
     #mobileCamControls { display: none; }
+    #pcControlsHint { display: none; }
+    #pcControlsHint.pc-hints-visible { display: block; }
+    #pcControlsHint kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(254, 243, 199, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
     @media (pointer: coarse), (max-width: 900px) {
       #mobileCamControls.cam-visible { display: flex; }
+      #pcControlsHint, #pcControlsHint.pc-hints-visible { display: none !important; }
     }
     @media (orientation: landscape) and (max-height: 520px) {
       .safe-top { top: max(6px, env(safe-area-inset-top)); }
@@ -929,6 +944,18 @@
     </div>
   </div>
 
+  <!-- PC CONTROLS HINT CARD (bottom-left, desktop only, toggleable in Settings) -->
+  <div id="pcControlsHint" class="fixed z-20 pointer-events-none select-none rounded-2xl bg-[#291608]/80 backdrop-blur-sm border-2 border-[#b47228]/85 px-3 py-2.5 shadow-[0_6px_18px_rgba(30,12,2,0.42)] text-amber-50 text-[11px] leading-snug max-w-[265px]" style="bottom: 14px; left: 14px;">
+    <div class="font-black text-[11px] text-amber-300 tracking-wide mb-1.5 flex items-center gap-1">⌨️ Управление на ПК</div>
+    <div class="space-y-1 font-bold text-amber-100/92">
+      <div><kbd>Зажать ЛКМ</kbd> — перетащить объект</div>
+      <div><kbd>R</kbd> / <kbd>ПКМ</kbd> / <kbd>Колёсико</kbd> — повернуть 90°</div>
+      <div><kbd>ЛКМ</kbd> или <kbd>WASD</kbd> — двигать камеру</div>
+      <div><kbd>ПКМ</kbd> или <kbd>Q</kbd> <kbd>E</kbd> — вращать обзор</div>
+      <div><kbd>Колёсико</kbd> — зум • <kbd>Esc</kbd> — отмена</div>
+    </div>
+  </div>
+
   <!-- MOBILE TOUCH CAMERA ROTATE PILL (one-handed smooth orbit + 45° tap snap) -->
   <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); right: max(16px, calc(env(safe-area-inset-right) + 10px));">
     <button id="btnCamRotL" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру влево" aria-label="Повернуть камеру влево">↶</button>
@@ -1427,6 +1454,17 @@
             <button data-cam="0" class="cam-opt cartoon-btn py-2 rounded-xl text-xs font-black bg-amber-50/90 text-[#451a03]">Прямо</button>
             <button data-cam="1" class="cam-opt cartoon-btn py-2 rounded-xl text-xs font-black bg-amber-50/90 text-[#451a03]">Слева</button>
             <button data-cam="2" class="cam-opt cartoon-btn py-2 rounded-xl text-xs font-black bg-amber-50/90 text-[#451a03]">Справа</button>
+          </div>
+        </div>
+
+        <!-- PC Controls Hints Toggle -->
+        <div class="tut-step-card rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black text-[13px] text-[#451a03] leading-tight">⌨️ Подсказки управления (ПК)</div>
+              <div id="setPcHintsState" class="text-[11px] font-extrabold text-amber-800 truncate">Показаны в левом нижнем углу</div>
+            </div>
+            <button id="btnTogglePcHints" class="cartoon-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shrink-0">✅ Вкл</button>
           </div>
         </div>
 
@@ -2603,16 +2641,61 @@
           },
           fieldSizes: { 0: 0, 1: 0, 2: 0, 3: 0 },
           activeField: 0, zones: [0], tutDone: false, tutBigV2Done: false, tutFullDone: false, tutIconStep: 0, tutSoldKiosk: false, tutShippedOrder: false, tutHouseRewarded: false,
-          sfxVol: 80, bgmVol: 60,
+          sfxVol: 80, bgmVol: 60, showPcHints: true,
           claimedAch: [], lastSeenAt: 0, lastWheelSpinAt: 0,
+          barnInspectAt: 0, eventState: null, visitorLastAt: 0,
           inv: {}, orders: [],
           stats: { cropsBuilt: 0, totalBuilt: 0, autoBuilt: 0, harvests: 0, upgrades: 0, totalEarned: 0, maxLvl: 1 }
         };
       }
 
+      function hydrateState(raw) {
+        const base = defaultState();
+        if (!raw || typeof raw !== 'object' || !raw.fields || typeof raw.fields !== 'object') return base;
+        const s = Object.assign({}, base, raw);
+        s.stats = Object.assign({}, base.stats, raw.stats || {});
+        s.daily = Object.assign({}, base.daily, raw.daily || {});
+        if (!Array.isArray(s.daily.claimedQ)) s.daily.claimedQ = [];
+        s.skills = Object.assign({}, base.skills, raw.skills || {});
+        s.gear = Object.assign({}, base.gear, raw.gear || {});
+        s.inv = Object.assign({}, raw.inv || {});
+        s.fields = Object.assign({}, base.fields, raw.fields || {});
+        [0, 1, 2, 3].forEach(id => {
+          if (!s.fields[id] || typeof s.fields[id] !== 'object') s.fields[id] = {};
+          for (const k in s.fields[id]) {
+            const t = s.fields[id][k];
+            if (t && typeof t === 'object') {
+              if (typeof t.lvl !== 'number' || !isFinite(t.lvl) || t.lvl < 1) t.lvl = 1;
+              if (typeof t.prog !== 'number' || !isFinite(t.prog)) t.prog = 0;
+              if (typeof t.ready !== 'number' || !isFinite(t.ready)) t.ready = 0;
+              if ('_c' in t) delete t._c;
+              if ('_r' in t) delete t._r;
+            }
+          }
+        });
+        s.fieldSizes = Object.assign({}, base.fieldSizes, raw.fieldSizes || {});
+        [0, 1, 2, 3].forEach(id => { if (typeof s.fieldSizes[id] !== 'number') s.fieldSizes[id] = 0; });
+        if (!Array.isArray(s.zones) || !s.zones.length) s.zones = [0];
+        if (typeof s.activeField !== 'number' || !s.zones.includes(s.activeField)) s.activeField = 0;
+        if (!Array.isArray(s.claimedAch)) s.claimedAch = [];
+        if (!Array.isArray(s.orders)) s.orders = [];
+        if (!Array.isArray(s.ownedHouseStyles) || !s.ownedHouseStyles.length) s.ownedHouseStyles = ['classic'];
+        if (!s.houseStyle) s.houseStyle = 'classic';
+        if (typeof s.gold !== 'number' || !isFinite(s.gold)) s.gold = base.gold;
+        if (typeof s.gems !== 'number' || !isFinite(s.gems)) s.gems = 0;
+        if (typeof s.sp !== 'number' || !isFinite(s.sp)) s.sp = 0;
+        if (typeof s.level !== 'number' || !isFinite(s.level) || s.level < 1) s.level = 1;
+        if (typeof s.xp !== 'number' || !isFinite(s.xp) || s.xp < 0) s.xp = 0;
+        if (typeof s.lastWheelSpinAt !== 'number' || !isFinite(s.lastWheelSpinAt)) s.lastWheelSpinAt = 0;
+        if (typeof s.sfxVol !== 'number') s.sfxVol = 80;
+        if (typeof s.bgmVol !== 'number') s.bgmVol = 60;
+        if (typeof s.showPcHints !== 'boolean') s.showPcHints = true;
+        return s;
+      }
+
       const _loadedLocalSave = VK.load();
       let hasLocalSave = Boolean(_loadedLocalSave && _loadedLocalSave.fields);
-      let S = _loadedLocalSave || defaultState();
+      let S = hydrateState(_loadedLocalSave);
       if (!S.fields || typeof S.fields !== 'object') S = defaultState();
       [0, 1, 2, 3].forEach(id => { if (!S.fields[id] || typeof S.fields[id] !== 'object') S.fields[id] = {}; });
       if (!Array.isArray(S.zones) || !S.zones.length) S.zones = [0];
@@ -2771,7 +2854,8 @@
       const cropYieldMult = lvl => [1, 1.0, 1.45, 1.95, 2.55][Math.min(4, Math.max(1, lvl || 1))];
       if (typeof S.energy !== 'number') S.energy = maxEnergy();
 
-      function syncDailyAndOffline() {
+      let _pendingOfflineRipened = 0;
+      function syncDailyAndOffline(notifyNow = false) {
         const today = todayKey();
         if (S.daily.date !== today) {
           const prev = new Date(S.daily.date + 'T00:00:00Z');
@@ -2783,17 +2867,42 @@
             claimedLogin: false, claimedFreeGems: false, harvests: 0, actions: 0, earned: 0, claimedQ: []
           };
         }
-        const elapsedSec = Math.max(0, Math.min(86400, (Date.now() - (S.lastSeenAt || Date.now())) / 1000));
-        if (elapsedSec > 15) {
+        const now = Date.now();
+        const prevSeen = S.lastSeenAt || 0;
+        const elapsedSec = prevSeen > 0 ? Math.max(0, Math.min(7 * 86400, (now - prevSeen) / 1000)) : 0;
+        let ripenedCrops = 0;
+        if (elapsedSec >= 2) {
           const gainedE = Math.floor(elapsedSec / energyRegenSec());
-          S.energy = Math.min(maxEnergy(), S.energy + gainedE);
+          if (gainedE > 0) S.energy = Math.min(maxEnergy(), S.energy + gainedE);
           S.zones.forEach(fid => {
             const fTiles = S.fields[fid] || {};
+            // 1) Offline auto-sprinkler pass so freshly planted beds around sprinklers get watered even if player exited immediately
             Object.entries(fTiles).forEach(([k, tile]) => {
-              const [c, r] = k.split(',').map(Number), def = ITEM_MAP[tile.type];
+              const def = tile && ITEM_MAP[tile.type];
+              if (!def || def.autoType !== 'speed') return;
+              const [sc, sr] = k.split(',').map(Number);
+              const sRad = (tile.lvl || 1) >= 4 ? 2 : 1;
+              for (let dc = -sRad; dc <= sRad; dc++) {
+                for (let dr = -sRad; dr <= sRad; dr++) {
+                  if (dc === 0 && dr === 0) continue;
+                  const nt = fTiles[`${sc + dc},${sr + dr}`];
+                  if (nt && isCrop(nt.type) && !nt.watered && (nt.prog || 0) < 1) {
+                    nt.watered = true;
+                    nt.prog = Math.min(1, (nt.prog || 0) + 0.25);
+                  }
+                }
+              }
+            });
+            // 2) Advance all crops & animal/workshop production cycles by exact offline elapsed time
+            Object.entries(fTiles).forEach(([k, tile]) => {
+              const def = tile && ITEM_MAP[tile.type];
               if (!def) return;
-              if (isCrop(tile.type)) tile.prog = Math.min(1, (tile.prog || 0) + (elapsedSec * cropSpeedMult(fTiles, c, r)) / def.growSec);
-              else if (def.cycleSec) {
+              const [c, r] = k.split(',').map(Number);
+              if (isCrop(tile.type)) {
+                const wasReady = (tile.prog || 0) >= 1;
+                tile.prog = Math.min(1, (tile.prog || 0) + (elapsedSec * cropSpeedMult(fTiles, c, r)) / def.growSec);
+                if (!wasReady && tile.prog >= 1) ripenedCrops++;
+              } else if (def.cycleSec) {
                 const cycles = Math.floor(((tile.prog || 0) * def.cycleSec + elapsedSec) / def.cycleSec);
                 tile.ready = Math.min(def.reward * tile.lvl * storageCapMult(fid), (tile.ready || 0) + cycles * def.reward * tile.lvl);
                 tile.prog = (((tile.prog || 0) * def.cycleSec + elapsedSec) % def.cycleSec) / def.cycleSec;
@@ -2801,6 +2910,15 @@
             });
           });
         }
+        S.lastSeenAt = now;
+        if (ripenedCrops > 0) {
+          if (notifyNow && typeof toast === 'function' && typeof inStartMenu !== 'undefined' && !inStartMenu) {
+            toast(`🌾 Пока вас не было, созрело грядок: ${ripenedCrops}!`);
+          } else {
+            _pendingOfflineRipened += ripenedCrops;
+          }
+        }
+        return { elapsedSec, ripenedCrops };
       }
 
       let activeBuildCat = 'crops', activeHeroTab = 'skills';
@@ -7504,6 +7622,7 @@
       }
       function openStartMenu() {
         inStartMenu = true;
+        if (typeof syncPcHintsUI === 'function') syncPcHintsUI();
         closeAllPopups();
         cancelMoveMode();
         updateStartMenuUI();
@@ -7514,7 +7633,17 @@
         tutRing.visible = false;
       }
       function enterGameFromMenu() {
-        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _mcc = document.getElementById('mobileCamControls'); if (_mcc) _mcc.classList.add('cam-visible');
+        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _mcc = document.getElementById('mobileCamControls'); if (_mcc) _mcc.classList.add('cam-visible'); if (typeof syncPcHintsUI === 'function') syncPcHintsUI();
+        if (typeof syncDailyAndOffline === 'function') {
+          const _res = syncDailyAndOffline(false);
+          if ((_res && _res.elapsedSec >= 2) || _pendingOfflineRipened > 0) {
+            loadActiveField(); updateHUD();
+          }
+          if (_pendingOfflineRipened > 0) {
+            const _cnt = _pendingOfflineRipened; _pendingOfflineRipened = 0;
+            setTimeout(() => toast(`🌾 Пока вас не было, созрело грядок: ${_cnt}!`), 450);
+          }
+        }
         SFX.unlock();
         SFX.ui();
         if (!BGM.muted) BGM.start();
@@ -9261,26 +9390,32 @@
         pop.style.top = Math.max(70, Math.min(window.innerHeight - ph - 14, sy - ph - 14)) + 'px';
       }
 
-      document.getElementById('btnRotateTile').addEventListener('click', () => {
-        if (!activePopKey) return;
-        const tile = curTiles()[activePopKey];
-        if (!tile) return;
-        if (tile.type === 'fence' && tileMeshes[activePopKey] && tileMeshes[activePopKey].fenceConnected) {
+      let hoveredTileKey = null;
+      function rotateTileByKey(key, dir = 1, skipSave = false) {
+        if (!key) return false;
+        const tile = curTiles()[key];
+        if (!tile) return false;
+        if (tile.type === 'fence' && tileMeshes[key] && tileMeshes[key].fenceConnected) {
           toast('🪵 Забор автоматически стыкуется с соседними секциями!');
-          return;
+          return false;
         }
-        tile.rot = ((tile.rot || 0) + 1) % 4;
-        if (tileMeshes[activePopKey]) {
-          tileMeshes[activePopKey].group.rotation.y = tile.rot * (Math.PI / 2);
+        tile.rot = (((tile.rot || 0) + (dir >= 0 ? 1 : 3)) % 4);
+        const m = tileMeshes[key];
+        if (m && m.group) {
+          m.group.rotation.y = tile.rot * (Math.PI / 2);
+          spawnBurst(m.group.position.x, m.group.position.y + 1.0, m.group.position.z, 0xfbbf24, 6);
         } else {
-          rebuildTile(activePopKey, false);
+          rebuildTile(key, false);
         }
-        const [c, r] = activePopKey.split(',').map(Number);
-        const pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        spawnBurst(pos.x, 0.9, pos.z, 0xfbbf24, 6);
         SFX.move();
-        toast('🔄 Объект повёрнут на 90°');
-        save();
+        if (!skipSave) {
+          toast('🔄 Объект повёрнут на 90°');
+          save();
+        }
+        return true;
+      }
+      document.getElementById('btnRotateTile').addEventListener('click', () => {
+        if (activePopKey) rotateTileByKey(activePopKey, 1, false);
       });
       document.getElementById('btnMoveTile').addEventListener('click', () => {
         if (!activePopKey || !curTiles()[activePopKey]) return;
@@ -9315,7 +9450,7 @@
           : `Вы действительно хотите продать <b>«${def.name}»</b>? На ваш баланс вернётся <b class="text-emerald-700">+${refund.amount}$</b>.`;
         document.getElementById('btnConfirmSell').textContent = refund.isGem ? `💎 Продать (+${refund.amount}💎)` : `💰 Продать (+${refund.amount}$)`;
         document.getElementById('sellConfirmModal').classList.remove('hidden');
-        SFX.plant();
+        SFX.ui();
       });
 
       document.getElementById('btnConfirmSell').addEventListener('click', () => {
@@ -9688,8 +9823,8 @@
 
       document.getElementById('btnHero').addEventListener('click', () => { closeAllPopups(); renderHeroModal(); document.getElementById('heroModal').classList.remove('hidden'); });
       document.getElementById('btnCloseHero').addEventListener('click', () => document.getElementById('heroModal').classList.add('hidden'));
-      document.getElementById('heroTabSkills').addEventListener('click', () => { activeHeroTab = 'skills'; SFX.plant(); renderHeroModal(); });
-      document.getElementById('heroTabGear').addEventListener('click', () => { activeHeroTab = 'gear'; SFX.plant(); renderHeroModal(); });
+      document.getElementById('heroTabSkills').addEventListener('click', () => { activeHeroTab = 'skills'; SFX.ui(); renderHeroModal(); });
+      document.getElementById('heroTabGear').addEventListener('click', () => { activeHeroTab = 'gear'; SFX.ui(); renderHeroModal(); });
       document.getElementById('btnDaily').addEventListener('click', () => { closeAllPopups(); renderDailyModal(); document.getElementById('dailyModal').classList.remove('hidden'); });
       document.getElementById('btnCloseDaily').addEventListener('click', () => document.getElementById('dailyModal').classList.add('hidden'));
       document.getElementById('btnAch').addEventListener('click', () => { closeAllPopups(); renderAchModal(); document.getElementById('achModal').classList.remove('hidden'); });
@@ -9815,11 +9950,17 @@
       function cancelLongPressTimer() {
         if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
       }
-      function revertTouchDragMove(showBlockedToast = false) {
+      function revertTouchDragMove(showBlockedToast = false, restoreRot = false) {
         if (!touchDragMove) return;
         const td = touchDragMove;
         touchDragMove = null;
+        renderer.domElement.style.cursor = '';
+        const t = curTiles()[td.key];
         const m = tileMeshes[td.key];
+        if (restoreRot && t && td.origRot !== undefined) {
+          t.rot = td.origRot;
+          if (m && m.group) m.group.rotation.y = td.origRot * (Math.PI / 2);
+        }
         if (m && m.group) {
           m.group.position.set(td.origX, -0.335, td.origZ);
           m.group.scale.setScalar(1);
@@ -9879,6 +10020,13 @@
       renderer.domElement.addEventListener('pointerdown', e => {
         if (inStartMenu) return;
         SFX.unlock(); if (!BGM.muted && !BGM.timer) BGM.start();
+        // PC shortcut: Right-click while dragging or moving an object rotates it 90° on the fly!
+        if (e.pointerType !== 'touch' && e.button === 2 && (touchDragMove || movingKey)) {
+          e.preventDefault();
+          const rk = touchDragMove ? touchDragMove.key : movingKey;
+          if (rotateTileByKey(rk, 1, Boolean(touchDragMove)) && touchDragMove) touchDragMove.rotated = true;
+          return;
+        }
         refreshCanvasRect();
         panVelX = 0; panVelZ = 0;
         if (e.pointerType !== 'touch') {
@@ -9891,9 +10039,10 @@
           isDragging = false;
           isRotating = (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey));
           lastMoveTs = performance.now();
-          // Mobile touch long-press to pick up & drag any placed object directly onto a free tile
-          if (e.pointerType === 'touch' && !movingKey) {
-            const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
+          // Hold-and-drag to move any placed object (Touch: 380ms, PC LMB: 240ms)
+          const canHoldDrag = !movingKey && (e.pointerType === 'touch' || (e.button === 0 && !e.shiftKey));
+          if (canHoldDrag) {
+            const startX = e.clientX, startY = e.clientY, pid = e.pointerId, isPC = e.pointerType !== 'touch';
             const hit = hitGrid(startX, startY);
             const tiles = curTiles();
             const ownerKey = hit ? findTileOwner(hit.c, hit.r, tiles) : null;
@@ -9907,9 +10056,10 @@
                 const [oc, or] = ownerKey.split(',').map(Number);
                 const origPos = tileCenterWorld(oc, or, sz);
                 const def = ITEM_MAP[curT.type] || { name: 'Объект' };
-                touchDragMove = { key: ownerKey, sz, origX: origPos.x, origZ: origPos.z, targetAnchor: { c: oc, r: or }, valid: true };
+                touchDragMove = { key: ownerKey, sz, origX: origPos.x, origZ: origPos.z, origRot: curT.rot || 0, rotated: false, targetAnchor: { c: oc, r: or }, valid: true };
                 isDragging = true;
                 closeAllPopups();
+                if (isPC) renderer.domElement.style.cursor = 'grabbing';
                 if (navigator.vibrate) { try { navigator.vibrate(24); } catch (_) {} }
                 SFX.move();
                 const m = tileMeshes[ownerKey];
@@ -9917,13 +10067,15 @@
                   m.group.position.set(origPos.x, 0.36, origPos.z);
                   m.group.scale.setScalar(1.06);
                 }
-                document.getElementById('moveBannerText').textContent = `↔️ Перетащите «${def.name}» на свободное место`;
+                document.getElementById('moveBannerText').textContent = isPC
+                  ? `↔️ Перетащите «${def.name}» • [R] / ПКМ / колёсико — повернуть • [Esc] — отмена`
+                  : `↔️ Перетащите «${def.name}» на свободное место`;
                 document.getElementById('moveBanner').classList.remove('hidden');
                 hoverMesh.scale.set(sz, sz, 1);
                 hoverMesh.position.set(origPos.x, -0.27, origPos.z);
                 hoverMesh.material.color.setHex(0x4ade80);
                 hoverMesh.visible = true;
-              }, 380);
+              }, isPC ? 240 : 380);
             }
           }
         } else if (activePtrs.size === 2) {
@@ -10025,7 +10177,9 @@
         }
         if (e.pointerType !== 'touch') {
           const hit = hitGrid(e.clientX, e.clientY);
-          if (!hit) { hoverMesh.visible = false; return; }
+          if (!hit) { hoveredTileKey = null; hoverMesh.visible = false; return; }
+          const hovOwner = findTileOwner(hit.c, hit.r);
+          hoveredTileKey = hovOwner || null;
           if (movingKey && curTiles()[movingKey]) {
             const sz = tileSizeOf(curTiles()[movingKey].type);
             const anchor = resolveAnchorForSize(hit.c, hit.r, sz, movingKey);
@@ -10034,7 +10188,7 @@
             hoverMesh.scale.set(sz, sz, 1);
             hoverMesh.position.set(pos.x, -0.27, pos.z); hoverMesh.visible = true;
           } else {
-            if (findTileOwner(hit.c, hit.r)) { hoverMesh.visible = false; return; }
+            if (hovOwner) { hoverMesh.visible = false; return; }
             const pos = tileToWorld(hit.c, hit.r);
             hoverMesh.scale.set(1, 1, 1);
             hoverMesh.position.set(pos.x, -0.27, pos.z); hoverMesh.visible = true;
@@ -10055,16 +10209,19 @@
           const movingTile = tiles[td.key];
           const newKey = (td.valid && td.targetAnchor) ? `${td.targetAnchor.c},${td.targetAnchor.r}` : null;
           if (!movingTile || !newKey || newKey === td.key) {
-            revertTouchDragMove(Boolean(movingTile && !td.valid));
+            const keptRotation = Boolean(movingTile && newKey === td.key && td.rotated);
+            revertTouchDragMove(Boolean(movingTile && !td.valid), !keptRotation);
+            if (keptRotation) { toast('🔄 Объект повёрнут!'); save(); }
             return;
           }
           const def = ITEM_MAP[movingTile.type];
           const needEnergy = !(def && def.cat === 'decor');
           if (needEnergy && !spendEnergy(1)) {
-            revertTouchDragMove(false);
+            revertTouchDragMove(false, true);
             return;
           }
           touchDragMove = null;
+          renderer.domElement.style.cursor = '';
           hoverMesh.visible = false;
           hoverMesh.material.color.setHex(0x4ade80);
           document.getElementById('moveBanner').classList.add('hidden');
@@ -10236,6 +10393,12 @@
       renderer.domElement.addEventListener('wheel', e => {
         if (inStartMenu) return;
         e.preventDefault();
+        if (touchDragMove || movingKey) {
+          const rk = touchDragMove ? touchDragMove.key : movingKey;
+          const dir = e.deltaY > 0 ? 1 : -1;
+          if (rotateTileByKey(rk, dir, Boolean(touchDragMove)) && touchDragMove) touchDragMove.rotated = true;
+          return;
+        }
         camZoom = Math.max(0.42, Math.min(1.55, camZoom * (e.deltaY > 0 ? 1.07 : 0.93)));
         updateCamera();
       }, { passive: false });
@@ -10245,17 +10408,32 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         const k = e.code;
         if (k === 'Escape') {
+          if (touchDragMove) { revertTouchDragMove(false, true); toast('↩️ Перемещение отменено'); return; }
+          if (movingKey) { cancelMoveMode(); toast('↩️ Перемещение отменено'); return; }
           const sm = document.getElementById('settingsModal');
           if (sm && !sm.classList.contains('hidden')) { resetArmed = false; sm.classList.add('hidden'); return; }
         }
-        if (k === 'KeyF') { e.preventDefault(); toggleFullscreen(); return; }
         if (inStartMenu) return;
+        if (k === 'KeyR') {
+          const rk = touchDragMove ? touchDragMove.key : (movingKey || activePopKey || hoveredTileKey);
+          if (rk && curTiles()[rk]) {
+            e.preventDefault();
+            if (rotateTileByKey(rk, 1, Boolean(touchDragMove)) && touchDragMove) touchDragMove.rotated = true;
+            return;
+          }
+        }
         if (['KeyQ','KeyE','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(k)) keysDown.add(k);
       });
       window.addEventListener('keyup', e => { keysDown.delete(e.code); });
 
       let resetArmed = false;
       let lastSfxVol = 80, lastBgmVol = 60;
+      function syncPcHintsUI() {
+        const el = document.getElementById('pcControlsHint');
+        if (!el) return;
+        const show = !inStartMenu && S.showPcHints !== false;
+        el.classList.toggle('pc-hints-visible', show);
+      }
       function applyAudioSettings() {
         SFX.volume = (S.sfxVol || 0) / 100;
         SFX.muted = S.sfxVol <= 0;
@@ -10263,6 +10441,7 @@
         BGM.muted = S.bgmVol <= 0;
         if (BGM.muted) BGM.stop();
         else if (!inStartMenu && !BGM.timer) BGM.start();
+        syncPcHintsUI();
       }
 
       function renderSettingsModal() {
@@ -10278,6 +10457,16 @@
         document.querySelectorAll('.cam-opt').forEach(btn => {
           btn.classList.toggle('tab-active', Number(btn.dataset.cam) === camIdx);
         });
+        const phBtn = document.getElementById('btnTogglePcHints');
+        const phSt = document.getElementById('setPcHintsState');
+        const phOn = S.showPcHints !== false;
+        if (phBtn) {
+          phBtn.textContent = phOn ? '✅ Вкл' : '⬜ Выкл';
+          phBtn.className = phOn
+            ? 'cartoon-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shrink-0'
+            : 'cartoon-btn px-3 py-1.5 rounded-xl bg-amber-200/90 hover:bg-amber-300 text-amber-950 font-black text-xs shrink-0';
+        }
+        if (phSt) phSt.textContent = phOn ? 'Показаны в левом нижнем углу' : 'Скрыты с экрана';
         const fn = document.getElementById('setFarmNamePreview');
         if (fn) fn.textContent = `«${S.farmName || 'Мой Хутор'}» (до 12 букв)`;
         VK.syncProfileUI();
@@ -10288,8 +10477,7 @@
             ? 'cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-rose-600 text-white'
             : 'cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-rose-100 text-rose-800';
         }
-        if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
-      }
+              }
 
       // --- HAY DAY FARM EVENTS & VISITORS ---
       const EVENT_PERIOD_MS = 12 * 60 * 60 * 1000; // Смена события раз в 12 часов
@@ -11127,6 +11315,13 @@
         closeRenameFarmModal();
         save();
       });
+      document.getElementById('btnTogglePcHints').addEventListener('click', () => {
+        S.showPcHints = !(S.showPcHints !== false);
+        SFX.ui();
+        syncPcHintsUI();
+        renderSettingsModal();
+        save();
+      });
       document.getElementById('btnOpenRenameFromSettings').addEventListener('click', () => {
         document.getElementById('settingsModal').classList.add('hidden');
         openRenameFarmModal();
@@ -11170,12 +11365,12 @@
       document.getElementById('btnCloudSync').addEventListener('click', async () => {
         SFX.ui();
         const res = await VK.syncNow(S, cloudData => {
-          S = Object.assign(defaultState(), cloudData);
+          S = hydrateState(cloudData);
           hasLocalSave = true;
-          VK._writeLocal(JSON.stringify(S));
           if (typeof updateArchSignTexture === 'function') updateArchSignTexture(S.farmName);
           applyAudioSettings();
-          syncDailyAndOffline();
+          syncDailyAndOffline(true);
+          VK._writeLocal(JSON.stringify(S));
           loadActiveField();
           updateHUD();
           if (inStartMenu) updateStartMenuUI(); else updateTutorialUI();
@@ -11205,7 +11400,7 @@
         try {
           const parsed = SaveCodec.decode(raw.trim());
           if (!parsed || !parsed.fields) throw new Error('bad');
-          S = Object.assign(defaultState(), parsed);
+          S = hydrateState(parsed);
           hasLocalSave = true;
           if (typeof updateArchSignTexture === 'function') updateArchSignTexture(S.farmName);
           applyAudioSettings();
@@ -11238,7 +11433,7 @@
       }
       document.querySelectorAll('.cam-opt').forEach(btn => {
         btn.addEventListener('click', () => {
-          camIdx = Number(btn.dataset.cam); camAng = CAM_ANGLES[camIdx]; updateCamera(); SFX.plant(); renderSettingsModal();
+          camIdx = Number(btn.dataset.cam); camAng = CAM_ANGLES[camIdx]; updateCamera(); SFX.ui(); renderSettingsModal();
         });
       });
       document.getElementById('btnReplayTut').addEventListener('click', () => {
@@ -11273,10 +11468,28 @@
       document.addEventListener('touchstart', () => { SFX.unlock(); }, { once: true, passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+          if (typeof S !== 'undefined') S.lastSeenAt = Date.now();
           if (typeof VK !== 'undefined' && typeof S !== 'undefined') VK.save(S, true);
           if (typeof BGM !== 'undefined' && BGM.pause) BGM.pause();
         } else {
           handleResize();
+          if (typeof syncDailyAndOffline === 'function') {
+            const res = syncDailyAndOffline(true);
+            if (res && res.elapsedSec >= 2) {
+              const fTiles = curTiles();
+              for (const k in fTiles) {
+                const tile = fTiles[k], meta = tileMeshes[k];
+                if (!tile || !meta || !isCrop(tile.type)) continue;
+                const st = (tile.prog || 0) >= 1 ? 2 : ((tile.prog || 0) >= 0.45 ? 1 : 0);
+                if (meta.stage !== st) rebuildCrop(meta, tile.type, st);
+                if (meta.ring) meta.ring.visible = st === 2;
+                if (tile.watered && meta.soilMesh) meta.soilMesh.material.color.setHex(0x6b4e38);
+              }
+              updateLabels();
+              updateHUD();
+              if (typeof VK !== 'undefined') VK.save(S, false);
+            }
+          }
           if (typeof BGM !== 'undefined' && !BGM.muted && !inStartMenu && BGM.start) BGM.start();
         }
       });
@@ -11292,53 +11505,9 @@
           VK.save(S, false);
         }
       }, 15000);
-      function isFullscreenActive() {
-        return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-      }
-      function syncFullscreenUI() {
-        const active = isFullscreenActive();
-        const btn = document.getElementById('btnToggleFullscreen');
-        const st = document.getElementById('setFullscreenState');
-        if (btn) {
-          btn.textContent = active ? '🗗 Свернуть' : '🔲 Весь экран';
-          btn.className = active
-            ? 'cartoon-btn px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs shrink-0'
-            : 'cartoon-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shrink-0';
-        }
-        if (st) {
-          st.textContent = active
-            ? `Полный экран (${window.innerWidth}×${window.innerHeight}) • Esc / F`
-            : `Оконный режим • клавиша F`;
-        }
-      }
-      async function toggleFullscreen() {
-        try {
-          if (!isFullscreenActive()) {
-            const el = document.documentElement;
-            if (el.requestFullscreen) await el.requestFullscreen();
-            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-            else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
-            else if (el.msRequestFullscreen) el.msRequestFullscreen();
-            else { toast('Нажмите F11 на клавиатуре для полного экрана'); return; }
-          } else {
-            if (document.exitFullscreen) await document.exitFullscreen();
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-            else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
-            else if (document.msExitFullscreen) document.msExitFullscreen();
-          }
-          SFX.ui();
-        } catch (err) {
-          toast('Полный экран заблокирован окном предпросмотра — нажмите F11 или откройте игру отдельно');
-        } finally {
-          setTimeout(() => { handleResize(); syncFullscreenUI(); }, 120);
-        }
-      }
-      const btnFs = document.getElementById('btnToggleFullscreen');
-      if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
       ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
-        document.addEventListener(ev, () => { handleResize(); syncFullscreenUI(); setTimeout(handleResize, 120); });
+        document.addEventListener(ev, () => { handleResize(); setTimeout(handleResize, 120); });
       });
-      syncFullscreenUI();
 
       function clampVisiblePopupsOnRotate() {
         const vv = window.visualViewport;
@@ -11366,13 +11535,12 @@
           window.scrollTo(0, 0);
           handleResize();
           clampVisiblePopupsOnRotate();
-          syncFullscreenUI();
           updateLabels();
         };
         doSync();
         [80, 240, 480].forEach(ms => _rotTimers.push(setTimeout(doSync, ms)));
       }
-      window.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); syncFullscreenUI(); });
+      window.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); });
       window.addEventListener('orientationchange', scheduleOrientationResize);
       if (screen.orientation && screen.orientation.addEventListener) {
         screen.orientation.addEventListener('change', scheduleOrientationResize);
@@ -11680,9 +11848,10 @@
                   }
                 }
               }
-            } else if (def.cycleSec && tile.ready < def.reward * tile.lvl * storageCapMult(fid)) {
+            } else if (def.cycleSec && (tile.ready || 0) < def.reward * (tile.lvl || 1) * storageCapMult(fid)) {
+              const tLvl = tile.lvl || 1;
               tile.prog = (tile.prog || 0) + dt / def.cycleSec;
-              if (tile.prog >= 1) { tile.prog = 0; tile.ready = Math.min(def.reward * tile.lvl * storageCapMult(fid), (tile.ready || 0) + def.reward * tile.lvl); }
+              if (tile.prog >= 1) { tile.prog = 0; tile.ready = Math.min(def.reward * tLvl * storageCapMult(fid), (tile.ready || 0) + def.reward * tLvl); }
             } else if (def.autoType === 'speed') {
               // Automatically water surrounding beds (3x3 for Lv1-3, 5x5 for Lv4) for FREE!
               tile.autoTimer = (tile.autoTimer || 0) + dt;
@@ -11801,12 +11970,12 @@
           const localFresh = !hasLocalSave || ((S.level || 1) === 1 && ((S.stats && S.stats.harvests) || 0) === 0 && ((cloudData.level || 1) > 1 || ((cloudData.stats && cloudData.stats.harvests) || 0) > 0));
           const cloudNewer = (cloudData.lastSeenAt || 0) > (S.lastSeenAt || 0);
           if (localFresh || cloudNewer) {
-            S = Object.assign(defaultState(), cloudData);
+            S = hydrateState(cloudData);
             hasLocalSave = true;
-            VK._writeLocal(JSON.stringify(S));
             if (typeof updateArchSignTexture === 'function') updateArchSignTexture(S.farmName);
             applyAudioSettings();
             syncDailyAndOffline();
+            VK._writeLocal(JSON.stringify(S));
             loadActiveField();
             updateHUD();
             if (inStartMenu) updateStartMenuUI(); else updateTutorialUI();
