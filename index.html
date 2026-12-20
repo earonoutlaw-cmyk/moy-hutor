@@ -943,6 +943,7 @@
         </div>
       </div>
       <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+        <button id="btnSiloUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
         <!-- Storage Capacity Bars -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
@@ -994,6 +995,7 @@
         </div>
       </div>
       <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+        <button id="btnBarnBldgUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
         <!-- Barn Storage Capacity -->
         <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
           <div class="flex items-center justify-between text-xs font-black text-[#3b1b06] mb-1">
@@ -1052,6 +1054,7 @@
         </div>
       </div>
       <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
+        <button id="btnProdUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
         <!-- Live Production Status -->
         <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
           <div class="flex items-center justify-between text-xs font-black text-[#3b1b06]">
@@ -1254,6 +1257,7 @@
       </div>
 
       <div class="scroll-touch overflow-y-auto p-4 space-y-3.5 text-[#3b1f0a]">
+        <button id="btnHouseUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
         <!-- Cozy Rest Card -->
         <div class="rounded-2xl bg-gradient-to-r from-emerald-50 to-lime-50 border-2 border-emerald-300/80 p-3 flex items-center justify-between gap-2.5">
           <div class="min-w-0">
@@ -1349,22 +1353,14 @@
           </div>
         </div>
 
-        <!-- Farm Name Sign & Fullscreen -->
-        <div class="tut-step-card rounded-2xl p-3 space-y-2.5">
+        <!-- Farm Name Sign -->
+        <div class="tut-step-card rounded-2xl p-3">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-black text-[13px] text-[#451a03] leading-tight">🪵 Табличка хутора</div>
               <div id="setFarmNamePreview" class="text-[11px] font-extrabold text-amber-800 truncate">«Мой Хутор» (до 12 букв)</div>
             </div>
             <button id="btnOpenRenameFromSettings" class="cartoon-btn px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs shrink-0">✏️ Изменить</button>
-          </div>
-          <div class="h-px bg-amber-900/10"></div>
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-black text-[13px] text-[#451a03] leading-tight">🖥️ Полный экран</div>
-              <div id="setFullscreenState" class="text-[11px] font-bold text-[#78350f]/80 truncate">Оконный режим • клавиша F</div>
-            </div>
-            <button id="btnToggleFullscreen" class="cartoon-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shrink-0">🔲 Весь экран</button>
           </div>
         </div>
 
@@ -1577,58 +1573,216 @@
       };
 
       const BGM = {
-        muted: false, volume: 0.6, timer: null, step: 0,
-        // Calm, deeply relaxing warm felt-piano & ambient pad in Fmaj7 -> Cmaj7 -> Dm9 -> Bbmaj7
+        muted: false, volume: 0.6, timer: null, step: 0, masterGain: null, noiseBuf: null,
+        // Warm, cozy pastoral country-folk theme in G Major (Stardew / Hay Day village vibe)
+        // 16-bar A-B progression (8 eighth-notes per bar = 128 steps, ~104 BPM)
+        // Each chord: [bassRoot, bassFifth, gLow, gMid, gHigh, gTop]
         chords: [
-          [174.61, 220.00, 261.63, 329.63], // Fmaj7
-          [130.81, 196.00, 246.94, 329.63], // Cmaj7
-          [146.83, 220.00, 261.63, 329.63], // Dm9
-          [116.54, 174.61, 220.00, 293.66]  // Bbmaj7
+          // Section A: Sunny Morning on the Farm (G -> D/F# -> Em7 -> C -> G -> D -> Am7 -> D7)
+          [98.00, 146.83, 196.00, 246.94, 293.66, 392.00], // G
+          [92.50, 146.83, 185.00, 220.00, 293.66, 369.99], // D/F#
+          [82.41, 123.47, 196.00, 246.94, 293.66, 329.63], // Em7
+          [130.81, 98.00, 196.00, 261.63, 329.63, 392.00], // C
+          [98.00, 146.83, 196.00, 246.94, 293.66, 392.00], // G
+          [146.83, 110.00, 220.00, 293.66, 369.99, 440.00], // D
+          [110.00, 164.81, 196.00, 261.63, 329.63, 392.00], // Am7
+          [146.83, 110.00, 220.00, 261.63, 369.99, 440.00], // D7
+          // Section B: Cozy Meadow Breeze (C -> G/B -> Am7 -> G -> C -> Bm7 -> Am7 -> D7)
+          [130.81, 98.00, 196.00, 261.63, 329.63, 392.00], // C
+          [123.47, 98.00, 196.00, 246.94, 293.66, 392.00], // G/B
+          [110.00, 164.81, 196.00, 261.63, 329.63, 440.00], // Am7
+          [98.00, 146.83, 196.00, 246.94, 293.66, 392.00], // G
+          [130.81, 98.00, 196.00, 261.63, 329.63, 392.00], // C
+          [123.47, 185.00, 220.00, 246.94, 293.66, 369.99], // Bm7
+          [110.00, 164.81, 196.00, 261.63, 329.63, 392.00], // Am7
+          [146.83, 110.00, 220.00, 261.63, 369.99, 440.00]  // D7
         ],
-        // Sparse, dreamy high notes with generous peaceful rests
+        // Singable wooden-flute pastoral melody (8 steps/bar, 0 = gentle rest, [freq, durSteps])
         melody: [
-          523.25, 0, 0, 440.00,   0, 0, 392.00, 0,
-          0, 329.63, 0, 0,        392.00, 0, 440.00, 0,
-          523.25, 0, 0, 587.33,   0, 523.25, 0, 0,
-          440.00, 0, 392.00, 0,   0, 0, 349.23, 0
+          // Bar 0 (G)
+          [587.33, 2], 0, [659.25, 1], [783.99, 2], 0, [659.25, 1], [587.33, 2], 0,
+          // Bar 1 (D/F#)
+          [587.33, 2], 0, [523.25, 1], [493.88, 2], 0, [440.00, 2], 0, 0,
+          // Bar 2 (Em7)
+          [493.88, 2], 0, [587.33, 1], [659.25, 2], 0, [587.33, 1], [493.88, 2], 0,
+          // Bar 3 (C)
+          [523.25, 3], 0, 0, [493.88, 1], [440.00, 2], 0, 0, 0,
+          // Bar 4 (G)
+          [392.00, 2], 0, [493.88, 1], [587.33, 2], 0, [783.99, 2], 0, [659.25, 1],
+          // Bar 5 (D)
+          [587.33, 3], 0, 0, [493.88, 1], [440.00, 2], 0, [493.88, 1], 0,
+          // Bar 6 (Am7)
+          [523.25, 2], 0, [587.33, 1], [659.25, 2], 0, [523.25, 1], [440.00, 2], 0,
+          // Bar 7 (D7)
+          [440.00, 3], 0, 0, 0, [587.33, 2], 0, 0, 0,
+          // Bar 8 (C) - Section B
+          [659.25, 2], 0, [783.99, 1], [880.00, 2], 0, [783.99, 1], [659.25, 2], 0,
+          // Bar 9 (G/B)
+          [587.33, 3], 0, 0, [493.88, 1], [392.00, 2], 0, 0, 0,
+          // Bar 10 (Am7)
+          [523.25, 2], 0, [587.33, 1], [659.25, 2], 0, [587.33, 1], [523.25, 2], 0,
+          // Bar 11 (G)
+          [493.88, 3], 0, 0, [440.00, 1], [392.00, 2], 0, 0, 0,
+          // Bar 12 (C)
+          [659.25, 2], 0, [659.25, 1], [783.99, 2], 0, [880.00, 2], 0, [783.99, 1],
+          // Bar 13 (Bm7)
+          [739.99, 2], 0, [659.25, 1], [587.33, 2], 0, [493.88, 2], 0, 0,
+          // Bar 14 (Am7)
+          [523.25, 2], 0, [493.88, 1], [440.00, 2], 0, [493.88, 1], [523.25, 2], 0,
+          // Bar 15 (D7 -> gentle cadence to G)
+          [587.33, 3], 0, 0, [440.00, 2], 0, 0, 0, 0
         ],
-        softNote(freq, dur, vol, attack = 0.12, cutoff = 950) {
-          if (this.muted || this.volume <= 0 || !SFX.ctx || SFX.ctx.state !== 'running') return;
-          const v = Math.max(0.0002, vol * this.volume);
-          const t0 = SFX.ctx.currentTime;
-          const o = SFX.ctx.createOscillator(), flt = SFX.ctx.createBiquadFilter(), g = SFX.ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, t0);
-          flt.type = 'lowpass'; flt.frequency.setValueAtTime(cutoff, t0);
-          flt.frequency.exponentialRampToValueAtTime(280, t0 + dur);
+        ensureBus() {
+          if (!SFX.ctx) return null;
+          if (!this.masterGain) {
+            this.masterGain = SFX.ctx.createGain();
+            this.masterGain.gain.value = this.muted ? 0 : this.volume;
+            const warmth = SFX.ctx.createBiquadFilter();
+            warmth.type = 'lowpass';
+            warmth.frequency.value = 3400;
+            this.masterGain.connect(warmth);
+            warmth.connect(SFX.ctx.destination);
+          } else {
+            this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, SFX.ctx.currentTime, 0.06);
+          }
+          if (!this.noiseBuf) {
+            const sr = SFX.ctx.sampleRate;
+            const buf = SFX.ctx.createBuffer(1, Math.floor(sr * 0.08), sr);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+            this.noiseBuf = buf;
+          }
+          return this.masterGain;
+        },
+        // Warm fingerpicked acoustic guitar string
+        pluckGuitar(freq, dur = 0.65, vol = 0.045, bright = 1900) {
+          const bus = this.ensureBus();
+          if (!bus || this.muted || this.volume <= 0 || SFX.ctx.state !== 'running') return;
+          const ctx = SFX.ctx, t0 = ctx.currentTime;
+          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+          const flt = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
+          o1.type = 'triangle'; o1.frequency.setValueAtTime(freq, t0);
+          o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, t0);
+          g2.gain.setValueAtTime(0.22, t0);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(bright, t0);
+          flt.frequency.exponentialRampToValueAtTime(520, t0 + dur);
           g.gain.setValueAtTime(0.0001, t0);
-          g.gain.linearRampToValueAtTime(v, t0 + attack);
+          g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          o.connect(flt); flt.connect(g); g.connect(SFX.ctx.destination);
-          o.start(t0); o.stop(t0 + dur + 0.05);
+          o1.connect(flt); o2.connect(g2); g2.connect(flt);
+          flt.connect(g); g.connect(bus);
+          o1.start(t0); o2.start(t0);
+          o1.stop(t0 + dur + 0.04); o2.stop(t0 + dur + 0.04);
+        },
+        // Soft acoustic upright bass
+        warmBass(freq, dur = 0.72, vol = 0.06) {
+          const bus = this.ensureBus();
+          if (!bus || this.muted || this.volume <= 0 || SFX.ctx.state !== 'running') return;
+          const ctx = SFX.ctx, t0 = ctx.currentTime;
+          const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(freq, t0);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(340, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(flt); flt.connect(g); g.connect(bus);
+          o.start(t0); o.stop(t0 + dur + 0.04);
+        },
+        // Cozy wooden flute / ocarina lead with gentle natural vibrato
+        playFlute(freq, dur = 0.62, vol = 0.038) {
+          const bus = this.ensureBus();
+          if (!bus || this.muted || this.volume <= 0 || SFX.ctx.state !== 'running') return;
+          const ctx = SFX.ctx, t0 = ctx.currentTime;
+          const o = ctx.createOscillator(), oH = ctx.createOscillator(), lfo = ctx.createOscillator();
+          const lfoG = ctx.createGain(), hG = ctx.createGain(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, t0);
+          oH.type = 'sine'; oH.frequency.setValueAtTime(freq * 3, t0);
+          hG.gain.setValueAtTime(0.06, t0);
+          lfo.type = 'sine'; lfo.frequency.setValueAtTime(4.8, t0);
+          lfoG.gain.setValueAtTime(freq * 0.0045, t0);
+          lfo.connect(lfoG); lfoG.connect(o.frequency);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(2100, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol, t0 + 0.055);
+          g.gain.setValueAtTime(vol * 0.85, t0 + Math.max(0.08, dur * 0.65));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(flt); oH.connect(hG); hG.connect(flt);
+          flt.connect(g); g.connect(bus);
+          lfo.start(t0); o.start(t0); oH.start(t0);
+          lfo.stop(t0 + dur + 0.05); o.stop(t0 + dur + 0.05); oH.stop(t0 + dur + 0.05);
+        },
+        // Delicate wooden kalimba / marimba sparkle
+        playKalimba(freq, dur = 0.42, vol = 0.022) {
+          const bus = this.ensureBus();
+          if (!bus || this.muted || this.volume <= 0 || SFX.ctx.state !== 'running') return;
+          const ctx = SFX.ctx, t0 = ctx.currentTime;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol, t0 + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g); g.connect(bus);
+          o.start(t0); o.stop(t0 + dur + 0.03);
+        },
+        // Whisper-soft acoustic brush shaker for gentle countryside bounce
+        playBrush(vol = 0.008) {
+          const bus = this.ensureBus();
+          if (!bus || !this.noiseBuf || this.muted || this.volume <= 0 || SFX.ctx.state !== 'running') return;
+          const ctx = SFX.ctx, t0 = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          flt.type = 'bandpass'; flt.frequency.setValueAtTime(4800, t0); flt.Q.setValueAtTime(1.4, t0);
+          g.gain.setValueAtTime(vol, t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+          src.connect(flt); flt.connect(g); g.connect(bus);
+          src.start(t0);
         },
         start() {
           if (this.muted) return;
           SFX.unlock();
+          this.ensureBus();
           if (this.timer) clearInterval(this.timer);
+          const stepMs = 285;
+          // Cozy fingerpicking pattern across 8 eighth-notes per bar
+          const pickIdx = [2, 3, 4, 3, 5, 4, 3, 4];
           this.timer = setInterval(() => {
             if (this.muted || !SFX.ctx || SFX.ctx.state !== 'running') return;
+            this.ensureBus();
+            const totalSteps = this.chords.length * 8;
             const bar = Math.floor(this.step / 8) % this.chords.length;
             const beat = this.step % 8;
             const ch = this.chords[bar];
-            // Warm slow breathing pad chord on beat 0 of every bar
-            if (beat === 0) {
-              ch.forEach((n, idx) => this.softNote(n, 4.4, idx === 0 ? 0.022 : 0.014, 0.55, 620));
+            // Alternating upright bass on beats 0 (root) and 4 (fifth)
+            if (beat === 0) this.warmBass(ch[0], 0.78, 0.058);
+            else if (beat === 4) this.warmBass(ch[1], 0.68, 0.044);
+            // Fingerpicked acoustic guitar arpeggio with gentle accent on beat 0 & 4
+            const gFreq = ch[pickIdx[beat]];
+            if (gFreq) {
+              const accent = (beat === 0 || beat === 4) ? 0.046 : 0.032;
+              this.pluckGuitar(gFreq, beat === 0 ? 0.85 : 0.56, accent, beat === 0 ? 2100 : 1550);
             }
-            // Gentle felt-piano arpeggio note on even beats
-            if (beat === 2 || beat === 5) {
-              this.softNote(ch[beat === 2 ? 2 : 3], 2.2, 0.018, 0.08, 920);
+            // Extra soft chord strum shimmer on beat 0 of every 2nd bar
+            if (beat === 0 && bar % 2 === 0) {
+              this.pluckGuitar(ch[4], 0.95, 0.024, 1400);
             }
-            // Sparse soothing melody droplets
-            const mNote = this.melody[this.step % this.melody.length];
-            if (mNote > 0) this.softNote(mNote, 2.5, 0.022, 0.06, 1200);
-            this.step = (this.step + 1) % 32;
-          }, 920);
+            // Whisper-soft brush shaker on beats 2 & 6
+            if (beat === 2 || beat === 6) this.playBrush(0.0075);
+            // Wooden kalimba sparkle on off-beats in Section B
+            if (bar >= 8 && (beat === 3 || beat === 7)) {
+              this.playKalimba(ch[5] * 2, 0.48, 0.016);
+            }
+            // Warm wooden flute pastoral melody
+            const mEntry = this.melody[this.step % this.melody.length];
+            if (mEntry && mEntry[0] > 0) {
+              const durSec = Math.max(0.32, mEntry[1] * (stepMs / 1000) * 1.12);
+              this.playFlute(mEntry[0], durSec, 0.036);
+            }
+            this.step = (this.step + 1) % totalSteps;
+          }, stepMs);
         },
+        pause() { this.stop(); },
         stop() {
           if (this.timer) { clearInterval(this.timer); this.timer = null; }
         }
@@ -2045,22 +2199,25 @@
       // ============================================================
       const wrap = document.getElementById('canvasWrap');
       const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x9fdbf3);
       scene.fog = new THREE.Fog(0xd8f3ff, 58, 155);
 
       const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024) || window.innerWidth < 768;
       const isMobileInit = isMobileDevice();
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.25 : 2));
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.5 : 1.75));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = isMobileInit ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = THREE.NoToneMapping;
       wrap.appendChild(renderer.domElement);
       renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); }, false);
       renderer.domElement.addEventListener('webglcontextrestored', () => { handleResize(); }, false);
 
       const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 210);
-      let camIdx = 0, camAng = 0, camZoom = 1.55, camPanX = 0, camPanZ = 0;
+      let camIdx = 0, camAng = 0, camRenderAng = 0, camZoom = 1.55, camPanX = 0, camPanZ = 0;
       const CAM_ANGLES = [0, -0.36, 0.36];
 
       function clampPan() {
@@ -2088,7 +2245,7 @@
         const dist = baseDist * (0.88 + 0.12 * sizeScale) * (sizeScale > 1 ? 1.14 : 1) * effZoom;
         const y = baseY * (0.9 + 0.1 * sizeScale) * (sizeScale > 1 ? 1.1 : 1) * effZoom;
         clampPan();
-        camera.position.set(camPanX + Math.sin(camAng) * dist, y, camPanZ + Math.cos(camAng) * dist);
+        camera.position.set(camPanX + Math.sin(camRenderAng) * dist, y, camPanZ + Math.cos(camRenderAng) * dist);
         camera.lookAt(camPanX, 0.1, camPanZ + 0.35);
       }
       updateCamera();
@@ -2096,7 +2253,7 @@
       scene.add(new THREE.HemisphereLight(0xfff8ea, 0x3b6327, 0.56));
       const sun = new THREE.DirectionalLight(0xffedc4, 0.68);
       sun.position.set(22, 28, 18); sun.castShadow = true;
-      const shSz = isMobileInit ? 768 : 2048;
+      const shSz = 1024;
       sun.shadow.mapSize.width = shSz; sun.shadow.mapSize.height = shSz;
       sun.shadow.camera.near = 4; sun.shadow.camera.far = 115;
       const sd = 34;
@@ -2430,10 +2587,28 @@
         }, 1, 1, true)
       };
 
-      const smat = (hex, extra = {}) => new THREE.MeshToonMaterial({ color: hex, gradientMap: toonGrad, ...extra });
-      const tmat = (tex, hex = 0xffffff) => new THREE.MeshToonMaterial({ map: tex, color: hex, gradientMap: toonGrad });
-      const edgeMat = new THREE.LineBasicMaterial({ color: 0x5c3e24, transparent: true, opacity: 0.24 });
-      function addOutline(mesh) { mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 32), edgeMat)); return mesh; }
+      const _smatCache = new Map();
+      const _tmatCache = new Map();
+      const smat = (hex, extra = null) => {
+        if (!extra || Object.keys(extra).length === 0) {
+          let m = _smatCache.get(hex);
+          if (!m) { m = new THREE.MeshToonMaterial({ color: hex, gradientMap: toonGrad }); _smatCache.set(hex, m); }
+          return m;
+        }
+        return new THREE.MeshToonMaterial({ color: hex, gradientMap: toonGrad, ...extra });
+      };
+      const tmat = (tex, hex = 0xffffff) => {
+        const key = (tex ? tex.uuid : 'none') + ':' + hex;
+        let m = _tmatCache.get(key);
+        if (!m) { m = new THREE.MeshToonMaterial({ map: tex, color: hex, gradientMap: toonGrad }); _tmatCache.set(key, m); }
+        return m;
+      };
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b4c30 });
+      function addOutline(mesh) {
+        if (isMobileInit) return mesh;
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), edgeMat));
+        return mesh;
+      }
 
       // ============================================================
       // 5. ENVIRONMENT & FULL 8x6 MEADOW
@@ -4002,7 +4177,7 @@
             const peg = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.18), woodMat));
             peg.position.set(px, 0.18, pz); peg.castShadow = true; g.add(peg);
           });
-          const sMat = tmat(T2D.soil, watered ? 0x8f745e : 0xffffff);
+          const sMat = tmat(T2D.soil, watered ? 0x8f745e : 0xffffff).clone();
           const soil = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.28, 1.80), sMat); soil.position.y = 0.15; g.add(soil);
           const ring = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.07, 2.18), new THREE.MeshBasicMaterial({ color: 0xfde047 })); ring.position.y = 0.04; ring.visible = false; g.add(ring);
           const ch = new THREE.Group(); ch.position.y = 0.28; g.add(ch);
@@ -5724,6 +5899,7 @@
         meta.group.rotation.y = ((data.type === 'fence' && meta.fenceConnected) || (data.type === 'gate' && meta.gateAutoAxis)) ? 0 : (((data.rot || 0) % 4) * (Math.PI / 2));
         meta.popScale = pop ? 0.1 : 1; meta.group.scale.setScalar(meta.popScale);
         scene.add(meta.group); tileMeshes[key] = meta;
+        renderer.shadowMap.needsUpdate = true;
       }
 
       function refreshAdjacentFences(key) {
@@ -5743,66 +5919,133 @@
         meadowMat.color.setHex(z.tint);
         rebuildFieldBoard();
         Object.keys(curTiles()).forEach(k => rebuildTile(k, false));
+        renderer.shadowMap.needsUpdate = true;
       }
 
-      // Shared geometries & materials for realistic 3D grown crops (fast on mobile & desktop!)
+      // Shared geometries & materials for richly detailed 3D grown crops (shared instances = fast on mobile & desktop!)
       const CROP3D = (() => {
         const M = {
-          stemDark:   smat(0x2d6a2e),
-          stemMid:    smat(0x3f8f33),
-          stemLight:  smat(0x65a30d),
-          leafDark:   smat(0x1f5c24),
-          leafLush:   smat(0x367c2b),
-          leafBright: smat(0x4d9a36),
-          wheatStem:  smat(0xc8a951),
-          wheatEar:   smat(0xeab308),
-          wheatTip:   smat(0xfde047),
-          potato:     smat(0xb88b5a),
-          potatoDark: smat(0x9a6f42),
-          soilMound:  smat(0x5c4028),
-          carrot:     smat(0xea580c),
-          carrotTop:  smat(0xf97316),
-          sfCenter:   smat(0x3b1f0e),
-          sfRing:     smat(0x6b3a17),
-          sfPetal:    smat(0xfacc15),
-          sfPetal2:   smat(0xf59e0b),
-          berryRed:   smat(0xdc2626),
-          berryRipe:  smat(0xb91c1c),
-          blossom:    smat(0xfffbeb),
-          cornCob:    smat(0xfacc15),
-          cornHusk:   smat(0x84cc16),
-          cornTassel: smat(0xd4a359),
-          grapeDark:  smat(0x581c87),
-          grapeMid:   smat(0x7e22ce),
-          grapePost:  smat(0x854d0e),
-          pumpkin:    smat(0xea580c),
-          pumpkinAlt: smat(0xf97316),
-          pumpkinSt:  smat(0x3f6212)
+          stemDark:    smat(0x275d28),
+          stemMid:     smat(0x3a8430),
+          stemLight:   smat(0x65a30d),
+          stemNode:    smat(0x84cc16),
+          leafDeep:    smat(0x1b4d20),
+          leafDark:    smat(0x236328),
+          leafLush:    smat(0x38822e),
+          leafBright:  smat(0x52a33a),
+          leafTip:     smat(0x74b843),
+          // Wheat + rustic wildflowers
+          wheatBase:   smat(0x849c3a),
+          wheatStem:   smat(0xc9a84c),
+          wheatEar:    smat(0xe6ac00),
+          wheatGold:   smat(0xf5c52b),
+          wheatTip:    smat(0xfde68a),
+          poppyRed:    smat(0xdc2626),
+          cornflower:  smat(0x2563eb),
+          // Potato
+          potato:      smat(0xc49562),
+          potatoDark:  smat(0x9e7144),
+          potatoEye:   smat(0x5c3c20),
+          soilMound:   smat(0x543822),
+          soilRich:    smat(0x432b19),
+          blossomW:    smat(0xfffdf5),
+          blossomLav:  smat(0xe9d5ff),
+          pollenYel:   smat(0xfacc15),
+          // Carrot
+          carrot:      smat(0xea580c),
+          carrotBright:smat(0xf97316),
+          carrotRing:  smat(0xc2410c),
+          carrotCrown: smat(0x65a30d),
+          // Sunflower
+          sfCenter:    smat(0x2e170a),
+          sfSeed:      smat(0x4a2611),
+          sfRing:      smat(0x7c4319),
+          sfPetal:     smat(0xfde047),
+          sfPetal2:    smat(0xf59e0b),
+          // Strawberry
+          berryRed:    smat(0xdc2626),
+          berryRipe:   smat(0xb91c1c),
+          berryPink:   smat(0xfb7185),
+          berrySeed:   smat(0xfef08a),
+          // Corn
+          cornCob:     smat(0xfacc15),
+          cornKernel:  smat(0xeab308),
+          cornHusk:    smat(0x7cb342),
+          cornHuskIn:  smat(0xa3e635),
+          cornSilk:    smat(0xb45309),
+          cornTassel:  smat(0xd9a85c),
+          // Grape
+          grapeDark:   smat(0x4c1d95),
+          grapeMid:    smat(0x6d28d9),
+          grapeLight:  smat(0x9333ea),
+          grapeVine:   smat(0x5c3a1e),
+          grapePost:   smat(0x784418),
+          grapePostCap:smat(0x593110),
+          grapeWire:   smat(0x9ca3af),
+          // Pumpkin
+          pumpkin:     smat(0xea580c),
+          pumpkinAlt:  smat(0xf97316),
+          pumpkinDeep: smat(0xc2410c),
+          pumpkinSt:   smat(0x3f6212),
+          pumpkinFlw:  smat(0xfbbf24)
         };
         const G = {
-          wheatStalk: new THREE.CylinderGeometry(0.014, 0.02, 0.56, 5),
-          wheatEar:   new THREE.CylinderGeometry(0.024, 0.044, 0.28, 6),
-          wheatTip:   new THREE.ConeGeometry(0.024, 0.12, 5),
-          leafBlade:  new THREE.BoxGeometry(0.06, 0.015, 0.28),
-          leafOval:   new THREE.SphereGeometry(0.11, 7, 5),
-          mound:      new THREE.SphereGeometry(0.17, 8, 5),
-          tuber:      new THREE.SphereGeometry(0.095, 8, 6),
-          blossom:    new THREE.SphereGeometry(0.032, 6, 5),
-          carrotBody: new THREE.ConeGeometry(0.075, 0.22, 8),
-          carrotLeaf: new THREE.ConeGeometry(0.035, 0.26, 5),
-          sfStem:     new THREE.CylinderGeometry(0.032, 0.045, 0.96, 6),
-          sfDisc:     new THREE.CylinderGeometry(0.19, 0.17, 0.07, 12),
-          sfPetal:    new THREE.ConeGeometry(0.052, 0.17, 4),
-          berry:      new THREE.ConeGeometry(0.058, 0.115, 7),
-          cornStalk:  new THREE.CylinderGeometry(0.035, 0.048, 1.05, 6),
-          cornCob:    new THREE.CylinderGeometry(0.048, 0.058, 0.24, 8),
-          cornLeaf:   new THREE.BoxGeometry(0.085, 0.014, 0.42),
-          grapePost:  new THREE.CylinderGeometry(0.042, 0.048, 0.88, 6),
-          grapeBar:   new THREE.CylinderGeometry(0.02, 0.02, 1.32, 6),
-          grapeOrb:   new THREE.SphereGeometry(0.046, 6, 5),
-          pumpLobe:   new THREE.SphereGeometry(0.16, 9, 7),
-          pumpStem:   new THREE.CylinderGeometry(0.024, 0.042, 0.14, 6),
-          vineSeg:    new THREE.CylinderGeometry(0.018, 0.022, 0.46, 5)
+          // Wheat
+          wheatLower:  new THREE.CylinderGeometry(0.015, 0.022, 0.24, 5),
+          wheatUpper:  new THREE.CylinderGeometry(0.011, 0.015, 0.34, 5),
+          wheatGrain:  new THREE.SphereGeometry(0.032, 6, 5),
+          wheatAwn:    new THREE.ConeGeometry(0.008, 0.16, 4),
+          wheatBlade:  new THREE.ConeGeometry(0.022, 0.26, 4),
+          // General botanical
+          leafOval:    new THREE.SphereGeometry(0.105, 7, 5),
+          leafPoint:   new THREE.ConeGeometry(0.068, 0.22, 5),
+          stemThin:    new THREE.CylinderGeometry(0.012, 0.016, 0.24, 5),
+          blossomPet:  new THREE.SphereGeometry(0.024, 5, 4),
+          pollenDot:   new THREE.SphereGeometry(0.014, 5, 4),
+          // Potato
+          mound:       new THREE.SphereGeometry(0.18, 8, 5),
+          tuber:       new THREE.SphereGeometry(0.092, 8, 6),
+          tuberEye:    new THREE.SphereGeometry(0.014, 4, 4),
+          // Carrot
+          carrotBody:  new THREE.ConeGeometry(0.082, 0.22, 9),
+          carrotRing:  new THREE.TorusGeometry(0.068, 0.008, 4, 9),
+          carrotCollar:new THREE.TorusGeometry(0.088, 0.028, 5, 8),
+          carrotStem:  new THREE.CylinderGeometry(0.01, 0.014, 0.22, 5),
+          carrotFrond: new THREE.ConeGeometry(0.038, 0.19, 5),
+          // Sunflower
+          sfStem:      new THREE.CylinderGeometry(0.034, 0.048, 0.96, 7),
+          sfDisc:      new THREE.CylinderGeometry(0.195, 0.175, 0.065, 14),
+          sfDome:      new THREE.SphereGeometry(0.165, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.5),
+          sfCalyx:     new THREE.ConeGeometry(0.18, 0.09, 10),
+          sfPetal:     new THREE.ConeGeometry(0.046, 0.185, 5),
+          sfPetalIn:   new THREE.ConeGeometry(0.038, 0.145, 5),
+          // Strawberry
+          berryBody:   new THREE.ConeGeometry(0.056, 0.11, 8),
+          berryCap:    new THREE.SphereGeometry(0.054, 8, 5),
+          berryCalyx:  new THREE.ConeGeometry(0.048, 0.035, 5),
+          berrySeed:   new THREE.SphereGeometry(0.008, 4, 3),
+          // Corn
+          cornStalk:   new THREE.CylinderGeometry(0.032, 0.046, 1.06, 7),
+          cornNode:    new THREE.TorusGeometry(0.04, 0.009, 4, 8),
+          cornCob:     new THREE.CylinderGeometry(0.042, 0.056, 0.25, 9),
+          cornCobTip:  new THREE.SphereGeometry(0.042, 8, 5),
+          cornKerRing: new THREE.TorusGeometry(0.049, 0.011, 5, 9),
+          cornHuskLf:  new THREE.ConeGeometry(0.048, 0.22, 4),
+          cornLeafSeg: new THREE.BoxGeometry(0.082, 0.012, 0.25),
+          cornSilk:    new THREE.ConeGeometry(0.022, 0.11, 5),
+          // Grape
+          grapePost:   new THREE.CylinderGeometry(0.044, 0.052, 0.92, 6),
+          grapeBar:    new THREE.CylinderGeometry(0.022, 0.022, 1.38, 6),
+          grapeWire:   new THREE.CylinderGeometry(0.006, 0.006, 1.34, 4),
+          grapeTrunk:  new THREE.CylinderGeometry(0.026, 0.042, 0.56, 6),
+          grapeOrb:    new THREE.SphereGeometry(0.042, 7, 5),
+          // Pumpkin
+          pumpLobe:    new THREE.SphereGeometry(0.155, 9, 7),
+          pumpStem:    new THREE.CylinderGeometry(0.02, 0.044, 0.13, 6),
+          pumpStemTip: new THREE.CylinderGeometry(0.014, 0.022, 0.08, 5),
+          vineSeg:     new THREE.CylinderGeometry(0.016, 0.022, 0.44, 5),
+          tendril:     new THREE.TorusGeometry(0.032, 0.007, 4, 8),
+          pumpBell:    new THREE.ConeGeometry(0.055, 0.11, 6)
         };
         return { M, G };
       })();
@@ -5816,21 +6059,70 @@
           spots5.forEach(([px, pz], si) => {
             const clump = new THREE.Group();
             clump.position.set(px, 0, pz);
-            for (let i = 0; i < 6; i++) {
-              const a = (i / 6) * Math.PI * 2 + si * 0.7;
-              const lean = 0.14 + (i % 3) * 0.06;
-              const hScale = 0.88 + (i % 3) * 0.12;
+            // Arching basal grass blades
+            for (let bi = 0; bi < 4; bi++) {
+              const ba = (bi / 4) * Math.PI * 2 + si * 0.6;
+              const bl = new THREE.Mesh(G.wheatBlade, bi % 2 === 0 ? M.wheatBase : M.leafLush);
+              bl.position.set(Math.cos(ba) * 0.11, 0.1, Math.sin(ba) * 0.11);
+              bl.rotation.set(Math.sin(ba) * 0.65, ba, -Math.cos(ba) * 0.65);
+              clump.add(bl);
+            }
+            // 7 rich golden stalks with braided multi-kernel ears & fine awns
+            for (let i = 0; i < 7; i++) {
+              const a = (i / 7) * Math.PI * 2 + si * 0.75;
+              const rad = i === 0 ? 0.015 : 0.075;
+              const lean = i === 0 ? 0.06 : 0.14 + (i % 3) * 0.065;
+              const hScale = 0.86 + (i % 3) * 0.13;
               const stalkGrp = new THREE.Group();
-              stalkGrp.position.set(Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07);
+              stalkGrp.position.set(Math.cos(a) * rad, 0, Math.sin(a) * rad);
               stalkGrp.rotation.y = a;
               stalkGrp.rotation.z = lean;
-              const st = new THREE.Mesh(G.wheatStalk, M.wheatStem);
-              st.scale.y = hScale; st.position.y = 0.28 * hScale; st.castShadow = true; stalkGrp.add(st);
-              const ear = new THREE.Mesh(G.wheatEar, i % 2 === 0 ? M.wheatEar : M.wheatTip);
-              ear.position.set(0.03, 0.56 * hScale + 0.08, 0); ear.rotation.z = 0.22; stalkGrp.add(ear);
-              const tip = new THREE.Mesh(G.wheatTip, M.wheatTip);
-              tip.position.set(0.07, 0.56 * hScale + 0.25, 0); tip.rotation.z = 0.28; stalkGrp.add(tip);
+              const stLow = new THREE.Mesh(G.wheatLower, M.wheatBase);
+              stLow.scale.y = hScale; stLow.position.y = 0.12 * hScale; stalkGrp.add(stLow);
+              const stUp = new THREE.Mesh(G.wheatUpper, M.wheatStem);
+              stUp.scale.y = hScale; stUp.position.y = 0.41 * hScale; stUp.castShadow = true; stalkGrp.add(stUp);
+              // Braided drooping grain head (4 pairs of plump golden kernels)
+              const earGrp = new THREE.Group();
+              earGrp.position.set(0.01, 0.57 * hScale, 0);
+              earGrp.rotation.z = 0.28;
+              for (let k = 0; k < 4; k++) {
+                const ky = k * 0.062;
+                const ksc = 1.08 - k * 0.14;
+                [-1, 1].forEach(side => {
+                  const gr = new THREE.Mesh(G.wheatGrain, (k + i) % 2 === 0 ? M.wheatEar : M.wheatGold);
+                  gr.scale.set(0.85 * ksc, 1.35 * ksc, 0.78 * ksc);
+                  gr.position.set(side * 0.022 * ksc, ky, (k % 2 === 0 ? 0.01 : -0.01));
+                  gr.rotation.z = side * -0.25;
+                  earGrp.add(gr);
+                });
+              }
+              // Delicate fanning wheat awns (усики)
+              [-0.18, 0, 0.18].forEach(aw => {
+                const awn = new THREE.Mesh(G.wheatAwn, M.wheatTip);
+                awn.position.set(aw * 0.12, 0.28, 0);
+                awn.rotation.z = -aw;
+                earGrp.add(awn);
+              });
+              stalkGrp.add(earGrp);
               clump.add(stalkGrp);
+            }
+            // Tiny rustic field poppy or blue cornflower tucked at 2 clumps
+            if (si === 1 || si === 3) {
+              const wf = new THREE.Group();
+              wf.position.set(si === 1 ? 0.16 : -0.15, 0, 0.12);
+              const wst = new THREE.Mesh(G.stemThin, M.stemMid);
+              wst.scale.y = 1.45; wst.position.y = 0.17; wf.add(wst);
+              const fMat = si === 1 ? M.poppyRed : M.cornflower;
+              for (let pi = 0; pi < 4; pi++) {
+                const pa = (pi / 4) * Math.PI * 2;
+                const pet = new THREE.Mesh(G.blossomPet, fMat);
+                pet.scale.set(1.25, 0.55, 1.25);
+                pet.position.set(Math.cos(pa) * 0.032, 0.35, Math.sin(pa) * 0.032);
+                wf.add(pet);
+              }
+              const ctr = new THREE.Mesh(G.pollenDot, si === 1 ? M.sfCenter : M.pollenYel);
+              ctr.position.set(0, 0.36, 0); wf.add(ctr);
+              clump.add(wf);
             }
             grp.add(clump);
           });
@@ -5838,25 +6130,57 @@
           spots5.forEach(([px, pz], si) => {
             const hill = new THREE.Group();
             hill.position.set(px, 0, pz);
+            // Rich layered soil mound
             const mound = new THREE.Mesh(G.mound, M.soilMound);
-            mound.scale.set(1.25, 0.45, 1.25); mound.position.y = 0.03; hill.add(mound);
-            for (let ti = 0; ti < 3; ti++) {
-              const a = ti * 2.1 + si * 0.9;
-              const tub = new THREE.Mesh(G.tuber, ti === 0 ? M.potato : M.potatoDark);
-              tub.scale.set(1.25, 0.78, 0.92);
-              tub.position.set(Math.cos(a) * 0.14, 0.065, Math.sin(a) * 0.14);
-              tub.rotation.set(0.2, a, 0.35);
-              tub.castShadow = true; hill.add(tub);
+            mound.scale.set(1.38, 0.44, 1.38); mound.position.y = 0.03; hill.add(mound);
+            const moundTop = new THREE.Mesh(G.mound, M.soilRich);
+            moundTop.scale.set(0.95, 0.36, 0.95); moundTop.position.y = 0.06; hill.add(moundTop);
+            // Half-unearthed plump potatoes with skin variation & tiny potato eyes
+            for (let ti = 0; ti < 4; ti++) {
+              const a = ti * 1.62 + si * 0.85;
+              const tubG = new THREE.Group();
+              tubG.position.set(Math.cos(a) * 0.16, 0.068, Math.sin(a) * 0.16);
+              tubG.rotation.set(0.18, a, 0.32);
+              const tub = new THREE.Mesh(G.tuber, ti % 2 === 0 ? M.potato : M.potatoDark);
+              tub.scale.set(1.28, 0.78, 0.94); tub.castShadow = true; tubG.add(tub);
+              // Tiny potato eyes
+              const eye1 = new THREE.Mesh(G.tuberEye, M.potatoEye);
+              eye1.position.set(0.06, 0.045, 0.035); tubG.add(eye1);
+              const eye2 = new THREE.Mesh(G.tuberEye, M.potatoEye);
+              eye2.position.set(-0.04, 0.052, -0.025); tubG.add(eye2);
+              hill.add(tubG);
             }
-            for (let li = 0; li < 5; li++) {
-              const a = (li / 5) * Math.PI * 2 + si;
-              const lf = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
-              lf.scale.set(1.1, 0.55, 1.35);
-              lf.position.set(Math.cos(a) * 0.11, 0.18 + (li % 2) * 0.07, Math.sin(a) * 0.11);
-              lf.rotation.set(0.25, a, 0.18); lf.castShadow = true; hill.add(lf);
+            // Branching green stems with compound pinnate potato leaflets
+            for (let bi = 0; bi < 4; bi++) {
+              const a = (bi / 4) * Math.PI * 2 + si * 0.5;
+              const br = new THREE.Group();
+              br.position.set(Math.cos(a) * 0.04, 0.07, Math.sin(a) * 0.04);
+              br.rotation.y = a;
+              const st = new THREE.Mesh(G.stemThin, M.stemMid);
+              st.scale.y = 1.05 + (bi % 2) * 0.25; st.position.set(0.04, 0.12, 0); st.rotation.z = -0.35; br.add(st);
+              // 3 leaflets per branch
+              [0, 1, 2].forEach(li => {
+                const lf = new THREE.Mesh(G.leafOval, li === 2 ? M.leafBright : (bi % 2 === 0 ? M.leafDark : M.leafLush));
+                lf.scale.set(0.95, 0.35, 1.15);
+                lf.position.set(0.08 + li * 0.045, 0.16 + li * 0.04, (li - 1) * 0.065);
+                lf.rotation.set(0.2, (li - 1) * 0.5, -0.25); lf.castShadow = (li === 1); br.add(lf);
+              });
+              hill.add(br);
             }
-            const fl = new THREE.Mesh(G.blossom, M.blossom);
-            fl.position.set(0.02, 0.31, 0.02); hill.add(fl);
+            // Delicate 5-petal white/lavender potato blossom with yellow center
+            const flG = new THREE.Group();
+            flG.position.set(0.02, 0.33, 0.02);
+            const flMat = si % 2 === 0 ? M.blossomW : M.blossomLav;
+            for (let pi = 0; pi < 5; pi++) {
+              const pa = (pi / 5) * Math.PI * 2;
+              const pet = new THREE.Mesh(G.blossomPet, flMat);
+              pet.scale.set(0.95, 0.45, 0.95);
+              pet.position.set(Math.cos(pa) * 0.028, 0, Math.sin(pa) * 0.028);
+              flG.add(pet);
+            }
+            const flC = new THREE.Mesh(G.pollenDot, M.pollenYel);
+            flC.position.y = 0.008; flG.add(flC);
+            hill.add(flG);
             grp.add(hill);
           });
         } else if (type === 'carrot') {
@@ -5864,14 +6188,33 @@
           cSpots.forEach(([px, pz], ci) => {
             const cg = new THREE.Group();
             cg.position.set(px, 0, pz);
-            const root = new THREE.Mesh(G.carrotBody, ci % 2 === 0 ? M.carrot : M.carrotTop);
-            root.rotation.x = Math.PI; root.position.y = 0.05; root.castShadow = true; cg.add(root);
-            for (let fi = 0; fi < 5; fi++) {
-              const a = (fi / 5) * Math.PI * 2 + ci * 0.6;
-              const fr = new THREE.Mesh(G.carrotLeaf, fi % 2 === 0 ? M.leafLush : M.leafBright);
-              fr.position.set(Math.cos(a) * 0.05, 0.22, Math.sin(a) * 0.05);
-              fr.rotation.set(Math.sin(a) * 0.45, a, -Math.cos(a) * 0.45);
-              fr.castShadow = true; cg.add(fr);
+            // Neat soil collar around peeking carrot shoulder
+            const collar = new THREE.Mesh(G.carrotCollar, M.soilMound);
+            collar.rotation.x = Math.PI / 2; collar.position.y = 0.015; cg.add(collar);
+            // Plump orange carrot body with subtle growth rings & green crown
+            const root = new THREE.Mesh(G.carrotBody, ci % 2 === 0 ? M.carrot : M.carrotBright);
+            root.rotation.x = Math.PI; root.position.y = 0.075; root.castShadow = true; cg.add(root);
+            const ring1 = new THREE.Mesh(G.carrotRing, M.carrotRing);
+            ring1.rotation.x = Math.PI / 2; ring1.position.y = 0.115; cg.add(ring1);
+            const ring2 = new THREE.Mesh(G.carrotRing, M.carrotRing);
+            ring2.rotation.x = Math.PI / 2; ring2.scale.setScalar(0.84); ring2.position.y = 0.075; cg.add(ring2);
+            const crown = new THREE.Mesh(G.berryCap, M.carrotCrown);
+            crown.scale.set(1.15, 0.45, 1.15); crown.position.y = 0.175; cg.add(crown);
+            // Lush multi-tiered feathery carrot fronds (ботва)
+            for (let fi = 0; fi < 6; fi++) {
+              const a = (fi / 6) * Math.PI * 2 + ci * 0.55;
+              const frG = new THREE.Group();
+              frG.position.set(0, 0.18, 0);
+              frG.rotation.y = a;
+              const fSt = new THREE.Mesh(G.carrotStem, M.stemMid);
+              fSt.position.set(0.035, 0.09, 0); fSt.rotation.z = -0.34; frG.add(fSt);
+              const fLeaf = new THREE.Mesh(G.carrotFrond, fi % 2 === 0 ? M.leafLush : M.leafBright);
+              fLeaf.scale.set(1.15, 1.05, 0.55);
+              fLeaf.position.set(0.085, 0.19, 0); fLeaf.rotation.z = -0.58; fLeaf.castShadow = (fi % 2 === 0); frG.add(fLeaf);
+              const fSub = new THREE.Mesh(G.carrotFrond, M.leafTip);
+              fSub.scale.set(0.75, 0.72, 0.45);
+              fSub.position.set(0.055, 0.24, 0.025); fSub.rotation.z = -0.32; frG.add(fSub);
+              cg.add(frG);
             }
             grp.add(cg);
           });
@@ -5880,30 +6223,51 @@
           sfSpots.forEach(([px, pz], si) => {
             const sg = new THREE.Group();
             sg.position.set(px, 0, pz);
-            sg.rotation.y = (si * 0.55) - 0.5;
+            sg.rotation.y = (si * 0.42) - 0.35;
             const h = 0.88 + (si % 2) * 0.16;
+            // Sturdy stem with 3 broad tiered heart-like leaves on petioles
             const stem = new THREE.Mesh(G.sfStem, M.stemMid);
             stem.scale.y = h; stem.position.y = 0.48 * h; stem.castShadow = true; sg.add(stem);
-            [-1, 1].forEach((side, li) => {
-              const lf = new THREE.Mesh(G.leafOval, M.leafLush);
-              lf.scale.set(1.25, 0.25, 1.5);
-              lf.position.set(side * 0.14, 0.34 + li * 0.20, 0.04);
-              lf.rotation.set(0.35, side * 0.4, side * -0.45); sg.add(lf);
-            });
+            for (let li = 0; li < 3; li++) {
+              const side = li % 2 === 0 ? -1 : 1;
+              const ly = (0.28 + li * 0.22) * h;
+              const lfG = new THREE.Group();
+              lfG.position.set(0, ly, 0);
+              lfG.rotation.y = side * 0.55 + li * 0.35;
+              const pet = new THREE.Mesh(G.stemThin, M.stemDark);
+              pet.scale.y = 0.65; pet.position.set(side * 0.06, 0.02, 0); pet.rotation.z = side * -1.1; lfG.add(pet);
+              const lf = new THREE.Mesh(G.leafOval, li === 1 ? M.leafBright : M.leafLush);
+              lf.scale.set(1.45, 0.22, 1.65);
+              lf.position.set(side * 0.17, 0.02, 0.04);
+              lf.rotation.set(0.32, 0, side * -0.38); lf.castShadow = true; lfG.add(lf);
+              sg.add(lfG);
+            }
+            // Detailed sunflower head with green sepal calyx, domed seed disc, & double-ring golden petals
             const head = new THREE.Group();
-            head.position.set(0, 0.96 * h, 0.04);
-            head.rotation.x = 0.58;
+            head.position.set(0, 0.96 * h, 0.05);
+            head.rotation.x = 0.62;
+            const calyx = new THREE.Mesh(G.sfCalyx, M.leafDark);
+            calyx.rotation.x = Math.PI; calyx.position.y = -0.055; head.add(calyx);
             const disc = new THREE.Mesh(G.sfDisc, M.sfCenter);
             disc.castShadow = true; head.add(disc);
+            const dome = new THREE.Mesh(G.sfDome, M.sfSeed);
+            dome.scale.set(1, 0.38, 1); dome.position.y = 0.025; head.add(dome);
             const innerR = new THREE.Mesh(G.sfDisc, M.sfRing);
-            innerR.scale.set(0.68, 1.18, 0.68); head.add(innerR);
-            for (let pi = 0; pi < 12; pi++) {
-              const pa = (pi / 12) * Math.PI * 2;
-              const pet = new THREE.Mesh(G.sfPetal, pi % 2 === 0 ? M.sfPetal : M.sfPetal2);
-              pet.position.set(Math.cos(pa) * 0.23, 0, Math.sin(pa) * 0.23);
-              pet.rotation.z = -Math.PI / 2;
-              pet.rotation.y = -pa;
-              head.add(pet);
+            innerR.scale.set(0.76, 1.15, 0.76); head.add(innerR);
+            // Outer warm amber petals (14) + inner staggered bright canary petals (14)
+            for (let pi = 0; pi < 14; pi++) {
+              const pa = (pi / 14) * Math.PI * 2;
+              const petOut = new THREE.Mesh(G.sfPetal, M.sfPetal2);
+              petOut.scale.set(1.0, 1.0, 0.36);
+              petOut.position.set(Math.cos(pa) * 0.245, -0.008, Math.sin(pa) * 0.245);
+              petOut.rotation.z = -Math.PI / 2; petOut.rotation.y = -pa;
+              head.add(petOut);
+              const pa2 = pa + Math.PI / 14;
+              const petIn = new THREE.Mesh(G.sfPetalIn, M.sfPetal);
+              petIn.scale.set(1.0, 1.0, 0.36);
+              petIn.position.set(Math.cos(pa2) * 0.225, 0.012, Math.sin(pa2) * 0.225);
+              petIn.rotation.z = -Math.PI / 2; petIn.rotation.y = -pa2;
+              head.add(petIn);
             }
             sg.add(head);
             grp.add(sg);
@@ -5912,22 +6276,58 @@
           spots5.forEach(([px, pz], si) => {
             const bg = new THREE.Group();
             bg.position.set(px, 0, pz);
+            // Lush trifoliate strawberry foliage clusters
             for (let li = 0; li < 6; li++) {
               const a = (li / 6) * Math.PI * 2 + si * 0.5;
-              const lf = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
-              lf.scale.set(1.2, 0.48, 1.35);
-              lf.position.set(Math.cos(a) * 0.13, 0.13 + (li % 2) * 0.05, Math.sin(a) * 0.13);
-              lf.rotation.set(0.25, a, 0.15); lf.castShadow = true; bg.add(lf);
+              const lfG = new THREE.Group();
+              lfG.position.set(Math.cos(a) * 0.12, 0.11 + (li % 2) * 0.045, Math.sin(a) * 0.12);
+              lfG.rotation.y = a;
+              const lMain = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
+              lMain.scale.set(1.1, 0.32, 1.25); lMain.rotation.x = 0.28; lMain.castShadow = true; lfG.add(lMain);
+              [-1, 1].forEach(side => {
+                const lSide = new THREE.Mesh(G.leafOval, M.leafBright);
+                lSide.scale.set(0.75, 0.28, 0.85);
+                lSide.position.set(side * 0.08, -0.01, -0.03);
+                lSide.rotation.set(0.22, side * 0.55, 0); lfG.add(lSide);
+              });
+              bg.add(lfG);
             }
-            for (let bi = 0; bi < 4; bi++) {
-              const a = (bi / 4) * Math.PI * 2 + 0.4 + si;
-              const b = new THREE.Mesh(G.berry, bi % 2 === 0 ? M.berryRed : M.berryRipe);
-              b.rotation.x = Math.PI;
-              b.position.set(Math.cos(a) * 0.19, 0.11, Math.sin(a) * 0.19);
-              b.castShadow = true; bg.add(b);
+            // Plump ripe strawberries with green star calyx & golden seeds
+            for (let bi = 0; bi < 5; bi++) {
+              const a = (bi / 5) * Math.PI * 2 + 0.35 + si;
+              const isPink = (bi === 4 && si % 2 === 0);
+              const bMat = isPink ? M.berryPink : (bi % 2 === 0 ? M.berryRed : M.berryRipe);
+              const bG = new THREE.Group();
+              bG.position.set(Math.cos(a) * 0.21, 0.115 + (bi % 2) * 0.025, Math.sin(a) * 0.21);
+              bG.rotation.z = (bi % 2 === 0 ? 0.22 : -0.18);
+              const bTip = new THREE.Mesh(G.berryBody, bMat);
+              bTip.rotation.x = Math.PI; bTip.position.y = -0.02; bTip.castShadow = true; bG.add(bTip);
+              const bTop = new THREE.Mesh(G.berryCap, bMat);
+              bTop.scale.set(1.02, 0.72, 1.02); bTop.position.y = 0.028; bG.add(bTop);
+              const cal = new THREE.Mesh(G.berryCalyx, M.leafLush);
+              cal.position.y = 0.058; bG.add(cal);
+              // Tiny golden strawberry seeds
+              for (let s = 0; s < 4; s++) {
+                const sa = (s / 4) * Math.PI * 2;
+                const sd = new THREE.Mesh(G.berrySeed, M.berrySeed);
+                sd.position.set(Math.cos(sa) * 0.048, 0.005 - (s % 2) * 0.025, Math.sin(sa) * 0.048);
+                bG.add(sd);
+              }
+              bg.add(bG);
             }
-            const fl = new THREE.Mesh(G.blossom, M.blossom);
-            fl.position.set(0.04, 0.25, -0.03); bg.add(fl);
+            // 5-petal white strawberry flower with bright yellow center
+            const flG = new THREE.Group();
+            flG.position.set(0.05, 0.26, -0.04);
+            for (let pi = 0; pi < 5; pi++) {
+              const pa = (pi / 5) * Math.PI * 2;
+              const pet = new THREE.Mesh(G.blossomPet, M.blossomW);
+              pet.scale.set(0.95, 0.45, 0.95);
+              pet.position.set(Math.cos(pa) * 0.032, 0, Math.sin(pa) * 0.032);
+              flG.add(pet);
+            }
+            const fc = new THREE.Mesh(G.pollenDot, M.pollenYel);
+            fc.position.y = 0.008; flG.add(fc);
+            bg.add(flG);
             grp.add(bg);
           });
         } else if (type === 'corn') {
@@ -5935,82 +6335,157 @@
           cornSpots.forEach(([px, pz], ci) => {
             const cg = new THREE.Group();
             cg.position.set(px, 0, pz);
-            cg.rotation.y = ci * 1.1;
-            const h = 0.92 + (ci % 2) * 0.14;
+            cg.rotation.y = ci * 1.15;
+            const h = 0.94 + (ci % 2) * 0.14;
+            // Segmented corn stalk with visible stem nodes
             const stalk = new THREE.Mesh(G.cornStalk, M.stemMid);
-            stalk.scale.y = h; stalk.position.y = 0.52 * h; stalk.castShadow = true; cg.add(stalk);
-            for (let li = 0; li < 4; li++) {
-              const a = (li / 4) * Math.PI * 2 + 0.3;
-              const lf = new THREE.Mesh(G.cornLeaf, li % 2 === 0 ? M.leafLush : M.leafBright);
-              lf.position.set(Math.cos(a) * 0.16, 0.30 + li * 0.16, Math.sin(a) * 0.16);
-              lf.rotation.y = -a + Math.PI / 2;
-              lf.rotation.x = 0.48; cg.add(lf);
-            }
-            [-1, 1].forEach((side, bi) => {
-              const cob = new THREE.Mesh(G.cornCob, M.cornCob);
-              cob.position.set(side * 0.085, 0.48 + bi * 0.16, 0.03);
-              cob.rotation.z = side * -0.32; cob.castShadow = true; cg.add(cob);
-              const husk = new THREE.Mesh(G.cornCob, M.cornHusk);
-              husk.scale.set(1.12, 0.58, 1.12);
-              husk.position.set(side * 0.075, 0.43 + bi * 0.16, 0.03);
-              husk.rotation.z = side * -0.32; cg.add(husk);
+            stalk.scale.y = h; stalk.position.y = 0.53 * h; stalk.castShadow = true; cg.add(stalk);
+            [0.24, 0.48, 0.72].forEach(ny => {
+              const nd = new THREE.Mesh(G.cornNode, M.stemNode);
+              nd.rotation.x = Math.PI / 2; nd.position.y = ny * h; cg.add(nd);
             });
-            for (let ti = 0; ti < 3; ti++) {
-              const ta = (ti / 3) * Math.PI * 2;
-              const tas = new THREE.Mesh(G.wheatTip, M.cornTassel);
-              tas.position.set(Math.cos(ta) * 0.035, 1.05 * h + 0.04, Math.sin(ta) * 0.035);
-              tas.rotation.z = -Math.cos(ta) * 0.35; tas.rotation.x = Math.sin(ta) * 0.35;
+            // Graceful 2-segment arching ribbon leaves
+            for (let li = 0; li < 5; li++) {
+              const a = (li / 5) * Math.PI * 2 + 0.3;
+              const lfG = new THREE.Group();
+              lfG.position.set(0, (0.24 + li * 0.14) * h, 0);
+              lfG.rotation.y = a;
+              const lMat = li % 2 === 0 ? M.leafLush : M.leafBright;
+              const seg1 = new THREE.Mesh(G.cornLeafSeg, lMat);
+              seg1.position.set(0, 0.04, 0.12); seg1.rotation.x = -0.35; lfG.add(seg1);
+              const seg2 = new THREE.Mesh(G.cornLeafSeg, M.leafTip);
+              seg2.scale.set(0.75, 1, 0.9);
+              seg2.position.set(0, 0.03, 0.31); seg2.rotation.x = 0.55; lfG.add(seg2);
+              cg.add(lfG);
+            }
+            // Detailed partially-husked golden cobs with kernel rings, flaring husks & corn silk
+            [-1, 1].forEach((side, bi) => {
+              const cobG = new THREE.Group();
+              cobG.position.set(side * 0.09, (0.48 + bi * 0.16) * h, 0.03);
+              cobG.rotation.z = side * -0.36;
+              const cob = new THREE.Mesh(G.cornCob, M.cornCob);
+              cob.castShadow = true; cobG.add(cob);
+              const cTip = new THREE.Mesh(G.cornCobTip, M.cornCob);
+              cTip.position.y = 0.125; cobG.add(cTip);
+              // Ribbed golden kernel bands
+              [-0.04, 0.015, 0.07].forEach((ky, ki) => {
+                const kr = new THREE.Mesh(G.cornKerRing, M.cornKernel);
+                kr.rotation.x = Math.PI / 2; kr.scale.setScalar(1.04 - ki * 0.08);
+                kr.position.y = ky; cobG.add(kr);
+              });
+              // Peeling open green husk leaves
+              for (let hi = 0; hi < 3; hi++) {
+                const ha = (hi / 3) * Math.PI * 2 + 0.5;
+                const hk = new THREE.Mesh(G.cornHuskLf, hi === 0 ? M.cornHuskIn : M.cornHusk);
+                hk.position.set(Math.cos(ha) * 0.048, -0.04, Math.sin(ha) * 0.048);
+                hk.rotation.set(Math.sin(ha) * 0.35, ha, -Math.cos(ha) * 0.35);
+                cobG.add(hk);
+              }
+              // Silky golden-brown corn silk spilling out the top
+              const silk = new THREE.Mesh(G.cornSilk, M.cornSilk);
+              silk.position.set(0.01, 0.18, 0); silk.rotation.z = -0.35; cobG.add(silk);
+              cg.add(cobG);
+            });
+            // Feathery multi-branched golden panicle tassel
+            const topY = 1.06 * h;
+            const tCenter = new THREE.Mesh(G.wheatAwn, M.cornTassel);
+            tCenter.scale.set(1.8, 1.3, 1.8); tCenter.position.y = topY + 0.07; cg.add(tCenter);
+            for (let ti = 0; ti < 4; ti++) {
+              const ta = (ti / 4) * Math.PI * 2;
+              const tas = new THREE.Mesh(G.wheatAwn, M.cornTassel);
+              tas.scale.set(1.4, 1.05, 1.4);
+              tas.position.set(Math.cos(ta) * 0.045, topY + 0.04, Math.sin(ta) * 0.045);
+              tas.rotation.z = -Math.cos(ta) * 0.55; tas.rotation.x = Math.sin(ta) * 0.55;
               cg.add(tas);
             }
             grp.add(cg);
           });
         } else if (type === 'grape') {
-          [-0.64, 0.64].forEach(px => {
+          // Rustic wooden vineyard trellis with post caps, timber crossbars & taut wire lines
+          [-0.66, 0.66].forEach(px => {
             const post = new THREE.Mesh(G.grapePost, M.grapePost);
-            post.position.set(px, 0.44, 0); post.castShadow = true; grp.add(post);
+            post.position.set(px, 0.46, 0); post.castShadow = true; grp.add(post);
+            const cap = new THREE.Mesh(G.grapePost, M.grapePostCap);
+            cap.scale.set(1.25, 0.07, 1.25); cap.position.set(px, 0.93, 0); grp.add(cap);
           });
-          [0.42, 0.78].forEach(ry => {
-            const bar = new THREE.Mesh(G.grapeBar, M.grapePost);
-            bar.rotation.z = Math.PI / 2; bar.position.set(0, ry, 0); grp.add(bar);
+          const topBar = new THREE.Mesh(G.grapeBar, M.grapePost);
+          topBar.rotation.z = Math.PI / 2; topBar.position.set(0, 0.84, 0); grp.add(topBar);
+          [0.44, 0.66].forEach(wy => {
+            const wire = new THREE.Mesh(G.grapeWire, M.grapeWire);
+            wire.rotation.z = Math.PI / 2; wire.position.set(0, wy, 0); grp.add(wire);
           });
+          // Gnarled woody vine trunks climbing up + lush leaf canopy + heavy 11-berry conical clusters
           [-0.44, 0, 0.44].forEach((gx, gi) => {
-            for (let li = 0; li < 5; li++) {
-              const lf = new THREE.Mesh(G.leafOval, li % 2 === 0 ? M.leafDark : M.leafLush);
-              lf.scale.set(1.25, 0.72, 1.0);
-              lf.position.set(gx + (li - 2) * 0.09, 0.66 + (li % 2) * 0.14, (li % 2 === 0 ? 0.09 : -0.09));
-              lf.castShadow = true; grp.add(lf);
+            const trunk = new THREE.Mesh(G.grapeTrunk, M.grapeVine);
+            trunk.position.set(gx, 0.28, (gi % 2 === 0 ? 0.02 : -0.02));
+            trunk.rotation.z = (gi - 1) * 0.14; trunk.castShadow = true; grp.add(trunk);
+            // Branching foliage canopy + curling tendrils
+            for (let li = 0; li < 6; li++) {
+              const lf = new THREE.Mesh(G.leafOval, li % 3 === 0 ? M.leafDeep : (li % 2 === 0 ? M.leafLush : M.leafBright));
+              lf.scale.set(1.32, 0.52, 1.12);
+              lf.position.set(gx + (li - 2.5) * 0.085, 0.64 + (li % 2) * 0.17, (li % 2 === 0 ? 0.095 : -0.095));
+              lf.rotation.set((li % 2 === 0 ? 0.35 : -0.35), li * 0.5, 0.15);
+              lf.castShadow = (li % 2 === 0); grp.add(lf);
             }
+            const tend = new THREE.Mesh(G.tendril, M.stemLight);
+            tend.position.set(gx + 0.12, 0.87, 0.06); tend.rotation.y = gi; grp.add(tend);
+            // Full conical grape clusters on both sides of the trellis
             [-0.14, 0.14].forEach((gz, si) => {
               const bunch = new THREE.Group();
-              bunch.position.set(gx + (si ? 0.04 : -0.04), 0.56, gz);
-              [[0,0,0],[-0.045,-0.03,0.02],[0.045,-0.03,0.02],[0,-0.05,-0.03],[-0.03,-0.09,0.01],[0.03,-0.09,0.01],[0,-0.14,0]].forEach(([bx, by, bz], bi) => {
-                const orb = new THREE.Mesh(G.grapeOrb, (bi + gi) % 2 === 0 ? M.grapeDark : M.grapeMid);
+              bunch.position.set(gx + (si ? 0.05 : -0.05), 0.62, gz);
+              const bst = new THREE.Mesh(G.stemThin, M.stemDark);
+              bst.scale.set(0.7, 0.32, 0.7); bst.position.y = 0.04; bunch.add(bst);
+              const orbs = [
+                [-0.048,0,0.02],[0.048,0,0.02],[0,0,-0.036],[0,0,0.042],
+                [-0.042,-0.052,0.026],[0.042,-0.052,0.026],[0,-0.055,-0.028],
+                [-0.028,-0.105,0.015],[0.028,-0.105,0.015],[0,-0.115,-0.018],
+                [0,-0.162,0]
+              ];
+              orbs.forEach(([bx, by, bz], bi) => {
+                const gm = (bi + gi) % 3 === 0 ? M.grapeDark : ((bi + gi) % 3 === 1 ? M.grapeMid : M.grapeLight);
+                const orb = new THREE.Mesh(G.grapeOrb, gm);
+                orb.scale.setScalar(bi === 10 ? 0.86 : 1.0);
                 orb.position.set(bx, by, bz); bunch.add(orb);
               });
               grp.add(bunch);
             });
           });
         } else if (type === 'pumpkin') {
-          [[-0.36,-0.34,1.02],[0.38,-0.28,0.88],[-0.26,0.38,0.92],[0.34,0.34,1.08]].forEach(([px, pz, psc], pi) => {
+          [[-0.38,-0.34,1.02],[0.40,-0.28,0.88],[-0.26,0.38,0.92],[0.36,0.34,1.08]].forEach(([px, pz, psc], pi) => {
             const pg = new THREE.Group();
             pg.position.set(px, 0, pz);
             pg.scale.setScalar(psc);
-            for (let ri = 0; ri < 5; ri++) {
-              const a = (ri / 5) * Math.PI * 2;
-              const lobe = new THREE.Mesh(G.pumpLobe, pi % 2 === 0 ? M.pumpkin : M.pumpkinAlt);
-              lobe.scale.set(0.85, 0.78, 1.05);
-              lobe.position.set(Math.cos(a) * 0.055, 0.135, Math.sin(a) * 0.055);
-              lobe.rotation.y = -a; lobe.castShadow = true; pg.add(lobe);
+            const pMat1 = pi % 2 === 0 ? M.pumpkin : M.pumpkinAlt;
+            const pMat2 = pi % 2 === 0 ? M.pumpkinDeep : M.pumpkin;
+            // Richly ribbed 8-lobe pumpkin with natural warm color alternation
+            for (let ri = 0; ri < 8; ri++) {
+              const a = (ri / 8) * Math.PI * 2;
+              const lobe = new THREE.Mesh(G.pumpLobe, ri % 2 === 0 ? pMat1 : pMat2);
+              lobe.scale.set(0.76, 0.76, 0.96);
+              lobe.position.set(Math.cos(a) * 0.068, 0.125, Math.sin(a) * 0.068);
+              lobe.rotation.y = -a; lobe.castShadow = (ri % 2 === 0); pg.add(lobe);
             }
-            const stem = new THREE.Mesh(G.pumpStem, M.pumpkinSt);
-            stem.position.set(0, 0.28, 0); stem.rotation.z = 0.26; pg.add(stem);
+            // Gnarled 2-segment curved woody stem with flared base
+            const st1 = new THREE.Mesh(G.pumpStem, M.pumpkinSt);
+            st1.position.set(0, 0.26, 0); st1.rotation.z = 0.22; pg.add(st1);
+            const st2 = new THREE.Mesh(G.pumpStemTip, M.pumpkinSt);
+            st2.position.set(-0.032, 0.34, 0.01); st2.rotation.z = 0.62; pg.add(st2);
             grp.add(pg);
           });
-          [[0,0,0],[0.06,-0.52,0.8],[-0.54,0.06,1.6],[0.52,0.04,2.3]].forEach(([lx, lz, lr]) => {
-            const lf = new THREE.Mesh(G.leafOval, M.leafDark);
-            lf.scale.set(1.5, 0.28, 1.4); lf.position.set(lx, 0.06, lz); lf.rotation.y = lr; grp.add(lf);
+          // Snaking vines, broad lobed pumpkin leaves, coiled tendrils & golden trumpet blossoms
+          [[0,0,0.2],[0.08,-0.54,0.9],[-0.56,0.06,1.7],[0.54,0.04,2.4],[-0.02,0.52,3.1]].forEach(([lx, lz, lr], vi) => {
+            const lf = new THREE.Mesh(G.leafOval, vi % 2 === 0 ? M.leafDark : M.leafLush);
+            lf.scale.set(1.55, 0.24, 1.45); lf.position.set(lx, 0.065, lz); lf.rotation.y = lr; grp.add(lf);
             const vn = new THREE.Mesh(G.vineSeg, M.stemDark);
-            vn.rotation.z = Math.PI / 2; vn.rotation.y = lr; vn.position.set(lx * 0.6, 0.03, lz * 0.6); grp.add(vn);
+            vn.rotation.z = Math.PI / 2; vn.rotation.y = lr; vn.position.set(lx * 0.58, 0.028, lz * 0.58); grp.add(vn);
+            if (vi % 2 === 0) {
+              const td = new THREE.Mesh(G.tendril, M.stemLight);
+              td.position.set(lx + 0.14, 0.055, lz - 0.08); td.rotation.x = 0.7; grp.add(td);
+            }
+            if (vi === 0 || vi === 3) {
+              const fl = new THREE.Mesh(G.pumpBell, M.pumpkinFlw);
+              fl.rotation.x = Math.PI + 0.35; fl.position.set(lx + 0.08, 0.12, lz + 0.08); grp.add(fl);
+            }
           });
         } else {
           return null;
@@ -7234,11 +7709,52 @@
       function closeHouseModal() {
         document.getElementById('houseModal').classList.add('hidden');
       }
+      function syncModalUpgradeBtn(btnId, key) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const tile = key ? curTiles()[key] : null;
+        const def = tile ? ITEM_MAP[tile.type] : null;
+        if (!tile || !def || def.cat === 'decor') { btn.classList.add('hidden'); return; }
+        btn.classList.remove('hidden');
+        if ((tile.lvl || 1) < (def.maxLvl || 1)) {
+          const nextLvl = (tile.lvl || 1) + 1;
+          const cost = def.upg && def.upg[nextLvl] ? def.upg[nextLvl] : 0;
+          const can = S.gold >= cost && (!S.tutFullDone || S.energy >= 4);
+          btn.disabled = false;
+          btn.className = `w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer transition ${can ? 'bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border-2 border-emerald-200 shadow-[0_3px_0_#14532d]' : 'bg-amber-900/15 text-[#5c3012]/75 border-2 border-amber-400/50'}`;
+          btn.innerHTML = `⬆️ Улучшить до Ур.${nextLvl} (${coinSpan(cost)} • 4⚡)`;
+        } else {
+          btn.disabled = true;
+          btn.className = 'w-full py-2 px-3 rounded-2xl font-black text-xs bg-amber-200/80 text-amber-900 border-2 border-amber-300/80';
+          btn.textContent = `🏆 МАКСИМАЛЬНЫЙ УРОВЕНЬ (Ур.${tile.lvl})`;
+        }
+      }
+      function upgradeBuildingByKey(key, onDone) {
+        const tiles = curTiles();
+        if (!key || !tiles[key]) return false;
+        const tile = tiles[key], def = ITEM_MAP[tile.type];
+        if (!def || tile.lvl >= def.maxLvl) return false;
+        const cost = def.upg[tile.lvl + 1];
+        if (S.gold < cost) { SFX.err(); toast(`Нужно ${cost}$ для улучшения!`); return false; }
+        if (!spendEnergy(4)) return false;
+        S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
+        if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
+        const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
+        rebuildTile(key, true); addXp(6); SFX.upgrade();
+        spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
+        floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
+        toast(`⭐ «${def.name}» улучшено до Ур.${tile.lvl}!`);
+        save();
+        if (typeof onDone === 'function') onDone();
+        return true;
+      }
+
       function renderHouseModal() {
         const tile = activeHouseKey ? curTiles()[activeHouseKey] : null;
         const lvl = tile ? (tile.lvl || 1) : 1;
         document.getElementById('houseModalTitle').textContent = `Усадьба «${S.farmName || 'Мой Хутор'}» • Ур. ${lvl}`;
         document.getElementById('houseModalSub').textContent = `Бонус ко всему доходу фермы: +${lvl * 8}%`;
+        syncModalUpgradeBtn('btnHouseUpgrade', activeHouseKey);
 
         // Rest cooldown
         const now = Date.now();
@@ -7415,6 +7931,7 @@
         document.getElementById('siloModalSub').textContent = isBarn
           ? `+${25 * lvl} к вместимости продукции и +${5 * lvl}% к урожаю`
           : `+${25 * lvl} к вместимости урожая огорода`;
+        syncModalUpgradeBtn('btnSiloUpgrade', activeSiloKey);
 
         const sTot = siloTotal(), sCap = siloCapacity();
         const bTot = barnProdTotal(), bCap = barnProdCapacity();
@@ -7459,6 +7976,10 @@
       }
       document.getElementById('btnCloseSilo').addEventListener('click', closeSiloModal);
       document.getElementById('siloModal').addEventListener('click', e => { if (e.target.id === 'siloModal') closeSiloModal(); });
+      document.getElementById('btnHouseUpgrade').addEventListener('click', () => upgradeBuildingByKey(activeHouseKey, renderHouseModal));
+      document.getElementById('btnSiloUpgrade').addEventListener('click', () => upgradeBuildingByKey(activeSiloKey, renderSiloModal));
+      document.getElementById('btnBarnBldgUpgrade').addEventListener('click', () => upgradeBuildingByKey(activeBarnKey, renderBarnBldgModal));
+      document.getElementById('btnProdUpgrade').addEventListener('click', () => upgradeBuildingByKey(activeProdKey, renderProdModal));
       document.getElementById('btnSiloManage').addEventListener('click', () => {
         const k = activeSiloKey, sx = activeSiloSx, sy = activeSiloSy;
         closeSiloModal();
@@ -7490,6 +8011,7 @@
         const lvl = tile ? (tile.lvl || 1) : 1;
         document.getElementById('barnBldgTitle').textContent = `Амбар • Ур. ${lvl}`;
         document.getElementById('barnBldgSub').textContent = `+${25 * lvl} к складу продукции • +${5 * lvl}% к урожаю`;
+        syncModalUpgradeBtn('btnBarnBldgUpgrade', activeBarnKey);
 
         const bTot = barnProdTotal(), bCap = barnProdCapacity();
         const bPct = Math.min(100, Math.round((bTot / Math.max(1, bCap)) * 100));
@@ -7631,6 +8153,7 @@
         document.getElementById('prodModalIcon').textContent = def.emoji;
         document.getElementById('prodModalTitle').textContent = `${def.name} • Ур. ${lvl}`;
         document.getElementById('prodModalSub').textContent = `Производит: ${gInfo.emoji} ${gInfo.name} (${gInfo.price}$ в киоске)`;
+        syncModalUpgradeBtn('btnProdUpgrade', activeProdKey);
 
         const isReady = (tile.ready || 0) > 0;
         const pct = isReady ? 100 : Math.min(99, Math.max(0, Math.round((tile.prog || 0) * 100)));
@@ -8511,6 +9034,10 @@
                 </div>
                 ${waterChip}
               </div>`;
+              el._tSpan = el.querySelector('[data-lbl-time]');
+              el._bDiv = el.querySelector('[data-lbl-bar]');
+              el._lastRem = remSec;
+              el._lastPct = pct;
               const wb = el.querySelector('button[data-water-key]');
               if (wb) {
                 wb.addEventListener('pointerdown', ev => ev.stopPropagation());
@@ -8520,10 +9047,14 @@
                 });
               }
             } else {
-              const tSpan = el.querySelector('[data-lbl-time]');
-              const bDiv = el.querySelector('[data-lbl-bar]');
-              if (tSpan) tSpan.textContent = fmtGrowTime(remSec);
-              if (bDiv) bDiv.style.width = `${pct}%`;
+              if (el._lastRem !== remSec) {
+                el._lastRem = remSec;
+                if (el._tSpan) el._tSpan.textContent = fmtGrowTime(remSec);
+              }
+              if (el._lastPct !== pct) {
+                el._lastPct = pct;
+                if (el._bDiv) el._bDiv.style.width = `${pct}%`;
+              }
             }
             continue;
           }
@@ -8712,15 +9243,16 @@
               const ratio = lastPinchDist / Math.max(20, d);
               camZoom = Math.max(0.42, Math.min(1.55, camZoom * ratio));
             }
-            if (lastPinchAngle !== null && d > 28) {
-              const dAng = normAngleDelta(ang - lastPinchAngle);
+            if (lastPinchAngle !== null && d > 24) {
+              const rawDAng = normAngleDelta(ang - lastPinchAngle);
+              const dAng = Math.max(-0.24, Math.min(0.24, rawDAng));
               twistAccum += Math.abs(dAng);
-              if (!twistUnlocked && twistAccum > 0.055) twistUnlocked = true;
+              if (!twistUnlocked && twistAccum > 0.032) twistUnlocked = true;
               if (twistUnlocked) {
-                const rotStep = -dAng * 1.15;
+                const rotStep = -dAng * 1.05;
                 camAng += rotStep;
                 camTargetAng = null;
-                angVel = angVel * 0.45 + (rotStep / dt2) * 0.55;
+                angVel = angVel * 0.55 + (rotStep / dt2) * 0.45;
               }
             }
             if (lastPinchMid) {
@@ -8907,42 +9439,81 @@
       window.addEventListener('pointerup', onPointerEnd);
       window.addEventListener('pointercancel', onPointerEnd);
       const resetTouchPointers = () => { cancelLongPressTimer(); if (touchDragMove) revertTouchDragMove(false); activePtrs.clear(); ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; lastPinchAngle = null; twistAccum = 0; twistUnlocked = false; panVelX = 0; panVelZ = 0; angVel = 0; camHoldDir = 0; };
-      // Wire mobile touch camera rotate buttons (tap = smooth 45° snap, hold = continuous smooth orbit)
+      // Wire mobile touch camera rotate pill: tap = silky 45° snap, hold = smooth orbit with glide, horizontal swipe = direct 360° orbit!
       (function bindMobileCamControls() {
+        const pill = document.getElementById('mobileCamControls');
         const btnL = document.getElementById('btnCamRotL');
         const btnR = document.getElementById('btnCamRotR');
         const btnReset = document.getElementById('btnCamRotReset');
-        if (!btnL || !btnR || !btnReset) return;
+        if (!pill || !btnL || !btnR || !btnReset) return;
+        let swipePid = null, swipeStartX = 0, swipeLastX = 0, swipeLastTs = 0, didSwipe = false;
+
         const bindDir = (el, dir) => {
-          let holdTimer = null, didHold = false;
+          let holdTimer = null, didHold = false, active = false;
           const start = e => {
             e.preventDefault(); e.stopPropagation();
-            SFX.unlock(); didHold = false; angVel = 0;
-            holdTimer = setTimeout(() => { didHold = true; camTargetAng = null; camHoldDir = dir; }, 170);
+            SFX.unlock(); active = true; didHold = false; didSwipe = false; angVel = 0;
+            swipePid = e.pointerId; swipeStartX = swipeLastX = e.clientX; swipeLastTs = performance.now();
+            holdTimer = setTimeout(() => {
+              if (!active || didSwipe) return;
+              didHold = true; camTargetAng = null; camHoldDir = dir;
+            }, 150);
           };
           const end = e => {
+            if (!active) return;
+            active = false;
             if (e) { e.preventDefault(); e.stopPropagation(); }
             if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-            if (!didHold) {
+            if (!didHold && !didSwipe) {
               const base = (camTargetAng !== null) ? camTargetAng : camAng;
               camTargetAng = base + dir * (Math.PI / 4);
               SFX.plant();
+            } else if (didHold && !didSwipe) {
+              angVel = dir * 0.65;
             }
             camHoldDir = 0;
+            swipePid = null;
           };
           el.addEventListener('pointerdown', start);
           el.addEventListener('pointerup', end);
           el.addEventListener('pointercancel', end);
-          el.addEventListener('pointerleave', () => { if (camHoldDir === dir) camHoldDir = 0; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } });
+          window.addEventListener('pointerup', ev => { if (active && ev.pointerId === swipePid) end(ev); });
         };
         bindDir(btnL, 1);
         bindDir(btnR, -1);
+
         btnReset.addEventListener('pointerdown', e => {
           e.preventDefault(); e.stopPropagation();
-          angVel = 0; camHoldDir = 0;
-          const curMod = ((camAng % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-          camTargetAng = camAng - (curMod > Math.PI ? curMod - Math.PI * 2 : curMod);
-          SFX.plant();
+          SFX.unlock(); didSwipe = false;
+          swipePid = e.pointerId; swipeStartX = swipeLastX = e.clientX; swipeLastTs = performance.now();
+        });
+        btnReset.addEventListener('pointerup', e => {
+          e.preventDefault(); e.stopPropagation();
+          if (!didSwipe) {
+            angVel = 0; camHoldDir = 0;
+            const curMod = ((camAng % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            camTargetAng = camAng - (curMod > Math.PI ? curMod - Math.PI * 2 : curMod);
+            SFX.plant();
+          }
+          swipePid = null;
+        });
+
+        window.addEventListener('pointermove', e => {
+          if (swipePid === null || e.pointerId !== swipePid) return;
+          const totalDx = e.clientX - swipeStartX;
+          if (!didSwipe && Math.abs(totalDx) > 10) {
+            didSwipe = true; camHoldDir = 0; camTargetAng = null;
+          }
+          if (didSwipe) {
+            const now = performance.now();
+            const dtS = Math.max(0.008, Math.min(0.05, (now - swipeLastTs) * 0.001));
+            const dx = e.clientX - swipeLastX;
+            swipeLastX = e.clientX; swipeLastTs = now;
+            const step = -dx * 0.0135;
+            camAng += step;
+            angVel = angVel * 0.5 + (step / dtS) * 0.5;
+            camNeedsSync = true;
+          }
         });
       })();
       window.addEventListener('blur', resetTouchPointers);
@@ -9553,7 +10124,7 @@
         document.documentElement.style.setProperty('--app-h', h + 'px');
         camera.aspect = w / Math.max(1, h);
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.25 : 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.5 : 1.75));
         renderer.setSize(w, h);
         refreshCanvasRect();
         updateCamera();
@@ -9664,9 +10235,10 @@
 
       let lastTime = 0, rafId = null;
       function animate(rafNow) {
-        if (document.hidden) { lastTime = rafNow; rafId = requestAnimationFrame(animate); return; }
+        if (document.hidden || inStartMenu) { lastTime = rafNow; rafId = requestAnimationFrame(animate); return; }
         const dt = Math.min(0.05, (rafNow - lastTime) / 1000 || 0.016);
         lastTime = rafNow; const t = rafNow * 0.001;
+        animate._frame = (animate._frame || 0) + 1;
         if (camNeedsSync) { camNeedsSync = false; updateCamera(); }
         if (pendingTouchDragPos && touchDragMove) {
           const _pt = pendingTouchDragPos; pendingTouchDragPos = null;
@@ -9689,7 +10261,7 @@
           m.position.y = m.userData.by + Math.sin(t * 0.9 + mi) * 0.45;
           m.position.x = m.userData.bx + Math.cos(t * 0.55 + mi * 1.7) * 0.35;
         });
-        for (let i = 0; i < swayTrees.length; i++) {
+        if (!isMobileInit || (animate._frame & 1) === 0) for (let i = 0; i < swayTrees.length; i++) {
           const st = swayTrees[i];
           if (st.spr) {
             const gust = Math.sin(t * st.spd + st.phase) * 0.72 + Math.sin(t * st.spd * 1.85 + st.phase * 1.3) * 0.28;
@@ -9740,8 +10312,8 @@
           updateCamera();
         } else if (keysDown.size > 0) {
           let moved = false;
-          if (keysDown.has('KeyQ') || keysDown.has('ArrowLeft'))  { camAng += dt * 1.45; moved = true; }
-          if (keysDown.has('KeyE') || keysDown.has('ArrowRight')) { camAng -= dt * 1.45; moved = true; }
+          if (keysDown.has('KeyQ') || keysDown.has('ArrowLeft'))  { camAng += dt * 1.45; camRenderAng += (camAng - camRenderAng) * (1 - Math.exp(-16 * dt)); moved = true; }
+          if (keysDown.has('KeyE') || keysDown.has('ArrowRight')) { camAng -= dt * 1.45; camRenderAng += (camAng - camRenderAng) * (1 - Math.exp(-16 * dt)); moved = true; }
           const sp = dt * 18 * camZoom, cosA = Math.cos(camAng), sinA = Math.sin(camAng);
           if (keysDown.has('KeyW')) { camPanX -= sinA * sp; camPanZ -= cosA * sp; moved = true; }
           if (keysDown.has('KeyS')) { camPanX += sinA * sp; camPanZ += cosA * sp; moved = true; }
@@ -9751,18 +10323,26 @@
         } else {
           let camChanged = false;
           if (camHoldDir !== 0) {
-            camAng += camHoldDir * dt * 1.65;
+            camAng += camHoldDir * dt * 1.55;
             camTargetAng = null;
             camChanged = true;
           } else if (camTargetAng !== null) {
             const diff = camTargetAng - camAng;
-            if (Math.abs(diff) < 0.004) { camAng = camTargetAng; camTargetAng = null; }
-            else { camAng += diff * Math.min(1, dt * 10.5); }
+            if (Math.abs(diff) < 0.0025) { camAng = camTargetAng; camTargetAng = null; }
+            else { camAng += diff * (1 - Math.exp(-8.5 * dt)); }
             camChanged = true;
-          } else if (activePtrs.size === 0 && Math.abs(angVel) > 0.03) {
+          } else if (activePtrs.size === 0 && Math.abs(angVel) > 0.015) {
             camAng += angVel * dt;
-            angVel *= Math.exp(-6.8 * dt);
-            if (Math.abs(angVel) < 0.03) angVel = 0;
+            angVel *= Math.exp(-4.8 * dt);
+            if (Math.abs(angVel) < 0.015) angVel = 0;
+            camChanged = true;
+          }
+          const renderDiff = camAng - camRenderAng;
+          if (Math.abs(renderDiff) > 0.0005) {
+            camRenderAng += renderDiff * (1 - Math.exp(-16 * dt));
+            camChanged = true;
+          } else if (camRenderAng !== camAng) {
+            camRenderAng = camAng;
             camChanged = true;
           }
           if (activePtrs.size === 0 && (Math.abs(panVelX) > 0.04 || Math.abs(panVelZ) > 0.04)) {
@@ -9966,9 +10546,12 @@
           if (p.life <= 0) { scene.remove(p.mesh); particles3D.splice(i, 1); }
         }
 
-        renderer.render(scene, camera);
         animate._lblTick = (animate._lblTick || 0) + 1;
-        if (!isMobileInit || activePtrs.size > 0 || (animate._lblTick & 1) === 0) {
+        if ((animate._lblTick % (isMobileInit ? 18 : 10)) === 0) {
+          renderer.shadowMap.needsUpdate = true;
+        }
+        renderer.render(scene, camera);
+        if (activePtrs.size > 0 || (animate._lblTick % (isMobileInit ? 3 : 2)) === 0) {
           updateLabels();
         }
         if ((animate._lblTick % 30) === 0 && activeProdKey && !document.getElementById('prodModal').classList.contains('hidden')) {
