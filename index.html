@@ -697,6 +697,54 @@
   </div>
 
   <!-- BOAT / RIVER DOCK MODAL (СКОРО БУДЕТ) -->
+  <!-- WHEEL OF FORTUNE MODAL (Next to Roadside Kiosk, 24h Cooldown) -->
+  <div id="wheelModal" class="scroll-touch hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/55 backdrop-blur-sm overflow-y-auto">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[430px] max-h-[92dvh] flex flex-col overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-amber-300/95 via-yellow-200/95 to-orange-200/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🎡</span>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">Колесо фортуны</h2>
+            <div id="wheelSubText" class="text-[11px] font-extrabold text-amber-800 truncate">Бесплатное вращение раз в 24 часа</div>
+          </div>
+        </div>
+        <button id="btnCloseWheel" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-sm border-2 border-[#d4a359] transition flex items-center justify-center shadow-sm cursor-pointer shrink-0">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto scroll-touch flex flex-col items-center gap-3">
+        <!-- Interactive Wheel Canvas + Top Pointer -->
+        <div class="relative flex items-center justify-center">
+          <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none drop-shadow-[0_3px_2px_rgba(0,0,0,0.4)]">
+            <svg width="30" height="32" viewBox="0 0 30 32" fill="none">
+              <path d="M15 31L2 6C1.4 4.8 2.3 3 3.8 3H26.2C27.7 3 28.6 4.8 28 6L15 31Z" fill="#ef4444" stroke="#fef08a" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="15" cy="9" r="3" fill="#fef08a"/>
+            </svg>
+          </div>
+          <canvas id="wheelCanvas" width="320" height="320" class="w-[248px] h-[248px] sm:w-[272px] sm:h-[272px] rounded-full shadow-[0_8px_22px_rgba(69,26,3,0.35)]"></canvas>
+        </div>
+
+        <!-- Win Result Banner -->
+        <div id="wheelResultBox" class="hidden w-full rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-emerald-100 border-2 border-amber-400 px-3 py-2 text-center shadow-sm">
+          <div id="wheelResultTitle" class="text-sm font-black text-[#3b1b06]">🎉 Победа!</div>
+          <div id="wheelResultDesc" class="text-xs font-extrabold text-emerald-800 mt-0.5"></div>
+        </div>
+
+        <!-- Spin / Cooldown Action Button -->
+        <button id="btnSpinWheel" class="w-full cartoon-btn py-3 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-b from-emerald-400 to-green-600 text-white border-2 border-emerald-200 shadow-[0_4px_0_#14532d] cursor-pointer">
+          🎡 Крутить бесплатно!
+        </button>
+
+        <!-- Transparent Rewards & Probabilities Grid -->
+        <div class="w-full bg-[#fffdf8] border-2 border-[#e2c289] rounded-2xl p-2.5">
+          <div class="text-[11px] font-black text-[#5c2d0c] uppercase tracking-wide mb-1.5 flex items-center justify-between">
+            <span>🎁 Награды и шансы</span>
+            <span class="text-[10px] font-extrabold text-amber-700">1 раз в 24 ч</span>
+          </div>
+          <div id="wheelOddsGrid" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="boatModal" class="scroll-touch hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/40 backdrop-blur-sm overflow-y-auto">
     <div class="pop-in hd-wood-board rounded-[28px] w-full max-w-[380px] overflow-hidden my-auto">
       <div class="hd-awning px-5 py-3 flex items-center justify-between gap-2">
@@ -1067,7 +1115,7 @@
 
         <!-- Coop Special Bonus Card -->
         <div id="prodCoopPerk" class="hidden rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400/80 px-3 py-2 text-[11px] font-extrabold text-[#5c2d0c] leading-snug">
-          🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">25%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">12.5%</b> получить <b>×3 🥚</b> сразу!
+          🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">12.5%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">6.25%</b> получить <b>×3 🥚</b> сразу!
         </div>
 
         <!-- Interactive Actions -->
@@ -1373,6 +1421,10 @@
           </div>
           <button id="btnCloudSync" class="shrink-0 cartoon-btn px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-white text-outline">☁️ Синхр.</button>
         </div>
+        <div class="grid grid-cols-2 gap-1.5 -mt-1">
+          <button id="btnExportSave" class="cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300">📋 Код сохранения</button>
+          <button id="btnImportSave" class="cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-300">📥 Загрузить код</button>
+        </div>
 
         <!-- Quick Actions: Tutorial, Main Menu & Reset -->
         <div class="grid grid-cols-3 gap-1.5 pt-0.5">
@@ -1393,20 +1445,85 @@
       // 1. VK BRIDGE & AUTO-SAVE
       // ============================================================
       const SAVE_KEY = 'moy_hutor_rpg_daily_v4';
-      const CLOUD_KEY_COUNT = 12;
-      const CLOUD_KEYS = Array.from({ length: CLOUD_KEY_COUNT }, (_, i) => `moy_hutor_cloud_${i}`);
-      const CLOUD_CHUNK_CHARS = 1800; // <= 3600 UTF-8 bytes even for pure Cyrillic (VK limit = 4096 bytes/key)
+      const CLOUD_V2_KEYS = ['moy_hutor_cloud_v2_0', 'moy_hutor_cloud_v2_1', 'moy_hutor_cloud_v2_2', 'moy_hutor_cloud_v2_3'];
+      const CLOUD_LEGACY_KEYS = Array.from({ length: 12 }, (_, i) => `moy_hutor_cloud_${i}`);
+      const CLOUD_V2_CHUNK = 3400; // pure ASCII base64 -> 3400 bytes (< 4096 VK limit)
+
+      // Compact, zero-dependency UTF-8 -> LZW -> Base64 compressor (shrinks farm JSON 3x-4x so it fits in 1 single VK key!)
+      const SaveCodec = {
+        encode(obj) {
+          const raw = JSON.stringify(obj);
+          try {
+            const bytes = new TextEncoder().encode(raw);
+            // Simple LZW on byte stream (0..255) -> 16-bit codes -> Uint8Array -> base64
+            const dict = new Map();
+            for (let i = 0; i < 256; i++) dict.set(String.fromCharCode(i), i);
+            let phrase = String.fromCharCode(bytes[0]), code = 256;
+            const out = [];
+            for (let i = 1; i < bytes.length; i++) {
+              const ch = String.fromCharCode(bytes[i]);
+              const comb = phrase + ch;
+              if (dict.has(comb)) {
+                phrase = comb;
+              } else {
+                out.push(dict.get(phrase));
+                if (code < 65535) dict.set(comb, code++);
+                phrase = ch;
+              }
+            }
+            out.push(dict.get(phrase));
+            const u8 = new Uint8Array(out.length * 2);
+            for (let i = 0; i < out.length; i++) {
+              u8[i * 2] = out[i] & 255;
+              u8[i * 2 + 1] = (out[i] >> 8) & 255;
+            }
+            let bin = '';
+            for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+            return 'LZ1:' + btoa(bin);
+          } catch (_) {
+            return raw;
+          }
+        },
+        decode(str) {
+          if (!str) return null;
+          if (str.startsWith('{')) return JSON.parse(str);
+          if (!str.startsWith('LZ1:')) return null;
+          const bin = atob(str.slice(4));
+          const codes = new Uint16Array(bin.length >> 1);
+          for (let i = 0; i < codes.length; i++) {
+            codes[i] = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+          }
+          const dict = [];
+          for (let i = 0; i < 256; i++) dict[i] = String.fromCharCode(i);
+          let cur = dict[codes[0]], prev = cur, code = 256;
+          let res = cur;
+          for (let i = 1; i < codes.length; i++) {
+            const k = codes[i];
+            const entry = k < dict.length ? dict[k] : (k === code ? prev + prev[0] : null);
+            if (entry === null) throw new Error('Bad LZ1 stream');
+            res += entry;
+            if (code < 65535) dict[code++] = prev + entry[0];
+            prev = entry;
+          }
+          const bytes = new Uint8Array(res.length);
+          for (let i = 0; i < res.length; i++) bytes[i] = res.charCodeAt(i);
+          return JSON.parse(new TextDecoder().decode(bytes));
+        }
+      };
+
       const _urlVkUserId = (() => {
         try {
-          const p = new URLSearchParams(window.location.search).get('vk_user_id');
+          const sp = new URLSearchParams(window.location.search);
+          const p = sp.get('vk_user_id') || sp.get('viewer_id');
           return p && /^\d+$/.test(p) ? String(p) : null;
         } catch (_) { return null; }
       })();
+
       const VK = {
         ready: false, cloudChecked: false,
         userId: _urlVkUserId, user: null,
         cloudState: _urlVkUserId ? `Подключение VK ID ${_urlVkUserId}...` : 'Локально (вне ВКонтакте)',
-        lastCloudSync: 0, _cloudTimer: null, _pendingData: null, _lastCloudChunks: {},
+        lastCloudSync: 0, _cloudTimer: null, _pendingData: null, _flushing: false, _lastChunks: {},
         getLocalKey() {
           return this.userId ? `moy_hutor_vk_${this.userId}` : SAVE_KEY;
         },
@@ -1441,7 +1558,6 @@
               await window.vkBridge.send('VKWebAppInit');
               this.ready = true;
               window.vkBridge.send('VKWebAppDisableSwipeBack').catch(() => {});
-              // Fetch authenticated VK user profile (id, name, avatar)
               try {
                 const u = await window.vkBridge.send('VKWebAppGetUserInfo');
                 if (u && u.id) {
@@ -1478,37 +1594,46 @@
           try { sessionStorage.setItem(key, str); return true; } catch (_) {}
           return false;
         },
-        _flushCloud(data) {
-          if (!this.ready || !window.vkBridge || !this.cloudChecked) return Promise.resolve(false);
-          if (this.userId) data.vkUserId = this.userId;
-          if (this.user && this.user.name) data.vkUserName = this.user.name;
-          const str = JSON.stringify(data);
-          this.lastCloudSync = Date.now();
-          const chunks = [];
-          for (let i = 0; i < CLOUD_KEY_COUNT; i++) {
-            chunks.push(str.slice(i * CLOUD_CHUNK_CHARS, (i + 1) * CLOUD_CHUNK_CHARS));
-          }
-          const reqs = [];
-          for (let i = 0; i < CLOUD_KEY_COUNT; i++) {
-            const val = chunks[i];
-            const prev = this._lastCloudChunks[i];
-            if (val !== prev && (val.length > 0 || (prev && prev.length > 0) || i < 2)) {
-              reqs.push(
-                window.vkBridge.send('VKWebAppStorageSet', { key: CLOUD_KEYS[i], value: val })
-                  .then(() => { this._lastCloudChunks[i] = val; })
-              );
+        async _flushCloud(data) {
+          if (!this.ready || !window.vkBridge || !this.cloudChecked) return false;
+          if (this._flushing) { this._pendingData = data; return false; }
+          this._flushing = true;
+          try {
+            if (this.userId) data.vkUserId = this.userId;
+            if (this.user && this.user.name) data.vkUserName = this.user.name;
+            const encoded = SaveCodec.encode(data);
+            this.lastCloudSync = Date.now();
+            const chunks = [];
+            for (let i = 0; i < CLOUD_V2_KEYS.length; i++) {
+              chunks.push(encoded.slice(i * CLOUD_V2_CHUNK, (i + 1) * CLOUD_V2_CHUNK));
             }
-          }
-          if (!reqs.length) {
-            this.cloudState = `Синхронизировано с VK ✓ • ${this._fmtTime()}`;
-            this.syncProfileUI();
-            return Promise.resolve(true);
-          }
-          return Promise.all(reqs).then(() => {
+            // Write sequentially (respects VK API 3 req/sec limit; normally just 1 single key!)
+            let sent = 0;
+            for (let i = 0; i < CLOUD_V2_KEYS.length; i++) {
+              const val = chunks[i];
+              const prev = this._lastChunks[i];
+              if (val !== prev && (val.length > 0 || (prev && prev.length > 0) || i === 0)) {
+                if (sent > 0) await new Promise(r => setTimeout(r, 380));
+                await window.vkBridge.send('VKWebAppStorageSet', { key: CLOUD_V2_KEYS[i], value: val });
+                this._lastChunks[i] = val;
+                sent++;
+              }
+            }
             this.cloudState = `Синхронизировано с VK ✓ • ${this._fmtTime()}`;
             this.syncProfileUI();
             return true;
-          }).catch(() => false);
+          } catch (err) {
+            const msg = (err && err.error_data && err.error_data.error_reason) || (err && err.message) || '';
+            this.cloudState = msg ? `Ошибка VK Cloud: ${String(msg).slice(0, 32)}` : 'Повтор синхронизации VK...';
+            this.syncProfileUI();
+            return false;
+          } finally {
+            this._flushing = false;
+            if (this._pendingData) {
+              const next = this._pendingData; this._pendingData = null;
+              setTimeout(() => this._flushCloud(next), 600);
+            }
+          }
         },
         save(data, forceCloud = false) {
           if (!data) return;
@@ -1523,7 +1648,7 @@
               return;
             }
             const now = Date.now();
-            if (forceCloud || now - this.lastCloudSync >= 2000) {
+            if (forceCloud || now - this.lastCloudSync >= 2200) {
               if (this._cloudTimer) { clearTimeout(this._cloudTimer); this._cloudTimer = null; }
               this._flushCloud(data);
             } else {
@@ -1535,7 +1660,7 @@
                     const d = this._pendingData; this._pendingData = null;
                     this._flushCloud(d);
                   }
-                }, 2100);
+                }, 2300);
               }
             }
           }
@@ -1550,25 +1675,44 @@
             if (onCloudLoaded) onCloudLoaded(cloudData);
             return 'loaded';
           }
-          await this._flushCloud(data);
-          return 'saved';
+          const ok = await this._flushCloud(data);
+          return ok ? 'saved' : 'error';
         },
         async loadCloud() {
           if (!this.ready || !window.vkBridge) return null;
           try {
-            const res = await window.vkBridge.send('VKWebAppStorageGet', { keys: CLOUD_KEYS });
-            if (res && Array.isArray(res.keys)) {
-              const map = Object.fromEntries(res.keys.map(x => [x.key, x.value || '']));
-              let raw = '';
-              for (let i = 0; i < CLOUD_KEY_COUNT; i++) {
-                const v = map[CLOUD_KEYS[i]] || '';
-                this._lastCloudChunks[i] = v;
-                raw += v;
+            // 1) Try new compressed atomic v2 keys first
+            const resV2 = await window.vkBridge.send('VKWebAppStorageGet', { keys: CLOUD_V2_KEYS });
+            if (resV2 && Array.isArray(resV2.keys)) {
+              const map = Object.fromEntries(resV2.keys.map(x => [x.key, x.value || '']));
+              let rawV2 = '';
+              for (let i = 0; i < CLOUD_V2_KEYS.length; i++) {
+                const v = map[CLOUD_V2_KEYS[i]] || '';
+                this._lastChunks[i] = v;
+                rawV2 += v;
               }
+              if (rawV2) {
+                const parsed = SaveCodec.decode(rawV2);
+                if (parsed && parsed.fields) {
+                  this.cloudState = `Загружено из профиля VK ✓ • ${this._fmtTime()}`;
+                  return parsed;
+                }
+              }
+            }
+          } catch (_) {}
+          try {
+            // 2) Fallback to legacy uncompressed keys (0..11) for backward compatibility
+            const resOld = await window.vkBridge.send('VKWebAppStorageGet', { keys: CLOUD_LEGACY_KEYS });
+            if (resOld && Array.isArray(resOld.keys)) {
+              const map = Object.fromEntries(resOld.keys.map(x => [x.key, x.value || '']));
+              let raw = '';
+              for (let i = 0; i < CLOUD_LEGACY_KEYS.length; i++) raw += (map[CLOUD_LEGACY_KEYS[i]] || '');
               if (raw && raw.startsWith('{')) {
                 const parsed = JSON.parse(raw);
-                this.cloudState = `Загружено из профиля VK ✓ • ${this._fmtTime()}`;
-                return parsed;
+                if (parsed && parsed.fields) {
+                  this.cloudState = `Загружено из профиля VK ✓ • ${this._fmtTime()}`;
+                  return parsed;
+                }
               }
             }
           } catch (_) {}
@@ -1581,8 +1725,7 @@
               try {
                 const raw = store();
                 if (!raw) continue;
-                const parsed = JSON.parse(raw);
-                // Prevent loading another VK user's legacy localStorage save
+                const parsed = SaveCodec.decode(raw);
                 if (k === SAVE_KEY && this.userId && parsed && parsed.vkUserId && String(parsed.vkUserId) !== this.userId) {
                   continue;
                 }
@@ -1958,7 +2101,7 @@
         { id: 'agronomy', icon: '🌿', name: 'Агрономия',    max: 10, desc: '+6% к скорости роста всех культур за ранг' },
         { id: 'trade',    icon: '💰', name: 'Торговля',     max: 10, desc: '+8% ко всему доходу фермы за ранг' },
         { id: 'stamina',  icon: '⚡', name: 'Выносливость', max: 10, desc: '+8 макс. энергии и +10% к скорости её восстановления' },
-        { id: 'luck',     icon: '🍀', name: 'Удача',        max: 10, desc: '+4% шанс двойного урожая (×2) и бонусного XP' }
+        { id: 'luck',     icon: '🍀', name: 'Удача',        max: 10, desc: '+2% шанс двойного урожая (×2) и бонусного XP' }
       ];
 
       const RPG_GEAR = [
@@ -2091,7 +2234,7 @@
           fieldSizes: { 0: 0, 1: 0, 2: 0, 3: 0 },
           activeField: 0, zones: [0], tutDone: false, tutBigV2Done: false, tutFullDone: false, tutIconStep: 0, tutSoldKiosk: false, tutShippedOrder: false, tutHouseRewarded: false,
           sfxVol: 80, bgmVol: 60,
-          claimedAch: [], lastSeenAt: 0,
+          claimedAch: [], lastSeenAt: 0, lastWheelSpinAt: 0,
           inv: {}, orders: [],
           stats: { cropsBuilt: 0, totalBuilt: 0, autoBuilt: 0, harvests: 0, upgrades: 0, totalEarned: 0, maxLvl: 1 }
         };
@@ -3686,6 +3829,89 @@
       env.add(boardSpr);
       const shopSpr = build3DKiosk();
       env.add(shopSpr);
+
+      // 3D Wooden Fairground Wheel of Fortune next to the Roadside Kiosk (clickable!)
+      function build3DFortuneWheel() {
+        const g = new THREE.Group();
+        const woodM = smat(0x7c4a21), darkWoodM = smat(0x522e12), goldM = smat(0xfacc15), redM = smat(0xdc2626), creamM = smat(0xfffbeb);
+
+        // Cobblestone base platform
+        const basePad = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.28, 0.24, 12), smat(0x9ca3af)));
+        basePad.position.y = 0.12; basePad.receiveShadow = true; basePad.castShadow = true; g.add(basePad);
+
+        // Carved wooden A-frame pedestal stand
+        [-0.78, 0.78].forEach(sx => {
+          const legF = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.95, 0.16), woodM));
+          legF.position.set(sx, 1.12, 0.22); legF.rotation.x = -0.14; legF.castShadow = true; g.add(legF);
+          const legB = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.95, 0.16), darkWoodM));
+          legB.position.set(sx, 1.12, -0.22); legB.rotation.x = 0.14; legB.castShadow = true; g.add(legB);
+        });
+        const crossBar = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.18, 0.22), darkWoodM));
+        crossBar.position.set(0, 0.45, 0); g.add(crossBar);
+        const topBeam = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.18, 0.26), woodM));
+        topBeam.position.set(0, 2.95, 0); topBeam.castShadow = true; g.add(topBeam);
+
+        // Festive mini striped awning canopy above the wheel
+        const awningColors = [redM, creamM, redM, creamM, redM];
+        for (let i = 0; i < 5; i++) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.1, 0.92), awningColors[i]);
+          strip.position.set((i - 2) * 0.41, 3.12, 0.04);
+          strip.rotation.x = 0.18; strip.castShadow = true; g.add(strip);
+        }
+        // Golden star finial on top
+        const starOrb = addOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), goldM));
+        starOrb.position.set(0, 3.38, 0); g.add(starOrb);
+
+        // Procedural 8-wedge Wheel CanvasTexture
+        const wc = document.createElement('canvas'); wc.width = wc.height = 256;
+        const wctx = wc.getContext('2d');
+        const wColors = ['#f59e0b','#0ea5e9','#10b981','#84cc16','#ea580c','#06b6d4','#8b5cf6','#e11d48'];
+        const wIcons = ['💰','⚡','⭐','🧺','💰','💎','⚡','👑'];
+        wctx.translate(128, 128);
+        for (let i = 0; i < 8; i++) {
+          const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2;
+          wctx.beginPath(); wctx.moveTo(0, 0); wctx.arc(0, 0, 118, a0, a1); wctx.closePath();
+          wctx.fillStyle = wColors[i]; wctx.fill();
+          wctx.lineWidth = 4; wctx.strokeStyle = '#fffbeb'; wctx.stroke();
+          wctx.save(); wctx.rotate((a0 + a1) / 2);
+          wctx.font = 'bold 28px sans-serif'; wctx.textAlign = 'center'; wctx.textBaseline = 'middle';
+          wctx.fillText(wIcons[i], 76, 0);
+          wctx.restore();
+        }
+        wctx.beginPath(); wctx.arc(0, 0, 118, 0, Math.PI * 2); wctx.lineWidth = 10; wctx.strokeStyle = '#b45309'; wctx.stroke();
+        const wheelTex = new THREE.CanvasTexture(wc);
+        wheelTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+        // Rotating wheel rotor group
+        const rotor = new THREE.Group();
+        rotor.position.set(0, 1.82, 0.16);
+        const faceMat = new THREE.MeshBasicMaterial({ map: wheelTex });
+        const rimMat = smat(0xb45309);
+        const wheelDisc = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.14, 20), [rimMat, faceMat, faceMat]));
+        wheelDisc.rotation.x = Math.PI / 2; wheelDisc.castShadow = true; rotor.add(wheelDisc);
+        // Golden hub cap + perimeter brass studs
+        const hub = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.22, 10), goldM));
+        hub.rotation.x = Math.PI / 2; rotor.add(hub);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const stud = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 5), goldM);
+          stud.position.set(Math.cos(a) * 0.94, Math.sin(a) * 0.94, 0.08);
+          rotor.add(stud);
+        }
+        g.add(rotor);
+
+        // Bright red top pointer flapper
+        const ptr = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 4), redM));
+        ptr.rotation.z = Math.PI;
+        ptr.position.set(0, 2.8, 0.22);
+        g.add(ptr);
+
+        g.userData.rotor = rotor;
+        return g;
+      }
+      const wheelSpr = build3DFortuneWheel();
+      tagClickable(wheelSpr, 'wheel');
+      env.add(wheelSpr);
       const archSpr = build3DEntranceArch();
       tagClickable(archSpr, 'arch');
       env.add(archSpr);
@@ -3937,6 +4163,7 @@
           }
         }
         spots.forEach(([tx, tz, isClearable], idx) => {
+          if (Math.hypot(tx - (-9.15), tz - (hh + 5.35)) < 3.0) return;
           const sc = 0.86 + hash(idx * 11.7) * 0.36;
           const m = idx % 7;
           const tree = (m === 0 || m === 3)
@@ -4101,6 +4328,8 @@
         if (truckAnimPhase === 0) truckSpr.position.set(truckBaseX, -0.28, truckBaseZ);
         boardSpr.position.set(3.8, -0.28, h/2 + 4.65);
         shopSpr.position.set(-5.6, -0.26, h/2 + 5.15);
+        wheelSpr.position.set(-9.15, -0.28, h/2 + 5.35);
+        wheelSpr.rotation.y = 0.26;
         archSpr.position.set(-0.9, -0.28, h/2 + 4.85);
         rebuildSurroundingForest();
         gridPlane.scale.set(w, h, 1);
@@ -8318,10 +8547,10 @@
         const perkEl = document.getElementById('prodCoopPerk');
         if (tile.type === 'coop') {
           perkEl.classList.remove('hidden');
-          perkEl.innerHTML = '🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">25%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">12.5%</b> получить <b>×3 🥚</b> сразу!';
+          perkEl.innerHTML = '🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">12.5%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">6.25%</b> получить <b>×3 🥚</b> сразу!';
         } else if (tile.type === 'pigsty') {
           perkEl.classList.remove('hidden');
-          perkEl.innerHTML = '🐷 <b>Трюфельный нюх:</b> при сборе есть шанс <b class="text-emerald-700">40%</b> выкопать <b>×2 🍄</b> и <b class="text-amber-700">15%</b> выкопать <b>×3 🍄</b>! Корми картофелем 🥔 для ускорения.';
+          perkEl.innerHTML = '🐷 <b>Трюфельный нюх:</b> при сборе есть шанс <b class="text-emerald-700">10%</b> выкопать <b>×2 🍄</b> и <b class="text-amber-700">3.75%</b> выкопать <b>×3 🍄</b>! Корми картофелем 🥔 для ускорения.';
         } else {
           perkEl.classList.add('hidden');
         }
@@ -8425,7 +8654,7 @@
         const tiles = S.fields[fieldId], tile = tiles && tiles[key]; if (!tile) return false;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type)), def = ITEM_MAP[tile.type];
         const isVis = fieldId === S.activeField;
-        const luckChance = (S.skills.luck || 0) * 0.04;
+        const luckChance = (S.skills.luck || 0) * 0.02;
 
         if (isCrop(tile.type) && tile.prog >= 1) {
           if (siloTotal() >= siloCapacity()) {
@@ -8436,7 +8665,7 @@
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
           const cropRoll = Math.random();
-          const dropMult = cropRoll < 0.125 ? 3 : (cropRoll < 0.375 ? 2 : 1);
+          const dropMult = cropRoll < 0.0625 ? 3 : (cropRoll < 0.1875 ? 2 : 1);
           const qty = Math.max(1, Math.round(cropYieldMult(tile.lvl)) * dropMult + (isCrit ? 1 : 0) + evBonus);
           const harvestedType = tile.type;
           const added = addGood(harvestedType, qty);
@@ -8473,13 +8702,13 @@
             let bonusLabel = '';
             if (tile.type === 'coop') {
               const eggRoll = Math.random();
-              if (eggRoll < 0.125) { pQty = 3; bonusLabel = ' ТРОЙНОЙ СБОР!'; }
-              else if (eggRoll < 0.375) { pQty = 2; bonusLabel = ' ДВОЙНОЙ СБОР!'; }
+              if (eggRoll < 0.0625) { pQty = 3; bonusLabel = ' ТРОЙНОЙ СБОР!'; }
+              else if (eggRoll < 0.1875) { pQty = 2; bonusLabel = ' ДВОЙНОЙ СБОР!'; }
               else { pQty = 1; }
             } else if (tile.type === 'pigsty') {
               const trRoll = Math.random();
-              if (trRoll < 0.075) { pQty = 3; bonusLabel = ' ТРОЙНОЙ ТРЮФЕЛЬ!'; }
-              else if (trRoll < 0.275) { pQty = 2; bonusLabel = ' ДВОЙНОЙ ТРЮФЕЛЬ!'; }
+              if (trRoll < 0.0375) { pQty = 3; bonusLabel = ' ТРОЙНОЙ ТРЮФЕЛЬ!'; }
+              else if (trRoll < 0.1375) { pQty = 2; bonusLabel = ' ДВОЙНОЙ ТРЮФЕЛЬ!'; }
               else { pQty = 1; }
             }
             const added = addGood(prodId, pQty);
@@ -9065,6 +9294,10 @@
             labelEls[k].remove(); delete labelEls[k];
           }
         }
+        // Floating badge above the 3D Wheel of Fortune next to the Kiosk
+        if (typeof wheelSpr !== 'undefined' && typeof updateWheelWorldBadge === 'function') {
+          updateWheelWorldBadge();
+        }
         const mult = incomeMult(S.activeField, false);
         for (const k in tiles) {
           const tile = tiles[k];
@@ -9472,6 +9705,7 @@
                 else if (kind === 'barn') { renderBarnModal(); document.getElementById('barnModal').classList.remove('hidden'); }
                 else if (kind === 'arch') { openRenameFarmModal(); }
                 else if (kind === 'boat') { document.getElementById('boatModal').classList.remove('hidden'); }
+                else if (kind === 'wheel') { openWheelModal(); }
               } else if (gRes) {
                 onTileTap(gRes.tile, tapX, tapY);
               } else {
@@ -9859,6 +10093,280 @@
       ['btnCloseBoat', 'btnBoatOk'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', () => document.getElementById('boatModal').classList.add('hidden'));
+
+      // ============================================================
+      // WHEEL OF FORTUNE (Next to Kiosk • 8 Weighted Prizes • 24h Cooldown)
+      // ============================================================
+      const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+      const WHEEL_PRIZES = [
+        { id: 'coins_sm',  emoji: '💰', short: 'Монеты',   color: '#f59e0b', weight: 24,
+          label: () => `+${120 + (S.level || 1) * 30}$`,
+          grant: () => { const a = 120 + (S.level || 1) * 30; S.gold += a; S.stats.earned += a; return `+${a}$ в казну хутора!`; } },
+        { id: 'energy_sm', emoji: '⚡', short: '+25⚡',    color: '#0ea5e9', weight: 20,
+          label: () => '+25⚡ энергии',
+          grant: () => { S.energy = Math.min(maxEnergy() + 25, S.energy + 25); return '+25⚡ энергии для работ на ферме!'; } },
+        { id: 'xp_boost',  emoji: '⭐', short: 'Опыт',     color: '#10b981', weight: 18,
+          label: () => `+${90 + (S.level || 1) * 25} XP`,
+          grant: () => { const x = 90 + (S.level || 1) * 25; addXp(x); return `+${x} XP к уровню фермера!`; } },
+        { id: 'crop_pack', emoji: '🧺', short: 'Урожай×6', color: '#84cc16', weight: 14,
+          label: () => '+6 шт. урожая',
+          grant: () => {
+            const unlocked = ITEMS.filter(it => it.cat === 'crops' && (it.reqLvl || 1) <= (S.level || 1));
+            const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || ITEMS.find(it => it.id === 'wheat');
+            if (!S.silo) S.silo = {};
+            S.silo[pick.id] = (S.silo[pick.id] || 0) + 6;
+            return `${pick.emoji} ${pick.name} ×6 отправлены на склад!`;
+          } },
+        { id: 'coins_lg',  emoji: '💰', short: 'Куш!',     color: '#ea580c', weight: 10,
+          label: () => `+${350 + (S.level || 1) * 60}$`,
+          grant: () => { const a = 350 + (S.level || 1) * 60; S.gold += a; S.stats.earned += a; return `Крупный куш: +${a}$!`; } },
+        { id: 'gems_sm',   emoji: '💎', short: '+3💎',     color: '#06b6d4', weight: 7,
+          label: () => '+3 💎 алмаза',
+          grant: () => { S.gems += 3; return '+3 💎 алмаза на счёт!'; } },
+        { id: 'energy_lg', emoji: '⚡', short: '+60⚡',    color: '#8b5cf6', weight: 5,
+          label: () => '+60⚡ энергии',
+          grant: () => { S.energy = Math.min(maxEnergy() + 60, S.energy + 60); return 'Мощный заряд: +60⚡ энергии!'; } },
+        { id: 'jackpot',   emoji: '👑', short: 'ДЖЕКПОТ',  color: '#e11d48', weight: 2,
+          label: () => `+10💎 и +${600 + (S.level || 1) * 100}$`,
+          grant: () => {
+            const a = 600 + (S.level || 1) * 100;
+            S.gems += 10; S.gold += a; S.stats.earned += a;
+            return `👑 ДЖЕКПОТ ХУТОРА: +10 💎 и +${a}$!`;
+          } }
+      ];
+
+      let wheelAngle = 0; // radians, 0 = sector 0 starts at 0 rad; top pointer is at -PI/2
+      let wheelSpinning = false;
+      let wheelCdTimer = null;
+      let wheelBadgeEl = null;
+
+      function wheelRemainingMs() {
+        return Math.max(0, WHEEL_COOLDOWN_MS - (Date.now() - (S.lastWheelSpinAt || 0)));
+      }
+      function isWheelReady() {
+        return wheelRemainingMs() <= 0;
+      }
+      function fmtWheelCountdown(ms) {
+        const tot = Math.max(0, Math.ceil(ms / 1000));
+        const hh = String(Math.floor(tot / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((tot % 3600) / 60)).padStart(2, '0');
+        const ss = String(tot % 60).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function updateWheelWorldBadge() {
+        if (typeof wheelSpr === 'undefined' || !labelsLayer) return;
+        if (!wheelBadgeEl) {
+          wheelBadgeEl = document.createElement('div');
+          wheelBadgeEl.className = 'world-bubble';
+          wheelBadgeEl.addEventListener('pointerdown', ev => ev.stopPropagation());
+          wheelBadgeEl.addEventListener('click', ev => {
+            ev.stopPropagation();
+            spawnTapRipple(ev.clientX, ev.clientY);
+            SFX.ui(); closeAllPopups(); openWheelModal();
+          });
+          labelsLayer.appendChild(wheelBadgeEl);
+        }
+        const pt = project(wheelSpr.position.x, wheelSpr.position.y + 3.85, wheelSpr.position.z);
+        if (wheelBadgeEl._lx === undefined || Math.abs(pt.x - wheelBadgeEl._lx) > 0.45 || Math.abs(pt.y - wheelBadgeEl._ly) > 0.45) {
+          wheelBadgeEl._lx = pt.x; wheelBadgeEl._ly = pt.y;
+          wheelBadgeEl.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        }
+        const ready = isWheelReady();
+        const remMin = ready ? 0 : Math.ceil(wheelRemainingMs() / 60000);
+        const sig = ready ? 'ready' : `cd:${Math.floor(remMin / 60)}:${remMin % 60}`;
+        if (wheelBadgeEl._sig !== sig) {
+          wheelBadgeEl._sig = sig;
+          if (ready) {
+            wheelBadgeEl.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-[#7c2d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">🎡 Фортуна! 🎁</div>`;
+          } else {
+            const hh = Math.floor(remMin / 60), mm = remMin % 60;
+            wheelBadgeEl.innerHTML = `<div class="bg-[#291608]/82 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-amber-100 whitespace-nowrap cursor-pointer">🎡 ${hh}ч ${String(mm).padStart(2, '0')}м</div>`;
+          }
+        }
+      }
+
+      function drawWheelCanvas(ang) {
+        const cvs = document.getElementById('wheelCanvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+        const W = cvs.width, H = cvs.height, cx = W / 2, cy = H / 2, R = W / 2 - 10;
+        ctx.clearRect(0, 0, W, H);
+
+        // Outer wooden/gold bezel
+        ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2);
+        const bezelG = ctx.createLinearGradient(0, 0, W, H);
+        bezelG.addColorStop(0, '#fde047'); bezelG.addColorStop(0.5, '#d97706'); bezelG.addColorStop(1, '#92400e');
+        ctx.fillStyle = bezelG; ctx.fill();
+
+        const n = WHEEL_PRIZES.length;
+        const slice = (Math.PI * 2) / n;
+        for (let i = 0; i < n; i++) {
+          const p = WHEEL_PRIZES[i];
+          const a0 = ang + i * slice;
+          const a1 = a0 + slice;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R - 3, a0, a1); ctx.closePath();
+          ctx.fillStyle = p.color; ctx.fill();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = '#fffbeb'; ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(a0 + slice / 2);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '26px sans-serif';
+          ctx.fillText(p.emoji, R * 0.68, -6);
+          ctx.font = '900 12px Nunito, system-ui, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 3;
+          ctx.strokeText(p.short, R * 0.62, 16);
+          ctx.fillText(p.short, R * 0.62, 16);
+          ctx.restore();
+        }
+
+        // Brass perimeter pegs
+        for (let i = 0; i < n; i++) {
+          const a = ang + i * slice;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * (R + 1), cy + Math.sin(a) * (R + 1), 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#fef9c3'; ctx.fill();
+          ctx.lineWidth = 1.5; ctx.strokeStyle = '#78350f'; ctx.stroke();
+        }
+
+        // Golden center hub
+        ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+        const hubG = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 26);
+        hubG.addColorStop(0, '#fef08a'); hubG.addColorStop(1, '#b45309');
+        ctx.fillStyle = hubG; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#fffbeb'; ctx.stroke();
+        ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🍀', cx, cy + 1);
+      }
+
+      function renderWheelModalUI() {
+        drawWheelCanvas(wheelAngle);
+        const btn = document.getElementById('btnSpinWheel');
+        const sub = document.getElementById('wheelSubText');
+        const grid = document.getElementById('wheelOddsGrid');
+        if (grid) {
+          grid.innerHTML = WHEEL_PRIZES.map(p => `
+            <div class="flex items-center justify-between gap-1 bg-amber-50/90 border border-amber-200/90 rounded-xl px-2 py-1">
+              <span class="font-extrabold text-[#451a03] truncate">${p.emoji} ${p.label()}</span>
+              <span class="font-black text-[10px] text-amber-800 bg-amber-200/80 px-1.5 py-0.5 rounded-md shrink-0 tabular-nums">${p.weight}%</span>
+            </div>
+          `).join('');
+        }
+        const rem = wheelRemainingMs();
+        if (wheelSpinning) {
+          btn.disabled = true;
+          btn.className = 'w-full cartoon-btn py-3 rounded-2xl font-black text-sm sm:text-base bg-amber-400 text-amber-950 border-2 border-amber-200 opacity-90 cursor-wait';
+          btn.textContent = '🎡 Вращается... Удачи!';
+        } else if (rem <= 0) {
+          btn.disabled = false;
+          btn.className = 'w-full cartoon-btn py-3 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-b from-emerald-400 to-green-600 text-white border-2 border-emerald-200 shadow-[0_4px_0_#14532d] cursor-pointer';
+          btn.textContent = '🎡 Крутить бесплатно!';
+          if (sub) sub.textContent = 'Бесплатное вращение доступно сейчас!';
+        } else {
+          btn.disabled = true;
+          btn.className = 'w-full glass-card py-3 rounded-2xl font-black text-sm bg-amber-100/90 text-amber-900 border-2 border-amber-300/80 tabular-nums cursor-not-allowed';
+          btn.textContent = `⏳ Доступно через ${fmtWheelCountdown(rem)}`;
+          if (sub) sub.textContent = 'Следующее вращение через ' + fmtWheelCountdown(rem);
+        }
+      }
+
+      function openWheelModal() {
+        document.getElementById('wheelResultBox').classList.add('hidden');
+        document.getElementById('wheelModal').classList.remove('hidden');
+        renderWheelModalUI();
+        if (wheelCdTimer) clearInterval(wheelCdTimer);
+        wheelCdTimer = setInterval(() => {
+          if (document.getElementById('wheelModal').classList.contains('hidden')) {
+            clearInterval(wheelCdTimer); wheelCdTimer = null; return;
+          }
+          if (!wheelSpinning) renderWheelModalUI();
+        }, 1000);
+      }
+
+      function closeWheelModal() {
+        if (wheelSpinning) return;
+        document.getElementById('wheelModal').classList.add('hidden');
+        if (wheelCdTimer) { clearInterval(wheelCdTimer); wheelCdTimer = null; }
+      }
+
+      function pickWeightedWheelIndex() {
+        const total = WHEEL_PRIZES.reduce((s, p) => s + p.weight, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < WHEEL_PRIZES.length; i++) {
+          r -= WHEEL_PRIZES[i].weight;
+          if (r <= 0) return i;
+        }
+        return 0;
+      }
+
+      document.getElementById('btnCloseWheel').addEventListener('click', closeWheelModal);
+      document.getElementById('wheelModal').addEventListener('click', e => {
+        if (e.target.id === 'wheelModal') closeWheelModal();
+      });
+
+      document.getElementById('btnSpinWheel').addEventListener('click', () => {
+        if (wheelSpinning || !isWheelReady()) return;
+        wheelSpinning = true;
+        S.lastWheelSpinAt = Date.now();
+        save(); // Lock 24h cooldown immediately
+        document.getElementById('wheelResultBox').classList.add('hidden');
+        renderWheelModalUI();
+
+        const winIdx = pickWeightedWheelIndex();
+        const n = WHEEL_PRIZES.length;
+        const slice = (Math.PI * 2) / n;
+        // Top pointer is at -PI/2; we want sector winIdx center (ang + (winIdx + 0.5)*slice) == -PI/2 (mod 2PI)
+        const jitter = (Math.random() - 0.5) * slice * 0.55;
+        const targetMod = ((-Math.PI / 2 - (winIdx + 0.5) * slice + jitter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const startAng = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let delta = targetMod - startAng;
+        if (delta <= 0) delta += Math.PI * 2;
+        const totalSpin = delta + (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+
+        const durMs = 4200;
+        const tStart = performance.now();
+        let lastSectorTick = Math.floor(startAng / slice);
+
+        function stepSpin(now) {
+          const t = Math.min(1, (now - tStart) / durMs);
+          // Smooth quartic ease-out for thrilling slow-down
+          const ease = 1 - Math.pow(1 - t, 4);
+          wheelAngle = startAng + totalSpin * ease;
+          drawWheelCanvas(wheelAngle);
+          if (typeof wheelSpr !== 'undefined' && wheelSpr.userData.rotor) {
+            wheelSpr.userData.rotor.rotation.z = -wheelAngle;
+          }
+          const curSectorTick = Math.floor(wheelAngle / slice);
+          if (curSectorTick !== lastSectorTick) {
+            lastSectorTick = curSectorTick;
+            SFX.ui();
+          }
+          if (t < 1) {
+            requestAnimationFrame(stepSpin);
+          } else {
+            wheelSpinning = false;
+            const prize = WHEEL_PRIZES[winIdx];
+            const msg = prize.grant();
+            save();
+            if (prize.id === 'jackpot' || prize.id === 'gems_sm') SFX.gem();
+            else SFX.fanfare();
+            if (typeof wheelSpr !== 'undefined') {
+              spawnBurst(wheelSpr.position.x, wheelSpr.position.y + 2.2, wheelSpr.position.z, 0xfde047, 18);
+            }
+            const rBox = document.getElementById('wheelResultBox');
+            document.getElementById('wheelResultTitle').textContent = `${prize.emoji} Выпал приз: ${prize.short}!`;
+            document.getElementById('wheelResultDesc').textContent = msg;
+            rBox.classList.remove('hidden');
+            toast(`🎡 Колесо фортуны: ${msg}`);
+            renderWheelModalUI();
+            updateWheelWorldBadge();
+          }
+        }
+        requestAnimationFrame(stepSpin);
+      });
       });
       document.getElementById('btnCloseEvents').addEventListener('click', () => {
         document.getElementById('eventsModal').classList.add('hidden');
@@ -10158,8 +10666,43 @@
         });
         if (res === 'loaded') toast('☁️ Загружен более свежий прогресс из профиля ВКонтакте!');
         else if (res === 'saved') toast(VK.user ? `☁️ Прогресс синхронизирован с профилем ${VK.user.name}!` : '☁️ Прогресс синхронизирован с профилем ВКонтакте!');
+        else if (res === 'error') toast('⚠️ Не удалось связаться с VK Cloud — попробуй ещё раз через пару секунд');
         else toast('💾 Сохранено локально (в приложении ВКонтакте включится синхронизация с профилем)');
         renderSettingsModal();
+      });
+      document.getElementById('btnExportSave').addEventListener('click', async () => {
+        SFX.ui();
+        const code = SaveCodec.encode(S);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+            toast('📋 Код сохранения скопирован! Сохрани его в заметки как резервную копию');
+            return;
+          }
+        } catch (_) {}
+        window.prompt('Скопируй этот код сохранения:', code);
+      });
+      document.getElementById('btnImportSave').addEventListener('click', () => {
+        SFX.ui();
+        const raw = window.prompt('Вставь код сохранения (начинается с LZ1: или {):');
+        if (!raw || !raw.trim()) return;
+        try {
+          const parsed = SaveCodec.decode(raw.trim());
+          if (!parsed || !parsed.fields) throw new Error('bad');
+          S = Object.assign(defaultState(), parsed);
+          hasLocalSave = true;
+          if (typeof updateArchSignTexture === 'function') updateArchSignTexture(S.farmName);
+          applyAudioSettings();
+          syncDailyAndOffline();
+          loadActiveField();
+          updateHUD();
+          VK.save(S, true);
+          document.getElementById('settingsModal').classList.add('hidden');
+          toast('✅ Прогресс восстановлен из кода и отправлен в VK Cloud!');
+        } catch (_) {
+          SFX.err();
+          toast('⚠️ Неверный код сохранения — проверь, что скопирован целиком');
+        }
       });
       document.getElementById('btnBackToMenu').addEventListener('click', () => {
         document.getElementById('settingsModal').classList.add('hidden');
@@ -10637,6 +11180,9 @@
           if (p.life <= 0) { scene.remove(p.mesh); particles3D.splice(i, 1); }
         }
 
+        if (typeof wheelSpr !== 'undefined' && wheelSpr.userData.rotor && typeof isWheelReady === 'function') {
+          if (isWheelReady()) wheelSpr.userData.rotor.rotation.z -= dt * 0.85;
+        }
         animate._lblTick = (animate._lblTick || 0) + 1;
         if ((animate._lblTick % (isMobileInit ? 18 : 10)) === 0) {
           renderer.shadowMap.needsUpdate = true;
