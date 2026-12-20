@@ -1802,232 +1802,409 @@
       };
 
       // ============================================================
-      // 2. REALISTIC FOLEY SFX + COZY PASTORAL BACKGROUND MUSIC (WEB AUDIO)
+      // 2. REALISTIC ACOUSTIC FOLEY ENGINE + COZY PASTORAL BACKGROUND MUSIC (WEB AUDIO)
       // ============================================================
       const SFX = {
-        ctx: null, noiseBuf: null, muted: false, volume: 0.8,
+        ctx: null, whiteBuf: null, pinkBuf: null, brownBuf: null, noiseBuf: null,
+        master: null, reverb: null, reverbGain: null, muted: false, volume: 0.8,
         unlock() {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) this.ctx = new AC();
           }
-          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-          if (this.ctx && !this.noiseBuf) {
-            const len = Math.floor(this.ctx.sampleRate * 0.6);
-            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-            const data = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-            this.noiseBuf = buf;
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          if (!this.master) {
+            const ctx = this.ctx, sr = ctx.sampleRate;
+            // Warm acoustic master bus: gentle lowpass air-shaping + soft compressor + subtle outdoor/wood reverb
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-14, ctx.currentTime);
+            comp.knee.setValueAtTime(18, ctx.currentTime);
+            comp.ratio.setValueAtTime(3.2, ctx.currentTime);
+            comp.attack.setValueAtTime(0.004, ctx.currentTime);
+            comp.release.setValueAtTime(0.14, ctx.currentTime);
+
+            const air = ctx.createBiquadFilter();
+            air.type = 'lowpass';
+            air.frequency.setValueAtTime(9800, ctx.currentTime);
+            air.Q.setValueAtTime(0.55, ctx.currentTime);
+
+            const dry = ctx.createGain();
+            dry.gain.setValueAtTime(1.0, ctx.currentTime);
+            dry.connect(air);
+            air.connect(comp);
+            comp.connect(ctx.destination);
+            this.master = dry;
+
+            // Subtle natural outdoor/barn short room impulse response (0.22s)
+            try {
+              const irLen = Math.floor(sr * 0.22);
+              const ir = ctx.createBuffer(2, irLen, sr);
+              for (let ch = 0; ch < 2; ch++) {
+                const d = ir.getChannelData(ch);
+                let lp = 0;
+                for (let i = 0; i < irLen; i++) {
+                  const env = Math.pow(1 - i / irLen, 2.6);
+                  const w = (Math.random() * 2 - 1) * env;
+                  lp = lp * 0.55 + w * 0.45;
+                  d[i] = lp * 0.6;
+                }
+              }
+              const conv = ctx.createConvolver();
+              conv.buffer = ir;
+              const wet = ctx.createGain();
+              wet.gain.setValueAtTime(0.18, ctx.currentTime);
+              dry.connect(conv);
+              conv.connect(wet);
+              wet.connect(comp);
+              this.reverb = conv;
+              this.reverbGain = wet;
+            } catch (e) {}
+
+            // Precompute 3 realistic noise textures: white (crisp), pink (organic 1/f), brown (earthy 1/f^2)
+            const len = Math.floor(sr * 1.4);
+            const wBuf = ctx.createBuffer(1, len, sr);
+            const pBuf = ctx.createBuffer(1, len, sr);
+            const bBuf = ctx.createBuffer(1, len, sr);
+            const wd = wBuf.getChannelData(0), pd = pBuf.getChannelData(0), bd = bBuf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, lastB = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              wd[i] = white;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              pd[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.14));
+              b6 = white * 0.115926;
+              lastB = (lastB + 0.03 * white) / 1.03;
+              bd[i] = Math.max(-1, Math.min(1, lastB * 3.4));
+            }
+            this.whiteBuf = wBuf;
+            this.pinkBuf = pBuf;
+            this.brownBuf = bBuf;
+            this.noiseBuf = wBuf;
           }
         },
-        toneAt(f1, f2, dur, delay = 0, type = 'sine', vol = 0.09) {
+        // Natural micro-variation so repeated foley never sounds robotic
+        jit(val, pct = 0.05) { return val * (1 + (Math.random() * 2 - 1) * pct); },
+        // Filtered acoustic tone with natural attack/decay & optional lowpass warmth
+        toneAt(f1, f2, dur, delay = 0, type = 'sine', vol = 0.09, lpFreq = 0) {
           if (this.muted || this.volume <= 0) return;
-          this.unlock(); if (!this.ctx) return;
+          this.unlock(); if (!this.ctx || !this.master) return;
           const v = Math.max(0.0002, vol * this.volume);
           const t0 = this.ctx.currentTime + delay;
           const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = type; o.frequency.setValueAtTime(f1, t0);
-          if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
+          o.type = type;
+          o.frequency.setValueAtTime(Math.max(25, f1), t0);
+          if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t0 + dur);
           g.gain.setValueAtTime(0.0001, t0);
-          g.gain.linearRampToValueAtTime(v, t0 + Math.min(0.012, dur * 0.25));
+          g.gain.linearRampToValueAtTime(v, t0 + Math.min(0.008, dur * 0.18));
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          o.connect(g); g.connect(this.ctx.destination);
-          o.start(t0); o.stop(t0 + dur + 0.02);
+          if (lpFreq > 0) {
+            const lp = this.ctx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.setValueAtTime(lpFreq, t0);
+            o.connect(lp); lp.connect(g);
+          } else {
+            o.connect(g);
+          }
+          g.connect(this.master);
+          o.start(t0); o.stop(t0 + dur + 0.025);
         },
-        noiseAt(dur, delay, filterType, fStart, fEnd, q = 1.5, vol = 0.12) {
+        // Organic filtered noise burst (supports 'white', 'pink', 'brown' + random buffer offset)
+        noiseAt(dur, delay, filterType, fStart, fEnd, q = 1.4, vol = 0.12, color = 'pink') {
           if (this.muted || this.volume <= 0) return;
-          this.unlock(); if (!this.ctx || !this.noiseBuf) return;
+          this.unlock(); if (!this.ctx || !this.master) return;
+          const buf = color === 'brown' ? this.brownBuf : (color === 'white' ? this.whiteBuf : this.pinkBuf);
+          if (!buf) return;
           const v = Math.max(0.0002, vol * this.volume);
           const t0 = this.ctx.currentTime + delay;
-          const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf;
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
           const flt = this.ctx.createBiquadFilter(); flt.type = filterType;
-          flt.frequency.setValueAtTime(fStart, t0);
-          if (fEnd !== fStart) flt.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t0 + dur);
+          flt.frequency.setValueAtTime(Math.max(30, fStart), t0);
+          if (fEnd !== fStart) flt.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd), t0 + dur);
           flt.Q.setValueAtTime(q, t0);
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.0001, t0);
-          g.gain.linearRampToValueAtTime(v, t0 + Math.min(0.015, dur * 0.2));
+          g.gain.linearRampToValueAtTime(v, t0 + Math.min(0.012, dur * 0.22));
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
-          src.start(t0); src.stop(t0 + dur + 0.02);
+          src.connect(flt); flt.connect(g); g.connect(this.master);
+          const offset = Math.random() * Math.max(0.05, buf.duration - dur - 0.08);
+          src.start(t0, offset, dur + 0.03);
         },
-        // Planting seeds: soft trowel thump + earthy soil rustle
+        // Physical acoustic pluck (warm wooden harp / marimba / acoustic string with damped overtones)
+        pluckAt(freq, dur = 0.34, delay = 0, vol = 0.10) {
+          if (this.muted || this.volume <= 0) return;
+          this.unlock(); if (!this.ctx || !this.master) return;
+          const f = this.jit(freq, 0.004);
+          this.toneAt(f, f * 0.998, dur, delay, 'sine', vol);
+          this.toneAt(f * 2, f * 1.996, dur * 0.55, delay, 'triangle', vol * 0.36, f * 5.5);
+          this.toneAt(f * 3, f * 2.994, dur * 0.25, delay, 'sine', vol * 0.14);
+          this.noiseAt(0.016, delay, 'bandpass', Math.min(6000, f * 3.2), Math.min(4000, f * 1.8), 2.4, vol * 0.35, 'pink');
+        },
+        // Realistic metallic resonator (inharmonic partials + crisp striker transient)
+        metalAt(baseFreq, partials, dur, delay = 0, vol = 0.085) {
+          if (this.muted || this.volume <= 0) return;
+          this.unlock(); if (!this.ctx || !this.master) return;
+          const f0 = this.jit(baseFreq, 0.025);
+          this.noiseAt(0.012, delay, 'bandpass', Math.min(9000, f0 * 2.8), Math.min(6000, f0 * 1.6), 3.2, vol * 0.55, 'white');
+          for (let i = 0; i < partials.length; i++) {
+            const [ratio, amp, dMul] = partials[i];
+            this.toneAt(f0 * ratio, f0 * ratio * 0.996, dur * dMul, delay, 'sine', vol * amp);
+          }
+        },
+        // Realistic vocal-tract formant synthesizer for farm animals (glottal pulse + dual/triple formants)
+        formantVoice(fStart, fMid, fEnd, dur, delay, formants, vol = 0.12, vibHz = 0, vibDepth = 0, breathVol = 0.04) {
+          if (this.muted || this.volume <= 0) return;
+          this.unlock(); if (!this.ctx || !this.master) return;
+          const ctx = this.ctx, t0 = ctx.currentTime + delay;
+          const v = Math.max(0.0002, vol * this.volume);
+          const src = ctx.createOscillator();
+          src.type = 'sawtooth';
+          src.frequency.setValueAtTime(fStart, t0);
+          src.frequency.exponentialRampToValueAtTime(Math.max(40, fMid), t0 + dur * 0.42);
+          src.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t0 + dur);
+          if (vibHz > 0 && vibDepth > 0) {
+            const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+            lfo.frequency.setValueAtTime(vibHz, t0);
+            lfoG.gain.setValueAtTime(vibDepth, t0);
+            lfo.connect(lfoG); lfoG.connect(src.frequency);
+            lfo.start(t0); lfo.stop(t0 + dur + 0.04);
+          }
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t0);
+          env.gain.linearRampToValueAtTime(v, t0 + Math.min(0.025, dur * 0.22));
+          env.gain.setValueAtTime(v * 0.85, t0 + dur * 0.65);
+          env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          for (let i = 0; i < formants.length; i++) {
+            const [ff, fq, fg] = formants[i];
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(ff, t0);
+            bp.Q.setValueAtTime(fq, t0);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(fg, t0);
+            src.connect(bp); bp.connect(g); g.connect(env);
+          }
+          env.connect(this.master);
+          src.start(t0); src.stop(t0 + dur + 0.04);
+          if (breathVol > 0) {
+            this.noiseAt(dur * 0.85, delay + 0.01, 'bandpass', formants[0][0] * 1.4, formants[0][0] * 0.9, 2.2, breathVol, 'pink');
+          }
+        },
+        // Minnaert realistic water bubble drop (rapid upward chirp)
+        bubbleAt(f1, f2, dur = 0.048, delay = 0, vol = 0.065) {
+          this.toneAt(this.jit(f1, 0.08), this.jit(f2, 0.08), dur, delay, 'sine', vol);
+        },
+
+        // --- CORE FARM FOLEY SOUNDS ---
+        // Digging / planting seeds: spade thud into damp loam + crumbling soil granules
         dig() {
-          this.toneAt(105, 48, 0.11, 0, 'sine', 0.14);
-          this.noiseAt(0.14, 0.01, 'bandpass', 620, 260, 1.3, 0.15);
-          this.noiseAt(0.09, 0.09, 'bandpass', 900, 420, 1.8, 0.08);
+          this.toneAt(this.jit(96, 0.08), this.jit(42, 0.08), 0.11, 0, 'sine', 0.16);
+          this.noiseAt(0.11, 0.004, 'lowpass', 480, 170, 0.9, 0.18, 'brown');
+          this.noiseAt(0.14, 0.022, 'bandpass', this.jit(920, 0.1), 380, 1.5, 0.14, 'pink');
+          this.noiseAt(0.07, 0.095, 'bandpass', this.jit(1450, 0.1), 620, 1.9, 0.09, 'white');
         },
-        // Harvesting crops: crisp leafy rustle + organic stem pluck + gentle coin clink
+        // Harvesting crops: crisp organic stem snap + lush foliage rustle + gentle coin clink
         harvest() {
-          this.noiseAt(0.13, 0, 'highpass', 2100, 1400, 0.9, 0.11);
-          this.toneAt(310, 520, 0.06, 0.02, 'triangle', 0.07);
-          this.coin(0.06);
+          this.noiseAt(0.028, 0, 'bandpass', this.jit(2100, 0.08), 1150, 2.8, 0.14, 'white');
+          this.noiseAt(0.15, 0.014, 'bandpass', this.jit(1650, 0.08), 760, 1.1, 0.15, 'pink');
+          this.toneAt(this.jit(230, 0.06), this.jit(380, 0.06), 0.048, 0.012, 'sine', 0.065);
+          this.coin(0.07);
         },
-        // Constructing wooden/stone buildings: two realistic hammer knocks + warm settle
+        // Constructing wooden buildings: two realistic hammer strikes on solid timber + board settle
         buildWood() {
-          [0, 0.12].forEach((d, idx) => {
-            this.toneAt(idx === 0 ? 155 : 175, 68, 0.075, d, 'triangle', 0.15);
-            this.noiseAt(0.045, d, 'bandpass', 1100, 480, 2.2, 0.14);
+          [0, 0.135].forEach((d, idx) => {
+            const p = idx === 0 ? 1.0 : 1.12;
+            this.noiseAt(0.018, d, 'bandpass', 2400 * p, 900, 2.4, 0.18, 'white');
+            this.toneAt(this.jit(165 * p, 0.04), this.jit(72 * p, 0.04), 0.085, d, 'triangle', 0.18, 650);
+            this.toneAt(this.jit(390 * p, 0.05), this.jit(240 * p, 0.05), 0.045, d, 'sine', 0.09);
+            this.noiseAt(0.065, d + 0.005, 'lowpass', 720, 260, 1.0, 0.14, 'brown');
           });
-          this.toneAt(523, 523, 0.16, 0.22, 'sine', 0.06);
+          this.pluckAt(523.25, 0.24, 0.25, 0.065);
         },
-        // Water structures (sprinkler, well, fountain): bubbly water splash
+        // Water structures (sprinkler, well, fountain): realistic splash + bubbly droplets
         splash() {
-          this.noiseAt(0.22, 0, 'bandpass', 480, 1750, 1.8, 0.14);
-          this.toneAt(420, 780, 0.08, 0.04, 'sine', 0.06);
-          this.toneAt(560, 960, 0.08, 0.11, 'sine', 0.05);
+          this.noiseAt(0.24, 0, 'bandpass', 620, 1950, 1.3, 0.16, 'pink');
+          this.noiseAt(0.16, 0.03, 'highpass', 2400, 1300, 0.8, 0.08, 'white');
+          this.bubbleAt(360, 960, 0.052, 0.035, 0.075);
+          this.bubbleAt(510, 1280, 0.048, 0.095, 0.065);
+          this.bubbleAt(440, 1080, 0.044, 0.155, 0.05);
         },
-        // Metallic coin clink (two staggered resonant chimes)
+        // Authentic metallic coin clink (two real metal coins clinking with inharmonic shimmer)
         coin(baseDelay = 0) {
-          this.toneAt(2180, 2140, 0.16, baseDelay, 'sine', 0.075);
-          this.toneAt(3290, 3240, 0.12, baseDelay, 'sine', 0.04);
-          this.toneAt(2780, 2740, 0.20, baseDelay + 0.055, 'sine', 0.075);
-          this.toneAt(4180, 4120, 0.14, baseDelay + 0.055, 'sine', 0.035);
+          const partials = [[1.0, 1.0, 1.0], [1.98, 0.52, 0.72], [2.94, 0.30, 0.48], [4.21, 0.16, 0.30]];
+          this.metalAt(2420, partials, 0.22, baseDelay, 0.068);
+          this.metalAt(2960, partials, 0.26, baseDelay + 0.058, 0.065);
         },
-        // Crystal diamond shimmer arpeggio
+        // Crystal diamond shimmer (real glass/crystal chime partials)
         gem() {
-          [1568, 2093, 2637, 3136].forEach((f, i) => {
-            this.toneAt(f, f * 1.005, 0.24, i * 0.055, 'sine', 0.065);
-            this.toneAt(f * 1.5, f * 1.5, 0.16, i * 0.055, 'triangle', 0.025);
+          const partials = [[1.0, 1.0, 1.0], [2.01, 0.44, 0.72], [3.14, 0.22, 0.45]];
+          [1760, 2217, 2637, 3520].forEach((f, i) => {
+            this.metalAt(f, partials, 0.30, i * 0.058, 0.055);
           });
         },
-        // Upgrading: crisp hammer tap + rising warm folk chord
+        // Upgrading: crisp craftsman hammer tap + warm acoustic folk-harp arpeggio
         upgrade() {
-          this.toneAt(180, 82, 0.08, 0, 'triangle', 0.13);
-          this.noiseAt(0.04, 0, 'bandpass', 1400, 650, 2.0, 0.11);
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.toneAt(f, f, 0.24, 0.07 + i * 0.055, 'triangle', 0.07));
+          this.noiseAt(0.016, 0, 'bandpass', 2600, 1050, 2.6, 0.16, 'white');
+          this.toneAt(this.jit(185, 0.04), 84, 0.075, 0, 'triangle', 0.16, 680);
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.pluckAt(f, 0.30, 0.065 + i * 0.058, 0.085));
         },
-        // Moving / placing object: soft wooden lift & set-down
+        upg() { this.upgrade(); },
+        // Moving / placing object: tactile wooden crate thump + soft earth settle
         move() {
-          this.toneAt(140, 220, 0.07, 0, 'sine', 0.08);
-          this.noiseAt(0.08, 0.02, 'lowpass', 750, 320, 1.0, 0.09);
+          this.toneAt(this.jit(125, 0.06), this.jit(68, 0.06), 0.075, 0, 'sine', 0.13);
+          this.noiseAt(0.07, 0.008, 'lowpass', 620, 240, 1.0, 0.13, 'brown');
+          this.noiseAt(0.04, 0.015, 'bandpass', 1400, 680, 1.8, 0.07, 'pink');
         },
-        // Warm pastoral folk-harp fanfare (level-up, achievement, new field)
+        // Warm pastoral acoustic folk-harp fanfare (level-up, achievement, new field)
         fanfare() {
           [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
-            this.toneAt(f, f, 0.34, i * 0.075, 'triangle', 0.08);
-            this.toneAt(f * 2, f * 2, 0.22, i * 0.075, 'sine', 0.025);
+            this.pluckAt(f, 0.46, i * 0.072, 0.095);
+          });
+          this.pluckAt(1318.5, 0.52, 0.36, 0.065);
+        },
+        // Soft tactile wooden UI button click (cozy woodblock tap, zero harsh beep)
+        ui() {
+          this.toneAt(this.jit(640, 0.05), this.jit(290, 0.05), 0.032, 0, 'sine', 0.072);
+          this.noiseAt(0.014, 0, 'bandpass', this.jit(2200, 0.08), 1100, 2.4, 0.065, 'pink');
+        },
+        // Gentle hollow-wood double knock for errors/blocked actions
+        err() {
+          [0, 0.085].forEach((d, i) => {
+            this.toneAt(i === 0 ? 155 : 132, 82, 0.07, d, 'triangle', 0.12, 420);
+            this.noiseAt(0.04, d, 'lowpass', 420, 180, 1.1, 0.10, 'brown');
           });
         },
-        // Soft wooden UI click
-        ui() {
-          this.toneAt(520, 340, 0.038, 0, 'triangle', 0.055);
-        },
-        // Gentle dull wood knock for errors
-        err() {
-          this.toneAt(165, 110, 0.11, 0, 'triangle', 0.1);
-          this.noiseAt(0.05, 0, 'lowpass', 380, 180, 1.0, 0.08);
-        },
+
         // --- REALISTIC INTERACTIVE FOLEY LIBRARY ---
         // Soft earthy grass/leaf rustle (tapping grass, crops, flowerbeds, forest, hay)
         leafRustle() {
-          this.noiseAt(0.11, 0, 'bandpass', 1800, 950, 1.2, 0.09);
-          this.noiseAt(0.08, 0.04, 'highpass', 2600, 1600, 0.9, 0.05);
+          this.noiseAt(0.13, 0, 'bandpass', this.jit(1750, 0.1), 840, 1.1, 0.12, 'pink');
+          this.noiseAt(0.09, 0.045, 'highpass', this.jit(2500, 0.1), 1500, 0.9, 0.065, 'white');
         },
         // Solid stone tap (stone tiles, statue, well, watertower, cellar)
         stoneTap() {
-          this.toneAt(260, 140, 0.055, 0, 'triangle', 0.13);
-          this.noiseAt(0.04, 0, 'bandpass', 1650, 820, 2.6, 0.12);
+          this.noiseAt(0.015, 0, 'bandpass', this.jit(3400, 0.08), 1400, 2.8, 0.18, 'white');
+          this.toneAt(this.jit(520, 0.05), this.jit(240, 0.05), 0.042, 0, 'triangle', 0.12, 1600);
+          this.toneAt(this.jit(1180, 0.06), this.jit(880, 0.06), 0.028, 0, 'sine', 0.065);
+          this.noiseAt(0.045, 0.004, 'lowpass', 580, 220, 1.0, 0.10, 'brown');
         },
-        // Warm wooden door latch & creak (house, barn, arch sign, bench, gazebo, fence)
+        // Warm wooden door latch & knock (house, barn, arch sign, bench, gazebo, fence)
         woodDoor() {
-          this.toneAt(185, 130, 0.09, 0, 'triangle', 0.11);
-          this.noiseAt(0.05, 0.01, 'bandpass', 920, 460, 2.0, 0.09);
-          this.toneAt(310, 260, 0.07, 0.07, 'sine', 0.06);
+          // Iron latch click
+          this.noiseAt(0.014, 0, 'bandpass', 3600, 1800, 3.2, 0.11, 'white');
+          // Hollow oak body thump
+          this.toneAt(this.jit(175, 0.05), this.jit(105, 0.05), 0.085, 0.012, 'triangle', 0.14, 520);
+          this.noiseAt(0.06, 0.015, 'bandpass', 780, 340, 1.8, 0.11, 'brown');
+          // Subtle timber settle
+          this.toneAt(this.jit(285, 0.05), 220, 0.06, 0.085, 'sine', 0.055);
         },
-        // Garden gate wooden hinge creak + latch clack (opening vs closing)
+        // Garden gate wooden hinge creak + solid wooden latch clack
         gateCreak(opening = true) {
-          const f1 = opening ? 240 : 340, f2 = opening ? 365 : 210;
-          this.toneAt(f1, f2, 0.18, 0, 'sawtooth', 0.032);
-          this.noiseAt(0.14, 0.02, 'bandpass', 780, 1150, 3.2, 0.065);
-          this.toneAt(165, 95, 0.06, 0.15, 'triangle', 0.13);
+          const f1 = opening ? 235 : 345, f2 = opening ? 375 : 210;
+          this.formantVoice(f1, (f1 + f2) * 0.52, f2, 0.20, 0, [[820, 6.5, 0.9], [1680, 5.0, 0.45]], 0.075, 22, 18, 0.04);
+          this.noiseAt(0.018, 0.175, 'bandpass', 2400, 950, 2.5, 0.14, 'white');
+          this.toneAt(this.jit(160, 0.05), 88, 0.065, 0.175, 'triangle', 0.15, 580);
         },
-        // Silo / mill cascading grain rustle
+        // Silo / mill cascading dry grain rustle + hollow wooden chamber
         siloGrain() {
-          this.noiseAt(0.18, 0, 'bandpass', 2400, 1450, 1.1, 0.11);
-          this.noiseAt(0.14, 0.07, 'bandpass', 3200, 1900, 1.4, 0.08);
-          this.toneAt(210, 175, 0.08, 0, 'triangle', 0.06);
+          this.toneAt(185, 130, 0.09, 0, 'sine', 0.09);
+          for (let i = 0; i < 4; i++) {
+            this.noiseAt(0.095, i * 0.042, 'bandpass', this.jit(2900 + i * 320, 0.1), 1650, 1.4, 0.095, 'white');
+          }
+          this.noiseAt(0.20, 0.02, 'bandpass', 1800, 1100, 1.1, 0.09, 'pink');
         },
-        // Brass shopkeeper counter bell (roadside kiosk & sales)
+        // Authentic brass shopkeeper counter bell (roadside kiosk & sales)
         shopBell() {
-          this.toneAt(1760, 1748, 0.36, 0, 'sine', 0.095);
-          this.toneAt(3520, 3490, 0.22, 0, 'sine', 0.042);
-          this.toneAt(5280, 5200, 0.11, 0, 'sine', 0.02);
+          const partials = [[1.0, 1.0, 1.0], [2.01, 0.48, 0.72], [2.96, 0.28, 0.48], [4.08, 0.15, 0.28]];
+          this.metalAt(1760, partials, 0.46, 0, 0.088);
         },
-        // Crisp parchment paper rustle + board tap (order board)
+        // Crisp parchment paper rustle + wooden notice-board pin tap (order board)
         paperBoard() {
-          this.noiseAt(0.10, 0, 'bandpass', 2800, 1600, 1.3, 0.11);
-          this.toneAt(190, 120, 0.05, 0.02, 'triangle', 0.08);
-          this.noiseAt(0.08, 0.07, 'highpass', 2200, 3100, 1.0, 0.07);
+          this.noiseAt(0.095, 0, 'bandpass', this.jit(2900, 0.08), 1500, 1.2, 0.13, 'white');
+          this.toneAt(this.jit(185, 0.05), 108, 0.05, 0.025, 'triangle', 0.095, 540);
+          this.noiseAt(0.085, 0.072, 'highpass', 2400, 3400, 1.0, 0.085, 'white');
         },
-        // Pickup truck engine rev + friendly double horn (order dispatch)
+        // Realistic farm pickup truck engine rumble + warm dual-tone car horn
         truckHorn() {
-          this.toneAt(82, 118, 0.28, 0, 'sawtooth', 0.045);
-          this.noiseAt(0.24, 0.02, 'lowpass', 420, 240, 1.2, 0.09);
-          [0.06, 0.20].forEach(d => {
-            this.toneAt(392, 392, 0.10, d, 'triangle', 0.095);
-            this.toneAt(494, 494, 0.10, d, 'sine', 0.065);
+          // Chugging low pickup engine rev
+          this.noiseAt(0.32, 0, 'lowpass', 360, 190, 1.3, 0.16, 'brown');
+          this.formantVoice(68, 96, 114, 0.30, 0, [[190, 3.0, 1.0], [420, 2.5, 0.5]], 0.09, 26, 8, 0.05);
+          // Friendly dual-tone reed horn ("Бип-бип!")
+          [0.08, 0.23].forEach(d => {
+            this.formantVoice(392, 394, 390, 0.11, d, [[780, 2.2, 0.9], [1560, 2.6, 0.55]], 0.095, 0, 0, 0.015);
+            this.formantVoice(493.88, 496, 491, 0.11, d, [[980, 2.2, 0.8], [1960, 2.6, 0.45]], 0.075, 0, 0, 0);
           });
         },
         // Gentle water ripple / lap (boat, pond, well, fountain, sprinkler)
         waterLap() {
-          this.noiseAt(0.22, 0, 'bandpass', 520, 1420, 2.0, 0.11);
-          this.toneAt(390, 680, 0.09, 0.05, 'sine', 0.055);
-          this.toneAt(510, 820, 0.08, 0.13, 'sine', 0.042);
+          this.noiseAt(0.24, 0, 'bandpass', 520, 1380, 1.6, 0.14, 'pink');
+          this.bubbleAt(340, 760, 0.055, 0.045, 0.068);
+          this.bubbleAt(490, 980, 0.050, 0.125, 0.056);
         },
         // Crisp wooden fairground peg click for Wheel of Fortune
         wheelTick() {
-          this.toneAt(680, 260, 0.032, 0, 'triangle', 0.11);
-          this.noiseAt(0.024, 0, 'bandpass', 2200, 1100, 2.8, 0.09);
+          this.noiseAt(0.014, 0, 'bandpass', this.jit(2800, 0.09), 1200, 3.0, 0.14, 'white');
+          this.toneAt(this.jit(680, 0.07), this.jit(230, 0.07), 0.028, 0, 'triangle', 0.12, 1800);
         },
-        // Cheerful fairground chime when opening Wheel of Fortune
+        // Cheerful fairground wooden marimba chime when opening Wheel of Fortune
         wheelOpen() {
           this.wheelTick();
-          [523, 659, 784].forEach((f, i) => this.toneAt(f, f, 0.18, 0.04 + i * 0.055, 'triangle', 0.075));
+          [523.25, 659.25, 783.99].forEach((f, i) => this.pluckAt(f, 0.24, 0.045 + i * 0.055, 0.085));
         },
-        // Cozy kitchen / workshop sizzle & warm bell (bakery, cheese, jam, winery, pastry, oil)
+        // Cozy kitchen / workshop crackling sizzle + warm brass oven timer bell
         ovenSizzle() {
-          this.noiseAt(0.18, 0, 'highpass', 3200, 2000, 0.9, 0.075);
-          this.toneAt(880, 875, 0.24, 0.06, 'sine', 0.07);
-          this.toneAt(1318, 1310, 0.18, 0.11, 'sine', 0.045);
+          this.noiseAt(0.22, 0, 'highpass', 3400, 2100, 0.85, 0.09, 'white');
+          for (let i = 0; i < 3; i++) {
+            this.noiseAt(0.022, 0.02 + i * 0.055, 'bandpass', this.jit(5200, 0.15), 2600, 2.4, 0.08, 'white');
+          }
+          const partials = [[1.0, 1.0, 1.0], [2.02, 0.42, 0.65]];
+          this.metalAt(1318.5, partials, 0.30, 0.08, 0.065);
         },
-        // Mechanical whir + gear click (auto egg collector, harvester, drone)
+        // Mechanical clockwork / harvester ratchet clicks + smooth electric servo whir
         metalGear() {
-          this.toneAt(320, 480, 0.09, 0, 'triangle', 0.07);
-          this.noiseAt(0.07, 0.02, 'bandpass', 2400, 1800, 3.0, 0.07);
-          this.toneAt(540, 420, 0.05, 0.09, 'sine', 0.055);
+          for (let i = 0; i < 3; i++) {
+            this.noiseAt(0.014, i * 0.042, 'bandpass', this.jit(3200, 0.08), 1600, 3.5, 0.10, 'white');
+            this.toneAt(this.jit(720 + i * 70, 0.05), 340, 0.025, i * 0.042, 'triangle', 0.07, 1800);
+          }
+          this.toneAt(210, 320, 0.14, 0.01, 'sine', 0.055);
         },
-        // Realistic soft hen cluck (coop)
+        // Realistic organic hen cluck ("ко-ко-ко!") via avian vocal formants
         chicken() {
-          this.toneAt(620, 920, 0.055, 0, 'triangle', 0.09);
-          this.toneAt(780, 520, 0.065, 0.065, 'triangle', 0.085);
-          this.toneAt(650, 960, 0.05, 0.14, 'triangle', 0.07);
+          const clucks = [
+            [0.00, 410, 590, 310, 0.068],
+            [0.085, 440, 620, 325, 0.062],
+            [0.165, 390, 540, 280, 0.078]
+          ];
+          for (let i = 0; i < clucks.length; i++) {
+            const [d, f1, f2, f3, dur] = clucks[i];
+            this.formantVoice(this.jit(f1, 0.06), this.jit(f2, 0.06), this.jit(f3, 0.06), dur, d, [[980, 4.2, 1.0], [2150, 4.8, 0.55]], 0.13, 0, 0, 0.03);
+            this.noiseAt(0.012, d, 'bandpass', 2600, 1400, 2.5, 0.05, 'white');
+          }
         },
-        // Playful resonant pig oink (pigsty)
+        // Realistic nasal pig oink/snort ("хрю-хрю!") via low guttural formants + snort breath
         pig() {
-          this.toneAt(185, 255, 0.09, 0, 'sawtooth', 0.045);
-          this.noiseAt(0.09, 0, 'bandpass', 520, 760, 3.5, 0.08);
-          this.toneAt(170, 235, 0.085, 0.11, 'sawtooth', 0.04);
-          this.noiseAt(0.08, 0.11, 'bandpass', 480, 700, 3.5, 0.07);
-        },
-        // Warm mellow cow moo (cowbarn)
-        cow() {
-          this.toneAt(145, 168, 0.24, 0, 'sawtooth', 0.04);
-          this.toneAt(145, 132, 0.22, 0.22, 'triangle', 0.065);
-          this.noiseAt(0.28, 0.03, 'bandpass', 360, 480, 3.0, 0.05);
-        },
-        // Gentle sheep bleat (sheepfold)
-        sheep() {
-          [0, 0.06, 0.12, 0.18].forEach((d, i) => {
-            this.toneAt(340 + (i % 2) * 35, 315, 0.055, d, 'triangle', 0.07);
+          [0, 0.135].forEach((d, idx) => {
+            const m = idx === 0 ? 1.0 : 0.92;
+            this.formantVoice(this.jit(122 * m, 0.06), this.jit(178 * m, 0.06), this.jit(114 * m, 0.06), 0.105, d, [[440, 4.5, 1.0], [1180, 4.2, 0.55]], 0.15, 24, 14, 0.075);
+            this.noiseAt(0.085, d + 0.01, 'bandpass', 680, 1120, 3.2, 0.085, 'pink');
           });
-          this.noiseAt(0.18, 0.02, 'bandpass', 1250, 980, 2.6, 0.05);
         },
-        // Cozy soft beehive buzz (apiary)
+        // Realistic warm resonant cow moo ("мууу") via deep bovine chest formants
+        cow() {
+          this.formantVoice(this.jit(126, 0.05), this.jit(154, 0.05), this.jit(114, 0.05), 0.46, 0, [[320, 4.2, 1.0], [790, 4.0, 0.65], [1620, 4.5, 0.25]], 0.15, 5.2, 4.5, 0.045);
+        },
+        // Realistic gentle sheep bleat ("беее") with characteristic 14Hz bleat vibrato
+        sheep() {
+          this.formantVoice(this.jit(305, 0.05), this.jit(325, 0.05), this.jit(268, 0.05), 0.34, 0, [[690, 4.5, 1.0], [1740, 4.8, 0.55]], 0.13, 14.5, 24, 0.04);
+        },
+        // Realistic cozy beehive buzz (layered detuned wing-beats + flutter)
         bees() {
-          this.toneAt(220, 236, 0.22, 0, 'sawtooth', 0.028);
-          this.toneAt(225, 212, 0.20, 0.04, 'triangle', 0.045);
-          this.noiseAt(0.18, 0.02, 'bandpass', 1400, 1750, 2.2, 0.04);
+          this.formantVoice(196, 212, 190, 0.28, 0, [[420, 3.0, 0.7], [1350, 3.5, 0.5]], 0.075, 18, 9, 0.03);
+          this.formantVoice(207, 198, 214, 0.26, 0.03, [[460, 3.0, 0.6], [1520, 3.5, 0.45]], 0.065, 21, 8, 0.02);
         },
         // Smart foley router for any farm tile type
         playForTile(type) {
@@ -8174,7 +8351,7 @@
             btnMinus.className = 'w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#b47228] font-black text-sm text-[#3b1b06] cursor-pointer flex items-center justify-center';
             btnMinus.textContent = '−';
             btnMinus.disabled = selectedPlantQty <= 1;
-            btnMinus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty > 1) { selectedPlantQty--; SFX.plant(); renderPlantCropRows(); } });
+            btnMinus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty > 1) { selectedPlantQty--; SFX.ui(); renderPlantCropRows(); } });
             const qtyBadge = document.createElement('span');
             qtyBadge.className = 'min-w-[44px] text-center font-black text-xs px-2 py-1 rounded-xl bg-white border border-[#d4af71] text-[#291608] tabular-nums';
             qtyBadge.textContent = `${selectedPlantQty} / ${clusterCount}`;
@@ -8182,7 +8359,7 @@
             btnPlus.className = 'w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#b47228] font-black text-sm text-[#3b1b06] cursor-pointer flex items-center justify-center';
             btnPlus.textContent = '+';
             btnPlus.disabled = selectedPlantQty >= clusterCount;
-            btnPlus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty < clusterCount) { selectedPlantQty++; SFX.plant(); renderPlantCropRows(); } });
+            btnPlus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty < clusterCount) { selectedPlantQty++; SFX.ui(); renderPlantCropRows(); } });
             stepper.append(btnMinus, qtyBadge, btnPlus);
             topRow.appendChild(stepper);
             qtyBar.appendChild(topRow);
@@ -8195,7 +8372,7 @@
               const isAct = selectedPlantQty === v;
               pBtn.className = `px-2.5 py-1 rounded-xl text-[11px] font-black border cursor-pointer transition ${isAct ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border-emerald-900/40 shadow-sm' : 'bg-white/90 hover:bg-amber-50 text-[#3b1b06] border-[#d4af71]'}`;
               pBtn.textContent = v === clusterCount ? `Все (${v})` : `×${v}`;
-              pBtn.addEventListener('click', ev => { ev.stopPropagation(); selectedPlantQty = v; SFX.plant(); renderPlantCropRows(); });
+              pBtn.addEventListener('click', ev => { ev.stopPropagation(); selectedPlantQty = v; SFX.ui(); renderPlantCropRows(); });
               presetsRow.appendChild(pBtn);
             });
             qtyBar.appendChild(presetsRow);
@@ -8287,11 +8464,11 @@
         pop.style.top = Math.max(64, Math.min(window.innerHeight - ph - 12, sy - ph/2)) + 'px';
       }
 
-      document.getElementById('tabCrops').addEventListener('click', () => { activeBuildCat = 'crops'; SFX.plant(); renderBuildChoices(); });
-      document.getElementById('tabBldgs').addEventListener('click', () => { activeBuildCat = 'bldgs'; SFX.plant(); renderBuildChoices(); });
-      document.getElementById('tabProd').addEventListener('click', () => { activeBuildCat = 'prod'; SFX.plant(); renderBuildChoices(); });
-      document.getElementById('tabAuto').addEventListener('click', () => { activeBuildCat = 'auto'; SFX.plant(); renderBuildChoices(); });
-      document.getElementById('tabDecor').addEventListener('click', () => { activeBuildCat = 'decor'; SFX.plant(); renderBuildChoices(); });
+      document.getElementById('tabCrops').addEventListener('click', () => { activeBuildCat = 'crops'; SFX.ui(); renderBuildChoices(); });
+      document.getElementById('tabBldgs').addEventListener('click', () => { activeBuildCat = 'bldgs'; SFX.ui(); renderBuildChoices(); });
+      document.getElementById('tabProd').addEventListener('click', () => { activeBuildCat = 'prod'; SFX.ui(); renderBuildChoices(); });
+      document.getElementById('tabAuto').addEventListener('click', () => { activeBuildCat = 'auto'; SFX.ui(); renderBuildChoices(); });
+      document.getElementById('tabDecor').addEventListener('click', () => { activeBuildCat = 'decor'; SFX.ui(); renderBuildChoices(); });
       function closeBuildPopup() { activeBuildHit = null; document.getElementById('buildPopup').classList.add('hidden'); }
       function closePopup() { activePopKey = null; document.getElementById('upgradePopup').classList.add('hidden'); }
       function closeAllPopups() { closePopup(); closeBuildPopup(); }
@@ -11207,6 +11384,16 @@
       handleResize();
 
       let lastTime = 0, rafId = null;
+      const keyCoordsCache = Object.create(null);
+      function getKeyCoords(k) {
+        let cr = keyCoordsCache[k];
+        if (!cr) {
+          const ci = k.indexOf(',');
+          cr = [parseInt(k.slice(0, ci), 10), parseInt(k.slice(ci + 1), 10)];
+          keyCoordsCache[k] = cr;
+        }
+        return cr;
+      }
       function animate(rafNow) {
         if (document.hidden || inStartMenu) { lastTime = rafNow; rafId = requestAnimationFrame(animate); return; }
         const dt = Math.min(0.05, (rafNow - lastTime) / 1000 || 0.016);
@@ -11346,12 +11533,7 @@
             if (!tile) continue;
             const def = ITEM_MAP[tile.type];
             if (!def) continue;
-            if (tile._c === undefined) {
-              const ci = k.indexOf(',');
-              tile._c = parseInt(k.slice(0, ci), 10);
-              tile._r = parseInt(k.slice(ci + 1), 10);
-            }
-            const c = tile._c, r = tile._r;
+            const cr = getKeyCoords(k), c = cr[0], r = cr[1];
             const meta = isVis ? tileMeshes[k] : null;
             if (meta) {
               if (meta.popScale < 1) { meta.popScale = Math.min(1, meta.popScale + dt * 5.5); meta.group.scale.setScalar(meta.popScale); }
@@ -11502,13 +11684,14 @@
               tile.prog = (tile.prog || 0) + dt / def.cycleSec;
               if (tile.prog >= 1) { tile.prog = 0; tile.ready = Math.min(def.reward * tile.lvl * storageCapMult(fid), (tile.ready || 0) + def.reward * tile.lvl); }
             } else if (def.autoType === 'speed') {
-              // Automatically water the 8 surrounding beds (3x3 around sprinkler) for FREE!
+              // Automatically water surrounding beds (3x3 for Lv1-3, 5x5 for Lv4) for FREE!
               tile.autoTimer = (tile.autoTimer || 0) + dt;
-              if (tile.autoTimer >= 1.4) {
+              if (tile.autoTimer >= 0.8) {
                 tile.autoTimer = 0;
+                const sRad = (tile.lvl || 1) >= 4 ? 2 : 1;
                 let autoWateredAny = false;
-                for (let dc = -1; dc <= 1; dc++) {
-                  for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -sRad; dc <= sRad; dc++) {
+                  for (let dr = -sRad; dr <= sRad; dr++) {
                     if (dc === 0 && dr === 0) continue;
                     const tk = `${c + dc},${r + dr}`;
                     const nt = fTiles[tk];
