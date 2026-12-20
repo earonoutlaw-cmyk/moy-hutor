@@ -355,12 +355,39 @@
       #tutModal > div { max-height: calc(var(--app-h, 100dvh) - 16px); border-radius: 22px; }
       .hud-pill { padding-top: 3px; padding-bottom: 3px; }
     }
-    @media (orientation: landscape) and (max-height: 500px) {
-      #tutModal > div, #houseModal > div, #barnModal > div, #dailyModal > div, #achModal > div, #ordersModal > div, #settingsModal > div {
-        max-height: calc(var(--app-h, 100dvh) - 12px) !important;
+    @media (orientation: landscape) and (max-height: 520px) {
+      .safe-top { top: max(6px, env(safe-area-inset-top)); }
+      #topHud .hud-stats { transform: scale(0.86); transform-origin: top left; }
+      #topHud .hud-actions { transform: scale(0.86); transform-origin: top right; }
+      #tutModal > div, #houseModal > div, #barnModal > div, #dailyModal > div, #achModal > div, #ordersModal > div, #settingsModal > div, #siloModal > div, #prodModal > div {
+        max-height: calc(var(--app-h, 100dvh) - 10px) !important;
       }
-      #buildChoices { max-height: 36dvh !important; }
-      #miniTutBar > div { padding: 8px 12px !important; }
+      #buildPopup {
+        left: max(12px, env(safe-area-inset-left)) !important;
+        right: max(12px, env(safe-area-inset-right)) !important;
+        bottom: max(6px, env(safe-area-inset-bottom)) !important;
+        top: auto !important;
+        width: auto !important;
+        max-width: 680px !important;
+        margin: 0 auto;
+        max-height: calc(var(--app-h, 100dvh) - 64px) !important;
+      }
+      #buildChoices {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        max-height: min(44dvh, 180px) !important;
+      }
+      #buildChoices > * { margin-top: 0 !important; }
+      #upgradePopup {
+        bottom: max(8px, env(safe-area-inset-bottom)) !important;
+        top: auto !important;
+        left: 50% !important;
+        transform: translateX(-50%);
+        width: min(92vw, 380px) !important;
+      }
+      #miniTutBar { max-width: 520px; bottom: max(6px, env(safe-area-inset-bottom)); }
+      #miniTutBar > div { padding: 6px 10px !important; border-radius: 18px; }
     }
     @media (hover: none) {
       .cartoon-btn:hover, .menu-tile:hover, .menu-play-btn:hover,
@@ -781,6 +808,7 @@
     <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-3.5 py-2.5 flex items-center justify-between gap-2">
       <span id="buildPopupTitle" class="font-black text-sm text-[#3b1b06] leading-tight">Что построить? <span class="text-xs text-emerald-700 font-extrabold">(1–2⚡)</span></span>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnUpgradePlot" class="hidden px-2.5 py-1 rounded-full bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white font-black text-[11px] border-2 border-emerald-200 shadow-[0_2px_0_#14532d] active:translate-y-0.5 transition leading-tight cursor-pointer inline-flex items-center gap-1 whitespace-nowrap" title="Улучшить грядку — ускоряет рост всех саженцев"></button>
         <button id="btnManagePlot" class="hidden px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] active:translate-y-0.5 transition leading-tight cursor-pointer" title="Улучшить / Повернуть / Перенести / Убрать">Меню</button>
         <button id="btnCloseBuild" class="w-7 h-7 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center shadow-sm cursor-pointer">✕</button>
       </div>
@@ -854,12 +882,129 @@
     </div>
     <div class="p-3">
       <div id="popDesc" class="bg-[#fffdf8] border-2 border-[#e2c289] text-xs font-bold text-[#5c2d0c] rounded-2xl p-2.5 mb-2.5 leading-snug"></div>
-      <button id="btnWaterCrop" class="hidden w-full cartoon-btn py-2 mb-2 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-white border-2 border-sky-200 shadow-[0_3px_0_#1d4ed8]">💧 Полить грядку (+50% роста • 1⚡)</button>
+      <button id="btnWaterCrop" class="hidden w-full cartoon-btn py-2 mb-1.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-white border-2 border-sky-200 shadow-[0_3px_0_#1d4ed8] cursor-pointer">💧 Полить (+25% сразу и ×1.6 рост • 1⚡)</button>
+      <button id="btnWaterAllCrops" class="hidden w-full cartoon-btn py-1.5 mb-2 rounded-2xl font-black text-xs bg-gradient-to-b from-cyan-400 to-sky-600 text-white border-2 border-cyan-200 shadow-[0_2px_0_#0369a1] cursor-pointer">💧 Полить все рядом</button>
       <button id="btnDoUpgrade" class="w-full cartoon-btn py-2 rounded-2xl font-black text-sm bg-gradient-to-b from-emerald-400 to-green-600 text-white border-2 border-emerald-200 shadow-[0_3px_0_#14532d]"></button>
       <div class="grid grid-cols-3 gap-1.5 mt-2.5">
         <button id="btnRotateTile" class="cartoon-btn py-1.5 px-1.5 rounded-xl font-black text-[11px] bg-[#fff5db] hover:bg-amber-200 text-[#5c2d0c] border-2 border-[#d4a359]">🔄 Повернуть</button>
         <button id="btnMoveTile" class="cartoon-btn py-1.5 px-1.5 rounded-xl font-black text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-950 border-2 border-sky-300">↔️ Перенести</button>
         <button id="btnSellTile" class="cartoon-btn py-1.5 px-1.5 rounded-xl font-black text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border-2 border-rose-300">💰 Продать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SILO & STORAGE MODAL -->
+  <div id="siloModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[440px] max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="siloModalIcon" class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🌾</span>
+          <div class="min-w-0">
+            <h2 id="siloModalTitle" class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">Силос • Ур. 1</h2>
+            <div id="siloModalSub" class="text-[11px] font-extrabold text-emerald-700 truncate">Склад урожая и продукции</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSiloManage" class="px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] cursor-pointer" title="Улучшить / Повернуть / Перенести / Убрать">Меню</button>
+          <button id="btnCloseSilo" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+        <!-- Storage Capacity Bars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-black text-[#3b1b06] mb-1">
+              <span>🌾 Силос (культуры)</span>
+              <span id="siloCapText" class="text-emerald-700 tabular-nums">0 / 35</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-amber-200/70 overflow-hidden border border-amber-400/50">
+              <div id="siloCapBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-600 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-black text-[#3b1b06] mb-1">
+              <span>🏚️ Амбар (продукция)</span>
+              <span id="barnCapText" class="text-amber-700 tabular-nums">0 / 35</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-amber-200/70 overflow-hidden border border-amber-400/50">
+              <div id="barnCapBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Stored Items List -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-black uppercase tracking-wide text-amber-900/75">Что хранится на складе</span>
+            <span id="siloTotalItemsBadge" class="text-[11px] font-black text-[#5c2d0c]">Всего: 0 шт.</span>
+          </div>
+          <div id="siloItemsGrid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+        <button id="btnSiloGoKiosk" class="w-full cartoon-btn py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-emerald-400 to-green-600 text-white border-2 border-emerald-200 shadow-[0_3px_0_#14532d] cursor-pointer">🏪 Открыть Киоск для продажи</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PRODUCTION BUILDING MODAL (COOP, APIARY, COWBARN, BAKERY, CHEESE, MILL) -->
+  <div id="prodModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[430px] max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="prodModalIcon" class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🐔</span>
+          <div class="min-w-0">
+            <h2 id="prodModalTitle" class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">Курятник • Ур. 1</h2>
+            <div id="prodModalSub" class="text-[11px] font-extrabold text-emerald-700 truncate">Производит: 🥚 Яйца</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnProdManage" class="px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] cursor-pointer" title="Улучшить / Повернуть / Перенести / Убрать">Меню</button>
+          <button id="btnCloseProd" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
+        <!-- Live Production Status -->
+        <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-black text-[#3b1b06]">
+            <span id="prodStatusLabel">⏳ Производство...</span>
+            <span id="prodTimerText" class="text-emerald-700 tabular-nums">1м 20с</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-amber-200/75 overflow-hidden border border-amber-400/60">
+            <div id="prodProgBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all" style="width:0%"></div>
+          </div>
+          <button id="btnProdCollect" class="hidden w-full cartoon-btn py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] border-2 border-[#9a551a] shadow-[0_3px_0_#78350f] cursor-pointer">🥚 Собрать продукцию!</button>
+        </div>
+
+        <!-- Coop Special Bonus Card -->
+        <div id="prodCoopPerk" class="hidden rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400/80 px-3 py-2 text-[11px] font-extrabold text-[#5c2d0c] leading-snug">
+          🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">50%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">25%</b> получить <b>×3 🥚</b> сразу!
+        </div>
+
+        <!-- Interactive Actions -->
+        <div class="space-y-2">
+          <button id="btnProdFeed" class="w-full text-left cartoon-btn p-2.5 rounded-2xl bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] border-2 border-[#dfbc82] hover:border-[#b47228] flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-lg shrink-0">🌾</span>
+              <div class="min-w-0">
+                <div id="prodFeedTitle" class="font-black text-xs text-[#3b1b06]">Покормить зерном</div>
+                <div id="prodFeedDesc" class="text-[10px] font-bold text-amber-950/75">Мгновенно +50% к прогрессу цикла</div>
+              </div>
+            </div>
+            <span id="prodFeedCost" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white">1× 🌾</span>
+          </button>
+
+          <button id="btnProdCare" class="w-full text-left cartoon-btn p-2.5 rounded-2xl bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] border-2 border-[#dfbc82] hover:border-[#b47228] flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-lg shrink-0">❤️</span>
+              <div class="min-w-0">
+                <div id="prodCareTitle" class="font-black text-xs text-[#3b1b06]">Погладить и поухаживать</div>
+                <div id="prodCareDesc" class="text-[10px] font-bold text-amber-950/75">Бесплатно раз в 5 мин: +25% прогресса и +2 опыта</div>
+              </div>
+            </div>
+            <span id="prodCareBadge" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-rose-500 text-white">+25%</span>
+          </button>
+        </div>
+
+        <!-- Info Footer -->
+        <div id="prodInfoLine" class="rounded-xl bg-amber-100/75 border border-amber-300/70 px-3 py-2 text-[11px] font-bold text-amber-950/85 text-center"></div>
       </div>
     </div>
   </div>
@@ -1461,17 +1606,17 @@
       // Balanced Multi-Day Catalog (8 Crop Varieties, 9 Building Varieties with Per-Field Limits, 3 Automation, 5 Decor)
       const ITEMS = [
         // --- EMPTY GARDEN BED (Build bed once, upgrade fertility forever, plant any unlocked crop!) ---
-        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🟫', cost: 15,   reqLvl: 1, maxLvl: 4, upg: [0,0,80,240,680],         desc: 'Пустая грядка (1×1). Построй один раз — после сбора можно сажать любые культуры!' },
+        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🟫', cost: 15,   reqLvl: 1, maxLvl: 5, upg: [0,0,45,120,280,600],         desc: 'Пустая грядка (1×1). Построй один раз — после сбора можно сажать любые культуры!' },
 
         // --- CROPS (8 Varieties • Balanced Two-Step Seed Costs & ~2.2x–2.6x Profit per Harvest) ---
-        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 4,    reqLvl: 1, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 75,   reward: 8,   desc: 'Семена 4$ • 1м 15с → киоск 8$ (+4$ чистыми). Быстрый старт.' },
-        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 6,    reqLvl: 1, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 120,  reward: 13,  desc: 'Семена 6$ • 2 мин → киоск 13$ (+7$ чистыми). Доступен сразу.' },
-        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 9,    reqLvl: 2, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 200,  reward: 21,  desc: 'Семена 9$ • 3м 20с → киоск 21$ (+12$ чистыми). Со 2 уровня.' },
-        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 15,   reqLvl: 2, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 330,  reward: 33,  desc: 'Семена 15$ • 5м 30с → киоск 33$ (+18$ чистыми). Со 2 уровня.' },
-        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 24,   reqLvl: 3, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 495,  reward: 52,  desc: 'Семена 24$ • 8м 15с → киоск 52$ (+28$ чистыми). С 3 уровня.' },
-        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 38,   reqLvl: 5, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 745,  reward: 82,  desc: 'Семена 38$ • 12м 25с → киоск 82$ (+44$ чистыми). С 5 уровня.' },
-        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 52,   reqLvl: 6, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 990,  reward: 116, desc: 'Семена 52$ • 16м 30с → киоск 116$ (+64$ чистыми). С 6 уровня.' },
-        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 68,   reqLvl: 7, maxLvl: 4, upg: [0,0,80,240,680],         growSec: 1240, reward: 155, desc: 'Семена 68$ • 20м 40с → киоск 155$ (+87$ чистыми). С 7 уровня.' },
+        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 4,    reqLvl: 1, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 75,   reward: 8,   desc: 'Семена 4$ • 1м 15с → киоск 8$ (+4$ чистыми). Быстрый старт.' },
+        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 6,    reqLvl: 1, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 120,  reward: 13,  desc: 'Семена 6$ • 2 мин → киоск 13$ (+7$ чистыми). Доступен сразу.' },
+        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 9,    reqLvl: 2, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 200,  reward: 21,  desc: 'Семена 9$ • 3м 20с → киоск 21$ (+12$ чистыми). Со 2 уровня.' },
+        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 15,   reqLvl: 2, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 330,  reward: 33,  desc: 'Семена 15$ • 5м 30с → киоск 33$ (+18$ чистыми). Со 2 уровня.' },
+        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 24,   reqLvl: 3, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 495,  reward: 52,  desc: 'Семена 24$ • 8м 15с → киоск 52$ (+28$ чистыми). С 3 уровня.' },
+        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 38,   reqLvl: 5, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 745,  reward: 82,  desc: 'Семена 38$ • 12м 25с → киоск 82$ (+44$ чистыми). С 5 уровня.' },
+        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 52,   reqLvl: 6, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 990,  reward: 116, desc: 'Семена 52$ • 16м 30с → киоск 116$ (+64$ чистыми). С 6 уровня.' },
+        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 68,   reqLvl: 7, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 1240, reward: 155, desc: 'Семена 68$ • 20м 40с → киоск 155$ (+87$ чистыми). С 7 уровня.' },
 
         // --- BUILDINGS (9 Varieties with Strict Per-Field Limits) ---
         { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,750,2400,7200],      bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
@@ -1651,21 +1796,21 @@
         const baseVal = orderBaseVal(req);
         const roll = Math.random();
         let mult, xpMult, tier;
-        if (roll < 0.40) {
-          // Невыгодный заказ (ниже цены киоска: 72%-90%, но даёт опыт)
-          mult = 0.72 + Math.random() * 0.18;
+        if (roll < 0.30) {
+          // Невыгодный заказ (ниже цены киоска: 75%-90%, но даёт опыт)
+          mult = 0.75 + Math.random() * 0.15;
           xpMult = 0.15;
           tier = 'bad';
-        } else if (roll < 0.85) {
-          // Стандартный заказ (приятный бонус +6%-14% к киоску)
-          mult = 1.06 + Math.random() * 0.08;
-          xpMult = 0.13;
+        } else if (roll < 0.70) {
+          // Стандартный заказ (приятный бонус +8%-18% к киоску)
+          mult = 1.08 + Math.random() * 0.10;
+          xpMult = 0.14;
           tier = 'good';
         } else {
-          // Редкий выгодный заказ (+16%-24% к киоску)
-          mult = 1.16 + Math.random() * 0.08;
-          xpMult = 0.16;
-          tier = 'great';
+          // 30% шанс: ОЧЕНЬ ВЫГОДНЫЙ заказ (+45%..+80% к цене киоска и повышенный опыт!)
+          mult = 1.45 + Math.random() * 0.35;
+          xpMult = 0.24;
+          tier = 'super';
         }
         return {
           id: 'ord_' + Math.random().toString(36).slice(2, 8),
@@ -1773,8 +1918,9 @@
           const rad = t.lvl >= 4 ? 2 : 1;
           if (Math.abs(sc - c) <= rad && Math.abs(sr - r) <= rad) mult += 0.20 * t.lvl;
         });
-        if (selfTile && selfTile.lvl > 1) mult *= (1 + (selfTile.lvl - 1) * 0.10);
-        if (selfTile && selfTile.watered) mult *= 1.5;
+        const PLOT_SPEED_MULT = [1.0, 1.0, 1.20, 1.45, 1.75, 2.15];
+        if (selfTile && selfTile.lvl > 1) mult *= (PLOT_SPEED_MULT[Math.min(5, selfTile.lvl)] || 2.15);
+        if (selfTile && selfTile.watered) mult *= 1.60;
         if (typeof getActiveEvent === 'function' && getActiveEvent().id === 'fast_grow') mult *= 1.2;
         if (activeHouseBuffId() === 'tea') mult *= 1.20;
         if (isNewbieBoost()) mult *= hasBuiltHomestead() ? 6.0 : 24.0;
@@ -5693,7 +5839,7 @@
       }
 
       function openBuildPopup(hit, sx, sy) {
-        closePopup(); activeBuildHit = hit; document.getElementById('btnManagePlot').classList.add('hidden'); renderBuildChoices();
+        closePopup(); activeBuildHit = hit; document.getElementById('btnManagePlot').classList.add('hidden'); document.getElementById('btnUpgradePlot').classList.add('hidden'); renderBuildChoices();
         const pop = document.getElementById('buildPopup'); pop.classList.remove('hidden');
         const pw = pop.offsetWidth || 355, ph = pop.offsetHeight || 285;
         pop.style.left = Math.max(10, Math.min(window.innerWidth - pw - 10, sx - pw/2)) + 'px';
@@ -5791,9 +5937,10 @@
         closePopup(); activeBuildHit = null;
         const cluster = getConnectedEmptyPlots(key, curTiles());
         const clusterCount = cluster.length;
-        document.getElementById('buildPopupTitle').innerHTML = clusterCount >= 2
-          ? `🌱 Что посадить? <span class="text-xs text-emerald-700 font-extrabold">(рядом: ${clusterCount})</span>`
-          : `🌱 Что посадить?`;
+        const _pTile = curTiles()[key];
+        const _pLvl = (_pTile && _pTile.lvl) ? _pTile.lvl : 1;
+        const _pBonus = [0, 0, 20, 45, 75, 115][Math.min(5, _pLvl)];
+        document.getElementById('buildPopupTitle').innerHTML = `🌱 Что посадить? <span class="text-[11px] text-emerald-700 font-extrabold">${_pBonus ? `Ур.${_pLvl} (+${_pBonus}%)` : `Ур.${_pLvl}`}${clusterCount >= 2 ? ` • рядом ${clusterCount}` : ''}</span>`;
         document.getElementById('buildPopupTabs').classList.add('hidden');
         const box = document.getElementById('buildChoices'); box.innerHTML = '';
         ITEMS.filter(it => it.cat === 'crops').forEach(it => {
@@ -5834,6 +5981,45 @@
           wrapRow.appendChild(actionsDiv);
           box.appendChild(wrapRow);
         });
+        const plotTile = curTiles()[key];
+        const plotLvl = (plotTile && plotTile.lvl) ? plotTile.lvl : 1;
+        const plotDef = ITEM_MAP.plot;
+        const PLOT_BONUS_PCT = [0, 0, 20, 45, 75, 115];
+        const upgPlotBtn = document.getElementById('btnUpgradePlot');
+        upgPlotBtn.classList.remove('hidden');
+        if (plotLvl >= plotDef.maxLvl) {
+          upgPlotBtn.disabled = true;
+          upgPlotBtn.className = 'px-2.5 py-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] font-black text-[11px] border-2 border-amber-200 shadow-sm leading-tight inline-flex items-center gap-1 whitespace-nowrap';
+          upgPlotBtn.innerHTML = `★ Ур.${plotLvl} (+${PLOT_BONUS_PCT[plotLvl]}%)`;
+          upgPlotBtn.onclick = null;
+        } else {
+          const nextLvl = plotLvl + 1;
+          const upgCost = plotDef.upg[nextLvl];
+          const canUpg = S.gold >= upgCost;
+          upgPlotBtn.disabled = false;
+          upgPlotBtn.className = `px-2.5 py-1 rounded-full font-black text-[11px] border-2 leading-tight cursor-pointer inline-flex items-center gap-1 whitespace-nowrap transition active:translate-y-0.5 ${canUpg ? 'bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border-emerald-200 shadow-[0_2px_0_#14532d]' : 'bg-amber-900/20 text-amber-950/65 border-amber-400/50'}`;
+          upgPlotBtn.innerHTML = `⬆️ Ур.${nextLvl} (${upgCost}<span class="coin-ico" style="width:11px;height:11px;font-size:7px;border-width:1.5px">$</span>)`;
+          upgPlotBtn.title = `Улучшить грядку до Ур.${nextLvl}: рост саженцев +${PLOT_BONUS_PCT[nextLvl]}%`;
+          upgPlotBtn.onclick = ev => {
+            ev.stopPropagation();
+            if (!plotTile || plotTile.lvl >= plotDef.maxLvl) return;
+            if (S.gold < upgCost) { SFX.err(); toast(`Нужно ${upgCost}$ для улучшения грядки до Ур.${nextLvl}!`); return; }
+            S.gold -= upgCost;
+            plotTile.lvl = nextLvl;
+            S.stats.upgrades++;
+            S.daily.actions++;
+            if (plotTile.lvl > S.stats.maxLvl) S.stats.maxLvl = plotTile.lvl;
+            const [pc, pr] = key.split(',').map(Number), pos = tileCenterWorld(pc, pr, 1);
+            rebuildTile(key, true);
+            addXp(5);
+            SFX.upgrade();
+            spawnBurst(pos.x, 1.2, pos.z, 0xfde047, 14);
+            floatMsg(pos.x, 1.7, pos.z, `⭐ Грядка Ур.${nextLvl} (+${PLOT_BONUS_PCT[nextLvl]}% рост)!`, '#4ade80');
+            toast(`🌱 Грядка улучшена до Ур.${nextLvl} — саженцы растут на +${PLOT_BONUS_PCT[nextLvl]}% быстрее!`);
+            save();
+            openPlantPopup(key, sx, sy);
+          };
+        }
         const manageBtn = document.getElementById('btnManagePlot');
         manageBtn.classList.remove('hidden');
         manageBtn.onclick = ev => { ev.stopPropagation(); closeBuildPopup(); openUpgradePopup(key, sx, sy); };
@@ -5855,9 +6041,9 @@
       document.getElementById('btnClosePop').addEventListener('click', closePopup);
       // --- INTERACTIVE HOUSE MODAL (УСАДЬБА) ---
       const HOUSE_BUFFS = [
-        { id: 'tea',   emoji: '🍵', name: 'Травяной чай',  desc: '+20% к скорости роста всех культур', cost: 35 },
-        { id: 'pie',   emoji: '🥧', name: 'Домашний пирог', desc: '+15% к доходу от продаж и заказов', cost: 60 },
-        { id: 'kvass', emoji: '🍯', name: 'Медовый квас',   desc: '×2 скорость восстановления энергии', cost: 45 }
+        { id: 'tea',   emoji: '🍵', name: 'Травяной чай',   desc: '+20% к скорости роста всех культур', recipe: [{ id: 'wheat', qty: 3 }, { id: 'potato', qty: 1 }] },
+        { id: 'pie',   emoji: '🥧', name: 'Домашний пирог', desc: '+15% к доходу от продаж и заказов',  recipe: [{ id: 'wheat', qty: 2 }, { id: 'potato', qty: 2 }, { id: 'egg', qty: 1 }] },
+        { id: 'kvass', emoji: '🍯', name: 'Медовый квас',   desc: '×2 скорость восстановления энергии', recipe: [{ id: 'wheat', qty: 3 }, { id: 'egg', qty: 2 }] }
       ];
       const HOUSE_STYLES = [
         { id: 'classic', name: 'Классика',       swatch: 'linear-gradient(135deg,#d97706,#92400e)', cost: 0,   currency: 'gold' },
@@ -5908,29 +6094,42 @@
           badge.classList.add('hidden');
         }
 
-        // Buff buttons
+        // Buff buttons (crafted from farm items in S.inv)
         const buffBox = document.getElementById('houseBuffList');
         buffBox.innerHTML = '';
         HOUSE_BUFFS.forEach(b => {
           const isOn = activeBid === b.id;
+          const hasAll = b.recipe.every(r => (S.inv[r.id] || 0) >= r.qty);
+          const ingHtml = b.recipe.map(r => {
+            const g = GOODS[r.id] || { emoji: '📦', name: r.id };
+            const have = S.inv[r.id] || 0;
+            const ok = have >= r.qty;
+            return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-[10px] font-black border ${ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-50 text-rose-700 border-rose-200'}">${g.emoji} ${have}/${r.qty}</span>`;
+          }).join(' ');
           const row = document.createElement('button');
-          row.className = `w-full text-left cartoon-btn px-3 py-2 rounded-2xl flex items-center justify-between gap-2 border ${isOn ? 'bg-emerald-100/90 border-emerald-400' : 'bg-white/85 border-[#e2c288]'}`;
+          row.className = `w-full text-left cartoon-btn px-3 py-2 rounded-2xl flex items-center justify-between gap-2 border-2 ${isOn ? 'bg-emerald-100/90 border-emerald-400' : (hasAll ? 'bg-[#fffdf8] border-[#dfbc82] hover:border-[#b47228]' : 'bg-[#f5ebd4]/80 border-[#dcc69c]')}`;
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-xl shrink-0">${b.emoji}</span>
               <div class="min-w-0">
                 <div class="font-black text-xs text-[#291608]">${b.name}</div>
                 <div class="text-[10px] font-bold text-amber-950/75">${b.desc}</div>
+                <div class="flex flex-wrap items-center gap-1 mt-1">${ingHtml}</div>
               </div>
             </div>
-            <span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl ${isOn ? 'bg-emerald-600 text-white' : 'bg-[#291608] text-amber-300'}">${isOn ? 'Активно' : b.cost + '$'}</span>`;
+            <span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl ${isOn ? 'bg-emerald-600 text-white' : (hasAll ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white shadow-sm' : 'bg-amber-900/20 text-amber-950/60')}">${isOn ? 'Активно' : 'Готовить'}</span>`;
           row.addEventListener('click', () => {
             if (isOn) { toast(`${b.emoji} Угощение уже активно!`); return; }
-            if (S.gold < b.cost) { SFX.err(); toast(`Нужно ${b.cost}$ для «${b.name}»`); return; }
-            S.gold -= b.cost;
+            if (!hasAll) {
+              SFX.err();
+              const missing = b.recipe.filter(r => (S.inv[r.id] || 0) < r.qty).map(r => `${(GOODS[r.id]||{emoji:''}).emoji} ${r.qty - (S.inv[r.id]||0)} шт.`).join(', ');
+              toast(`Не хватает продуктов: ${missing}`);
+              return;
+            }
+            b.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty); });
             S.houseBuff = { id: b.id, until: Date.now() + HOUSE_BUFF_DUR_MS };
             SFX.upg();
-            toast(`${b.emoji} ${b.name}: бафф активирован на 15 мин!`);
+            toast(`${b.emoji} ${b.name} приготовлен из урожая — бафф на 15 мин!`);
             save();
             renderHouseModal();
           });
@@ -6021,6 +6220,219 @@
       });
 
 
+      function fmtGrowTime(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        if (s < 60) return `${s}с`;
+        const m = Math.floor(s / 60), r = s % 60;
+        return `${m}м ${String(r).padStart(2, '0')}с`;
+      }
+
+      // --- INTERACTIVE SILO / BARN STORAGE MODAL ---
+      let activeSiloKey = null, activeSiloSx = 0, activeSiloSy = 0;
+      function closeSiloModal() { document.getElementById('siloModal').classList.add('hidden'); }
+      function renderSiloModal() {
+        const tile = activeSiloKey ? curTiles()[activeSiloKey] : null;
+        const isBarn = tile && tile.type === 'barn';
+        const lvl = tile ? (tile.lvl || 1) : 1;
+        document.getElementById('siloModalIcon').textContent = isBarn ? '🏚️' : '🌾';
+        document.getElementById('siloModalTitle').textContent = `${isBarn ? 'Амбар' : 'Силос'} • Ур. ${lvl}`;
+        document.getElementById('siloModalSub').textContent = isBarn
+          ? `+${25 * lvl} к вместимости продукции и +${5 * lvl}% к урожаю`
+          : `+${25 * lvl} к вместимости урожая огорода`;
+
+        const sTot = siloTotal(), sCap = siloCapacity();
+        const bTot = barnProdTotal(), bCap = barnProdCapacity();
+        const sPct = Math.min(100, Math.round((sTot / Math.max(1, sCap)) * 100));
+        const bPct = Math.min(100, Math.round((bTot / Math.max(1, bCap)) * 100));
+        document.getElementById('siloCapText').textContent = `${sTot} / ${sCap}`;
+        document.getElementById('siloCapBar').style.width = `${sPct}%`;
+        document.getElementById('barnCapText').textContent = `${bTot} / ${bCap}`;
+        document.getElementById('barnCapBar').style.width = `${bPct}%`;
+        document.getElementById('siloTotalItemsBadge').textContent = `Всего: ${sTot + bTot} шт.`;
+
+        const grid = document.getElementById('siloItemsGrid');
+        grid.innerHTML = '';
+        const entries = Object.entries(S.inv || {}).filter(([, q]) => (q || 0) > 0);
+        if (!entries.length) {
+          grid.innerHTML = `<div class="col-span-2 rounded-2xl bg-[#fffdf8] border-2 border-dashed border-[#d4a359] p-4 text-center text-xs font-bold text-amber-900/75">Склад пока пуст — собирай урожай и продукцию с фермы!</div>`;
+        } else {
+          entries.sort((a, b) => (b[1] || 0) - (a[1] || 0)).forEach(([gid, qty]) => {
+            const g = GOODS[gid] || { emoji: '📦', name: gid, price: 0 };
+            const tag = isSiloGood(gid) ? 'Силос' : 'Амбар';
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] px-2.5 py-2 flex items-center justify-between gap-2';
+            card.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl leading-none shrink-0">${g.emoji}</span>
+                <div class="min-w-0">
+                  <div class="font-black text-xs text-[#3b1b06] truncate">${g.name}</div>
+                  <div class="text-[10px] font-bold text-amber-900/65">${tag} • ${g.price}$/шт.</div>
+                </div>
+              </div>
+              <span class="shrink-0 font-black text-xs px-2 py-0.5 rounded-xl bg-amber-200/90 text-[#3b1b06] tabular-nums">×${qty}</span>`;
+            grid.appendChild(card);
+          });
+        }
+      }
+      function openSiloModal(key, sx, sy) {
+        closeAllPopups();
+        activeSiloKey = key; activeSiloSx = sx; activeSiloSy = sy;
+        renderSiloModal();
+        document.getElementById('siloModal').classList.remove('hidden');
+        SFX.ui();
+      }
+      document.getElementById('btnCloseSilo').addEventListener('click', closeSiloModal);
+      document.getElementById('siloModal').addEventListener('click', e => { if (e.target.id === 'siloModal') closeSiloModal(); });
+      document.getElementById('btnSiloManage').addEventListener('click', () => {
+        const k = activeSiloKey, sx = activeSiloSx, sy = activeSiloSy;
+        closeSiloModal();
+        if (k && curTiles()[k]) openUpgradePopup(k, sx, sy);
+      });
+      document.getElementById('btnSiloGoKiosk').addEventListener('click', () => {
+        closeSiloModal();
+        renderBarnModal();
+        document.getElementById('barnModal').classList.remove('hidden');
+        SFX.ui();
+      });
+
+      // --- INTERACTIVE PRODUCTION BUILDING MODAL (COOP, APIARY, COWBARN, BAKERY, CHEESE, MILL) ---
+      const PROD_ACTIONS = {
+        coop:    { feedTitle: 'Покормить пшеницей',   feedItem: 'wheat', feedQty: 1, careTitle: 'Погладить курочек' },
+        apiary:  { feedTitle: 'Подкормить пчёл',      feedItem: 'wheat', feedQty: 1, careTitle: 'Проверить ульи' },
+        cowbarn: { feedTitle: 'Дать свежего корма',   feedItem: 'wheat', feedQty: 2, careTitle: 'Почесать коров' },
+        bakery:  { feedTitle: 'Подкинуть зерна',      feedItem: 'wheat', feedQty: 2, careTitle: 'Раздуть печь' },
+        cheese:  { feedTitle: 'Добавить закваски',    feedItem: 'wheat', feedQty: 2, careTitle: 'Проверить сыроварню' },
+        mill:    { feedTitle: 'Засыпать зерно',       feedItem: 'wheat', feedQty: 2, careTitle: 'Смазать жернова' }
+      };
+      const PROD_CARE_CD_MS = 5 * 60 * 1000;
+      let activeProdKey = null, activeProdSx = 0, activeProdSy = 0;
+      function closeProdModal() { document.getElementById('prodModal').classList.add('hidden'); }
+      function renderProdModal() {
+        const tile = activeProdKey ? curTiles()[activeProdKey] : null;
+        if (!tile) { closeProdModal(); return; }
+        const def = ITEM_MAP[tile.type];
+        const prodId = BLDG_PRODUCT[tile.type];
+        const gInfo = GOODS[prodId] || { emoji: '📦', name: 'Продукция', price: def.reward };
+        const act = PROD_ACTIONS[tile.type] || PROD_ACTIONS.coop;
+        const feedGood = GOODS[act.feedItem] || { emoji: '🌾', name: 'Пшеница' };
+        const lvl = tile.lvl || 1;
+
+        document.getElementById('prodModalIcon').textContent = def.emoji;
+        document.getElementById('prodModalTitle').textContent = `${def.name} • Ур. ${lvl}`;
+        document.getElementById('prodModalSub').textContent = `Производит: ${gInfo.emoji} ${gInfo.name} (${gInfo.price}$ в киоске)`;
+
+        const isReady = (tile.ready || 0) > 0;
+        const pct = isReady ? 100 : Math.min(99, Math.max(0, Math.round((tile.prog || 0) * 100)));
+        const remSec = isReady ? 0 : Math.max(1, Math.ceil((1 - (tile.prog || 0)) * def.cycleSec));
+        document.getElementById('prodStatusLabel').textContent = isReady ? `✅ ${gInfo.emoji} Готово к сбору!` : `⏳ Производство (${pct}%)`;
+        document.getElementById('prodTimerText').textContent = isReady ? 'Готово!' : fmtGrowTime(remSec);
+        document.getElementById('prodProgBar').style.width = `${pct}%`;
+
+        const colBtn = document.getElementById('btnProdCollect');
+        if (isReady) {
+          colBtn.classList.remove('hidden');
+          colBtn.textContent = `${gInfo.emoji} Собрать «${gInfo.name}»!`;
+        } else {
+          colBtn.classList.add('hidden');
+        }
+
+        document.getElementById('prodCoopPerk').classList.toggle('hidden', tile.type !== 'coop');
+
+        // Feed action
+        const haveFeed = S.inv[act.feedItem] || 0;
+        const canFeed = !isReady && haveFeed >= act.feedQty;
+        document.getElementById('prodFeedTitle').textContent = act.feedTitle;
+        document.getElementById('prodFeedDesc').textContent = isReady
+          ? 'Продукция уже готова — сначала собери!'
+          : `Мгновенно +50% к прогрессу (на складе: ${haveFeed} шт.)`;
+        const costBadge = document.getElementById('prodFeedCost');
+        costBadge.textContent = `${act.feedQty}× ${feedGood.emoji}`;
+        costBadge.className = `shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl ${canFeed ? 'bg-emerald-600 text-white' : 'bg-amber-900/20 text-amber-950/60'}`;
+
+        // Care action
+        const now = Date.now();
+        const careRem = Math.max(0, (tile.careAt || 0) + PROD_CARE_CD_MS - now);
+        document.getElementById('prodCareTitle').textContent = act.careTitle;
+        const careBadge = document.getElementById('prodCareBadge');
+        if (careRem > 0) {
+          const m = Math.floor(careRem / 60000), s = Math.ceil((careRem % 60000) / 1000);
+          careBadge.textContent = `${m}:${String(s).padStart(2, '0')}`;
+          careBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-amber-900/20 text-amber-950/60 tabular-nums';
+        } else {
+          careBadge.textContent = '+25%';
+          careBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-rose-500 text-white';
+        }
+
+        document.getElementById('prodInfoLine').textContent = `Цикл: ${fmtGrowTime(def.cycleSec)} • Склад амбара: ${barnProdTotal()}/${barnProdCapacity()}`;
+      }
+      function openProdModal(key, sx, sy) {
+        closeAllPopups();
+        activeProdKey = key; activeProdSx = sx; activeProdSy = sy;
+        renderProdModal();
+        document.getElementById('prodModal').classList.remove('hidden');
+        SFX.ui();
+      }
+      document.getElementById('btnCloseProd').addEventListener('click', closeProdModal);
+      document.getElementById('prodModal').addEventListener('click', e => { if (e.target.id === 'prodModal') closeProdModal(); });
+      document.getElementById('btnProdManage').addEventListener('click', () => {
+        const k = activeProdKey, sx = activeProdSx, sy = activeProdSy;
+        closeProdModal();
+        if (k && curTiles()[k]) openUpgradePopup(k, sx, sy);
+      });
+      document.getElementById('btnProdCollect').addEventListener('click', () => {
+        if (!activeProdKey) return;
+        if (collectTile(S.activeField, activeProdKey, false)) {
+          renderProdModal();
+        }
+      });
+      document.getElementById('btnProdFeed').addEventListener('click', () => {
+        const tile = activeProdKey ? curTiles()[activeProdKey] : null;
+        if (!tile) return;
+        const def = ITEM_MAP[tile.type];
+        if ((tile.ready || 0) > 0) { toast('Сначала собери готовую продукцию!'); return; }
+        const act = PROD_ACTIONS[tile.type] || PROD_ACTIONS.coop;
+        const have = S.inv[act.feedItem] || 0;
+        if (have < act.feedQty) {
+          SFX.err();
+          toast(`Нужно ${act.feedQty}× ${(GOODS[act.feedItem]||{emoji:'🌾'}).emoji} на складе!`);
+          return;
+        }
+        S.inv[act.feedItem] = Math.max(0, have - act.feedQty);
+        tile.prog = (tile.prog || 0) + 0.5;
+        if (tile.prog >= 1) {
+          tile.prog = 0;
+          tile.ready = Math.min(def.reward * (tile.lvl || 1) * storageCapMult(S.activeField), (tile.ready || 0) + def.reward * (tile.lvl || 1));
+        }
+        const [c, r] = activeProdKey.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
+        spawnBurst(pos.x, 1.3, pos.z, 0xfacc15, 10);
+        SFX.plant();
+        toast(`🌾 ${act.feedTitle}: +50% к прогрессу!`);
+        save();
+        renderProdModal();
+      });
+      document.getElementById('btnProdCare').addEventListener('click', () => {
+        const tile = activeProdKey ? curTiles()[activeProdKey] : null;
+        if (!tile) return;
+        const def = ITEM_MAP[tile.type];
+        const now = Date.now();
+        if ((tile.careAt || 0) + PROD_CARE_CD_MS > now) { SFX.err(); toast('Уход ещё восстанавливается — загляни через пару минут!'); return; }
+        tile.careAt = now;
+        if ((tile.ready || 0) <= 0) {
+          tile.prog = (tile.prog || 0) + 0.25;
+          if (tile.prog >= 1) {
+            tile.prog = 0;
+            tile.ready = Math.min(def.reward * (tile.lvl || 1) * storageCapMult(S.activeField), (tile.ready || 0) + def.reward * (tile.lvl || 1));
+          }
+        }
+        addXp(2);
+        const [c, r] = activeProdKey.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
+        spawnBurst(pos.x, 1.5, pos.z, 0xf43f5e, 10);
+        SFX.gem();
+        toast('❤️ Отличный уход! +25% к прогрессу и +2 опыта!');
+        save();
+        renderProdModal();
+      });
+
       function collectTile(fieldId, key, isAuto = false) {
         const tiles = S.fields[fieldId], tile = tiles && tiles[key]; if (!tile) return false;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type)), def = ITEM_MAP[tile.type];
@@ -6035,7 +6447,9 @@
           if (!isAuto && !spendEnergy(2)) return false;
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
-          const qty = Math.max(1, Math.round(cropYieldMult(tile.lvl) * (isCrit ? 2 : 1)) + evBonus);
+          const cropRoll = Math.random();
+          const dropMult = cropRoll < 0.25 ? 3 : (cropRoll < 0.75 ? 2 : 1);
+          const qty = Math.max(1, Math.round(cropYieldMult(tile.lvl)) * dropMult + (isCrit ? 1 : 0) + evBonus);
           const harvestedType = tile.type;
           const added = addGood(harvestedType, qty);
           tile.prog = 0; tile.watered = false; S.stats.harvests++; S.daily.harvests++;
@@ -6049,7 +6463,8 @@
             tileMeshes[key].soilMesh.material.color.setHex(0xffffff);
           }
           const gInfo = GOODS[harvestedType] || { emoji: '🌾', name: def.name };
-          if (isVis) floatMsg(pos.x, 1.3, pos.z, `+${added} ${gInfo.emoji} в амбар`, isCrit ? '#4ade80' : '#fef08a');
+          const bonusTag = dropMult === 3 ? ' ТРОЙНОЙ!' : (dropMult === 2 ? ' ×2!' : '');
+          if (isVis) floatMsg(pos.x, 1.3, pos.z, `+${added} ${gInfo.emoji}${bonusTag}`, dropMult >= 3 ? '#4ade80' : (dropMult === 2 ? '#fde047' : '#fef08a'));
           if (!isAuto && isVis) SFX.harvest();
           if (typeof bumpEventProgress === 'function') { bumpEventProgress('harvest_x2', 1); bumpEventProgress('fast_grow', 1); }
           addXp((isAuto ? 1 : 2) * (isCrit ? 2 : 1));
@@ -6066,10 +6481,22 @@
           const isCrit = Math.random() < luckChance;
           tile.ready = 0;
           if (prodId) {
-            const pQty = isCrit ? 2 : 1;
+            let pQty = isCrit ? 2 : 1;
+            let bonusLabel = '';
+            if (tile.type === 'coop') {
+              const eggRoll = Math.random();
+              if (eggRoll < 0.25) { pQty = 3; bonusLabel = ' ТРОЙНОЙ СБОР!'; }
+              else if (eggRoll < 0.75) { pQty = 2; bonusLabel = ' ДВОЙНОЙ СБОР!'; }
+              else { pQty = 1; }
+            }
             const added = addGood(prodId, pQty);
             const gInfo = GOODS[prodId] || { emoji: '📦' };
-            if (isVis) floatMsg(pos.x, 2.0, pos.z, `+${added} ${gInfo.emoji} в амбар`, '#fef08a');
+            if (isVis) {
+              floatMsg(pos.x, 2.0, pos.z, `+${added} ${gInfo.emoji}${bonusLabel}`, pQty >= 3 ? '#4ade80' : (pQty === 2 ? '#fde047' : '#fef08a'));
+              if (!isAuto && tile.type === 'coop' && added >= 2) {
+                toast(added >= 3 ? `🥚🥚🥚 Курочки порадовали — собрано сразу ${added} яйца!` : `🥚🥚 Двойной сбор — собрано сразу ${added} яйца!`);
+              }
+            }
           }
           if (!isAuto && isVis) SFX.harvest();
           addXp((isAuto ? 1 : 2) * (isCrit ? 2 : 1));
@@ -6127,6 +6554,8 @@
         if (!ownerKey) { openBuildPopup(hit, sx, sy); return; }
         if (tiles[ownerKey] && tiles[ownerKey].type === 'plot') { openPlantPopup(ownerKey, sx, sy); return; }
         if (tiles[ownerKey] && tiles[ownerKey].type === 'house') { openHouseModal(ownerKey, sx, sy); return; }
+        if (tiles[ownerKey] && (tiles[ownerKey].type === 'silo' || tiles[ownerKey].type === 'barn')) { openSiloModal(ownerKey, sx, sy); return; }
+        if (tiles[ownerKey] && ITEM_MAP[tiles[ownerKey].type] && ITEM_MAP[tiles[ownerKey].type].cycleSec) { openProdModal(ownerKey, sx, sy); return; }
         closeBuildPopup();
         if (collectTile(S.activeField, ownerKey, false)) return;
         openUpgradePopup(ownerKey, sx, sy);
@@ -6143,25 +6572,48 @@
         if (isCrop(tile.type)) {
           const qtyNow = Math.max(1, Math.round(cropYieldMult(tile.lvl)));
           const gPrice = GOODS[tile.type] ? GOODS[tile.type].price : def.reward;
-          const spdBonus = (tile.lvl - 1) * 10;
-          document.getElementById('popDesc').textContent = `Урожай в амбар: ${qtyNow} шт. (киоск ${gPrice}$/шт.)${spdBonus ? `, рост +${spdBonus}%` : ''}.`;
+          const spdBonus = [0, 0, 20, 45, 75, 115][Math.min(5, tile.lvl || 1)];
+          const [cc, cr] = key.split(',').map(Number);
+          const progPct = Math.min(100, Math.max(0, Math.round((tile.prog || 0) * 100)));
+          const remSec = (tile.prog || 0) >= 1 ? 0 : Math.max(1, Math.ceil(((1 - (tile.prog || 0)) * def.growSec) / Math.max(0.1, cropSpeedMult(curTiles(), cc, cr))));
+          document.getElementById('popDesc').innerHTML = `
+            <div>Урожай в амбар: <b>${qtyNow} шт.</b> (киоск ${gPrice}$/шт.)${spdBonus ? `, рост +${spdBonus}%` : ''}.</div>
+            <div class="mt-2">
+              <div class="flex items-center justify-between text-[11px] font-black text-[#3b1b06] mb-1">
+                <span>${remSec > 0 ? '🌱 Растёт' : '✅ Готово к сбору'}</span>
+                <span class="text-emerald-700 tabular-nums">${remSec > 0 ? fmtGrowTime(remSec) : '100%'}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-amber-200/80 overflow-hidden border border-amber-400/60">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-600" style="width:${progPct}%"></div>
+              </div>
+            </div>`;
         } else {
           document.getElementById('popDesc').textContent = def.desc;
         }
         const wBtn = document.getElementById('btnWaterCrop');
+        const wAllBtn = document.getElementById('btnWaterAllCrops');
         if (isCrop(tile.type) && (tile.prog || 0) < 1) {
           wBtn.classList.remove('hidden');
           if (tile.watered) {
             wBtn.disabled = true;
-            wBtn.className = 'w-full glass-card py-2 mb-2 rounded-2xl font-black text-xs bg-sky-100/80 text-sky-800';
-            wBtn.textContent = '💧 Полито (+50% к скорости роста)';
+            wBtn.className = 'w-full py-2 mb-2 rounded-2xl font-black text-xs bg-sky-100 border-2 border-sky-300 text-sky-900';
+            wBtn.textContent = '💧 Почва увлажнена (×1.6 к скорости роста)';
+            wAllBtn.classList.add('hidden');
           } else {
             wBtn.disabled = false;
-            wBtn.className = 'w-full cartoon-btn py-2 mb-2 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-sky-400 to-cyan-500 text-white text-outline';
-            wBtn.textContent = '💧 Полить грядку (+50% роста • 1⚡)';
+            wBtn.className = 'w-full cartoon-btn py-2 mb-1.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-white border-2 border-sky-200 shadow-[0_3px_0_#1d4ed8] cursor-pointer';
+            wBtn.textContent = '💧 Полить (+25% сразу и ×1.6 рост • 1⚡)';
+            const clusterW = getConnectedUnwateredCrops(key, curTiles());
+            if (clusterW.length >= 2) {
+              wAllBtn.classList.remove('hidden');
+              wAllBtn.textContent = `💧 Полить все рядом (×${clusterW.length} • ${clusterW.length}⚡)`;
+            } else {
+              wAllBtn.classList.add('hidden');
+            }
           }
         } else {
           wBtn.classList.add('hidden');
+          wAllBtn.classList.add('hidden');
         }
         const btn = document.getElementById('btnDoUpgrade');
         if (def.cat === 'decor') {
@@ -6266,19 +6718,65 @@
         save();
       });
 
-      document.getElementById('btnWaterCrop').addEventListener('click', () => {
+      function getConnectedUnwateredCrops(startKey, tiles) {
+        const st = tiles[startKey];
+        if (!st || !isCrop(st.type) || st.watered || (st.prog || 0) >= 1) return [];
+        const visited = new Set([startKey]), queue = [startKey], out = [];
+        while (queue.length) {
+          const cur = queue.shift();
+          out.push(cur);
+          const [c, r] = cur.split(',').map(Number);
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc, dr]) => {
+            const nk = `${c + dc},${r + dr}`;
+            const nt = tiles[nk];
+            if (!visited.has(nk) && nt && isCrop(nt.type) && !nt.watered && (nt.prog || 0) < 1) {
+              visited.add(nk); queue.push(nk);
+            }
+          });
+        }
+        return out;
+      }
+
+      function waterSingleCrop(key, silent = false) {
         const tiles = curTiles();
-        if (!activePopKey || !tiles[activePopKey]) return;
-        const tile = tiles[activePopKey];
-        if (!isCrop(tile.type) || tile.watered || (tile.prog || 0) >= 1) return;
-        if (!spendEnergy(1)) return;
+        const tile = tiles[key];
+        if (!tile || !isCrop(tile.type) || tile.watered || (tile.prog || 0) >= 1) return false;
+        if (!spendEnergy(1)) return false;
         tile.watered = true;
-        if (tileMeshes[activePopKey] && tileMeshes[activePopKey].soilMesh) tileMeshes[activePopKey].soilMesh.material.color.setHex(0x8f745e);
-        const [c, r] = activePopKey.split(',').map(Number), pos = tileToWorld(c, r);
-        SFX.splash();
-        spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 12);
-        floatMsg(pos.x, 1.4, pos.z, '💧 Полито +50%!', '#7dd3fc');
-        closePopup(); save();
+        tile.prog = Math.min(1, (tile.prog || 0) + 0.25);
+        S.daily.actions++;
+        if (tileMeshes[key] && tileMeshes[key].soilMesh) tileMeshes[key].soilMesh.material.color.setHex(0x6b4e38);
+        const [c, r] = key.split(',').map(Number), pos = tileToWorld(c, r);
+        if (!silent) {
+          SFX.splash();
+          spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 14);
+          floatMsg(pos.x, 1.45, pos.z, tile.prog >= 1 ? '💧 Созрело!' : '💧 +25% и ×1.6 рост!', '#7dd3fc');
+        } else {
+          spawnBurst(pos.x, 0.85, pos.z, 0x38bdf8, 6);
+        }
+        return true;
+      }
+
+      document.getElementById('btnWaterCrop').addEventListener('click', () => {
+        if (!activePopKey) return;
+        if (waterSingleCrop(activePopKey, false)) {
+          closePopup(); save();
+        }
+      });
+
+      document.getElementById('btnWaterAllCrops').addEventListener('click', () => {
+        if (!activePopKey) return;
+        const cluster = getConnectedUnwateredCrops(activePopKey, curTiles());
+        let watered = 0;
+        for (const k of cluster) {
+          if (S.energy < 1) { if (watered === 0) spendEnergy(1); break; }
+          if (waterSingleCrop(k, true)) watered++;
+        }
+        if (watered > 0) {
+          SFX.splash();
+          toast(`💧 Полито соседних грядок: ${watered} шт. (+25% сразу и ×1.6 рост)!`);
+          closePopup(); save();
+        }
       });
 
       document.getElementById('btnDoUpgrade').addEventListener('click', () => {
@@ -6630,7 +7128,7 @@
         const tiles = curTiles();
         for (const k in labelEls) {
           const t = tiles[k];
-          if (!t || (isCrop(t.type) && t.prog < 1) || t.type === 'plot') {
+          if (!t || t.type === 'plot' || (ITEM_MAP[t.type] && ITEM_MAP[t.type].cat === 'decor')) {
             labelEls[k].remove(); delete labelEls[k];
           }
         }
@@ -6639,8 +7137,9 @@
           const tile = tiles[k];
           const def = ITEM_MAP[tile.type];
           if (!def || def.cat === 'decor' || tile.type === 'plot') continue;
-          const cropReady = isCrop(tile.type) && tile.prog >= 1;
-          if (isCrop(tile.type) && !cropReady) continue;
+          const isCropTile = isCrop(tile.type);
+          const cropReady = isCropTile && (tile.prog || 0) >= 1;
+          const cropGrowing = isCropTile && !cropReady;
           const comma = k.indexOf(',');
           const c = Number(k.slice(0, comma)), r = Number(k.slice(comma + 1));
           const pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
@@ -6648,21 +7147,61 @@
           if (!el) {
             el = document.createElement('div'); el.className = 'world-bubble';
             el.addEventListener('pointerdown', ev => { ev.stopPropagation(); });
-            el.addEventListener('click', ev => { ev.stopPropagation(); spawnTapRipple(ev.clientX, ev.clientY); onTileTap({ c, r, key: k }, ev.clientX, ev.clientY); });
+            el.addEventListener('click', ev => {
+              ev.stopPropagation();
+              spawnTapRipple(ev.clientX, ev.clientY);
+              const curT = curTiles()[k];
+              if (curT && ITEM_MAP[curT.type] && ITEM_MAP[curT.type].cycleSec && (curT.ready || 0) > 0) {
+                if (collectTile(S.activeField, k, false)) return;
+              }
+              onTileTap({ c, r, key: k }, ev.clientX, ev.clientY);
+            });
             labelsLayer.appendChild(el); labelEls[k] = el;
           }
-          const yOff = cropReady ? 1.45 : (tile.type === 'mill' ? 3.4 : 2.5);
+          const yOff = cropReady ? 1.45 : (cropGrowing ? 0.92 : (tile.type === 'mill' ? 3.4 : 2.5));
           const pt = project(pos.x, yOff, pos.z);
           if (el._lx === undefined || Math.abs(pt.x - el._lx) > 0.45 || Math.abs(pt.y - el._ly) > 0.45) {
             el._lx = pt.x; el._ly = pt.y;
             el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
           }
+          if (cropGrowing) {
+            const remSec = Math.max(1, Math.ceil(((1 - (tile.prog || 0)) * def.growSec) / Math.max(0.1, cropSpeedMult(tiles, c, r))));
+            const pct = Math.min(99, Math.max(4, Math.round((tile.prog || 0) * 100)));
+            const isW = !!tile.watered;
+            const sig = `cg:${isW ? 1 : 0}:${remSec}:${Math.floor(pct / 4)}`;
+            if (el._sig !== sig) {
+              el._sig = sig;
+              const barGrad = isW ? 'from-sky-300 to-emerald-400' : 'from-lime-400 to-emerald-400';
+              const waterChip = !isW
+                ? `<button data-water-key="${k}" class="w-5 h-5 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border border-sky-200 text-[10px] leading-none flex items-center justify-center shadow cursor-pointer shrink-0 active:scale-90 transition" title="Полить (+25% и ×1.6 рост • 1⚡)">💧</button>`
+                : `<span class="text-[9px] leading-none text-sky-300">💧</span>`;
+              el.innerHTML = `<div class="flex items-center gap-1">
+                <div class="bg-[#291608]/88 border ${isW ? 'border-sky-300/80' : 'border-amber-300/70'} px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[54px]">
+                  <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">${def.emoji} ${fmtGrowTime(remSec)}${isW ? ' <span class="text-sky-300">💧</span>' : ''}</div>
+                  <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div class="h-full rounded-full bg-gradient-to-r ${barGrad}" style="width:${pct}%"></div></div>
+                </div>
+                ${!isW ? waterChip : ''}
+              </div>`;
+              const wb = el.querySelector('button[data-water-key]');
+              if (wb) {
+                wb.addEventListener('pointerdown', ev => ev.stopPropagation());
+                wb.addEventListener('click', ev => {
+                  ev.stopPropagation();
+                  if (waterSingleCrop(k, false)) save();
+                });
+              }
+            }
+            continue;
+          }
           const readyVal = tile.ready > 0 ? Math.round(tile.ready * mult) : 0;
-          const sig = cropReady ? ('cr:' + tile.type) : (readyVal > 0 ? ('r:' + readyVal) : ('n:' + tile.type + ':' + tile.lvl));
+          const prodInfo = BLDG_PRODUCT[tile.type] ? GOODS[BLDG_PRODUCT[tile.type]] : null;
+          const sig = cropReady ? ('cr:' + tile.type) : (readyVal > 0 ? ('r:' + tile.type + ':' + readyVal) : ('n:' + tile.type + ':' + tile.lvl));
           if (el._sig !== sig) {
             el._sig = sig;
             if (cropReady) {
               el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${def.emoji} Собрать</div>`;
+            } else if (readyVal > 0 && prodInfo) {
+              el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${prodInfo.emoji} Собрать</div>`;
             } else if (readyVal > 0) {
               el.innerHTML = `<div class="cartoon-box bg-[#291608] text-amber-300 px-2.5 py-1 rounded-2xl text-xs font-black animate-bounce">${coinSpan(readyVal, '+')}</div>`;
             } else {
@@ -7183,16 +7722,20 @@
           const baseVal = Math.round((ord.baseVal || orderBaseVal(ord.req)) * farmMult);
           const payGold = Math.round(ord.gold * mult * farmMult), payXp = Math.round(ord.xp * mult);
           const isBad = payGold < baseVal;
-          const isGreat = payGold >= Math.round(baseVal * 1.24);
+          const isSuper = ord.tier === 'super' || payGold >= Math.round(baseVal * 1.40);
+          const isGreat = !isSuper && payGold >= Math.round(baseVal * 1.15);
+          const profitPct = baseVal > 0 ? Math.round(((payGold - baseVal) / baseVal) * 100) : 0;
           const badgeHtml = isBad
             ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-300 text-[10px] font-black">📉 Ниже киоска (${baseVal}$)</span>`
-            : (isGreat ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-400 text-[10px] font-black">🔥 Выгодно</span>` : '');
+            : (isSuper
+              ? `<span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-amber-400 to-yellow-300 text-[#3b1b06] border border-amber-600 text-[10px] font-black shadow-sm">🔥 ОЧЕНЬ ВЫГОДНЫЙ (+${profitPct}%)</span>`
+              : (isGreat ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-400 text-[10px] font-black">✨ Выгодно (+${profitPct}%)</span>` : ''));
           const reqHtml = Object.entries(ord.req).map(([gid, need]) => {
             const g = GOODS[gid] || { emoji: '📦', name: gid };
             const have = S.inv[gid] || 0;
             return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-black border ${have >= need ? 'bg-emerald-100 text-emerald-900 border-emerald-400' : 'bg-amber-100/70 text-amber-950/75 border-amber-300'}">${g.emoji} ${g.name} ${have}/${need}</span>`;
           }).join(' ');
-          card.className = 'rounded-2xl bg-white/95 border-2 border-[#e3c284] shadow-[0_6px_14px_rgba(120,53,15,0.12)] p-3.5 space-y-2.5 flex flex-col justify-between';
+          card.className = isSuper ? 'rounded-2xl bg-gradient-to-b from-[#fffbeb] to-[#fef08a]/65 border-2 border-[#d97706] ring-2 ring-amber-400/50 shadow-[0_8px_18px_rgba(180,83,9,0.22)] p-3.5 space-y-2.5 flex flex-col justify-between' : 'rounded-2xl bg-white/95 border-2 border-[#e3c284] shadow-[0_6px_14px_rgba(120,53,15,0.12)] p-3.5 space-y-2.5 flex flex-col justify-between';
           card.innerHTML = `
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-1.5">
@@ -7542,10 +8085,45 @@
       });
       syncFullscreenUI();
 
-      window.addEventListener('resize', () => { handleResize(); syncFullscreenUI(); });
-      window.addEventListener('orientationchange', () => setTimeout(() => { handleResize(); syncFullscreenUI(); }, 180));
+      function clampVisiblePopupsOnRotate() {
+        const vv = window.visualViewport;
+        const w = Math.round(vv ? vv.width : window.innerWidth);
+        const h = Math.round(vv ? vv.height : window.innerHeight);
+        ['buildPopup', 'upgradePopup'].forEach(pid => {
+          const el = document.getElementById(pid);
+          if (!el || el.classList.contains('hidden')) return;
+          if (w < 768 || h <= 520) {
+            el.style.left = ''; el.style.top = '';
+          } else {
+            const pw = el.offsetWidth || 340, ph = el.offsetHeight || 260;
+            const curL = parseFloat(el.style.left) || (w - pw) / 2;
+            const curT = parseFloat(el.style.top) || (h - ph) / 2;
+            el.style.left = Math.max(10, Math.min(w - pw - 10, curL)) + 'px';
+            el.style.top = Math.max(64, Math.min(h - ph - 12, curT)) + 'px';
+          }
+        });
+      }
+      let _rotTimers = [];
+      function scheduleOrientationResize() {
+        _rotTimers.forEach(clearTimeout);
+        _rotTimers = [];
+        const doSync = () => {
+          window.scrollTo(0, 0);
+          handleResize();
+          clampVisiblePopupsOnRotate();
+          syncFullscreenUI();
+          updateLabels();
+        };
+        doSync();
+        [80, 240, 480].forEach(ms => _rotTimers.push(setTimeout(doSync, ms)));
+      }
+      window.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); syncFullscreenUI(); });
+      window.addEventListener('orientationchange', scheduleOrientationResize);
+      if (screen.orientation && screen.orientation.addEventListener) {
+        screen.orientation.addEventListener('change', scheduleOrientationResize);
+      }
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => { handleResize(); });
+        window.visualViewport.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); });
         window.visualViewport.addEventListener('scroll', () => { window.scrollTo(0, 0); });
       }
       handleResize();
@@ -7694,6 +8272,9 @@
         animate._lblTick = (animate._lblTick || 0) + 1;
         if (!isMobileInit || activePtrs.size > 0 || (animate._lblTick & 1) === 0) {
           updateLabels();
+        }
+        if ((animate._lblTick % 30) === 0 && activeProdKey && !document.getElementById('prodModal').classList.contains('hidden')) {
+          renderProdModal();
         }
         rafId = requestAnimationFrame(animate);
       }
