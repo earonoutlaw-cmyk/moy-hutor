@@ -66,7 +66,23 @@
         align-items: center;
       }
     }
+    #canvasWrap, #canvasWrap canvas { touch-action: none; -webkit-touch-callout: none; }
     #canvasWrap canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+    button, [role="button"], input[type="range"], .world-bubble, .cartoon-btn, .menu-dock-tile, .hd-hud-btn, .fs-nav-btn {
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+    @keyframes tapRipple {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+    }
+    .tap-ripple {
+      position: fixed; width: 42px; height: 42px; border-radius: 9999px;
+      border: 2.5px solid rgba(254, 240, 138, 0.92);
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.32) 0%, rgba(254, 240, 138, 0) 70%);
+      pointer-events: none; z-index: 28;
+      animation: tapRipple 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     .glass-panel, .cartoon-box {
       background: rgba(255, 253, 248, 0.78);
       backdrop-filter: blur(16px) saturate(145%);
@@ -116,11 +132,11 @@
     }
     .float-msg { animation: floatUp 0.95s ease-out forwards; pointer-events: none; }
     .world-bubble {
-      position: absolute; transform: translate(-50%, -100%);
+      position: absolute; left: 0; top: 0;
+      will-change: transform;
       pointer-events: auto; cursor: pointer; z-index: 12;
-      transition: transform 0.12s ease;
+      touch-action: manipulation;
     }
-    .world-bubble:hover { transform: translate(-50%, -108%) scale(1.06); }
     .vol-slider {
       -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
       border-radius: 9999px; background: rgba(15, 23, 42, 0.14); outline: none; cursor: pointer;
@@ -208,10 +224,18 @@
       box-shadow: 0 6px 16px rgba(120, 53, 15, 0.08), inset 0 1px 0 #ffffff;
     }
     .hud-plaque {
-      background: linear-gradient(180deg, rgba(255, 251, 238, 0.96) 0%, rgba(245, 231, 198, 0.95) 100%);
-      border: 2px solid #b87e3c;
-      box-shadow: 0 4px 12px rgba(69, 26, 3, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      background: rgba(255, 253, 248, 0.92);
+      border: 1.5px solid rgba(120, 72, 24, 0.22);
+      box-shadow: 0 3px 10px rgba(28, 25, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
+    .hud-min-btn {
+      background: rgba(255, 253, 248, 0.90);
+      border: 1.5px solid rgba(120, 72, 24, 0.20);
+      box-shadow: 0 3px 10px rgba(28, 25, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hud-min-btn:hover { background: rgba(255, 255, 255, 0.98); transform: translateY(-1px); }
+    .hud-min-btn:active { transform: translateY(1px) scale(0.97); }
     .ico-badge {
       width: 38px; height: 38px; border-radius: 13px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -274,6 +298,30 @@
       background: linear-gradient(180deg, #78350f 0%, #451a03 100%);
       border: 2.5px solid #f59e0b;
       box-shadow: 0 3px 0 rgba(69,26,3,0.65), inset 0 1px 0 rgba(254,243,199,0.35);
+    }
+    /* Mobile Web Touch & GPU Performance Optimization */
+    @media (pointer: coarse), (max-width: 767px) {
+      .glass-panel, .cartoon-box {
+        background: rgba(255, 253, 248, 0.94);
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .glass-dark {
+        background: rgba(20, 28, 24, 0.90) !important;
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .cartoon-btn, .menu-shell, .menu-dock-tray, .fs-nav-btn {
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .vol-slider { height: 10px; }
+      .vol-slider::-webkit-slider-thumb { width: 24px; height: 24px; }
+      .vol-slider::-moz-range-thumb { width: 24px; height: 24px; }
+      #buildChoices button, #upgradePopup button { min-height: 38px; }
+    }
+    @media (hover: none) {
+      .cartoon-btn:hover, .menu-tile:hover, .menu-play-btn:hover,
+      .menu-dock-tile:hover, .fs-nav-btn:hover, .hd-hud-btn:hover {
+        transform: none; filter: none;
+      }
     }
     /* PC Full HD (1920×1080) & Widescreen Desktop Polish */
     @media (min-width: 1440px) {
@@ -399,169 +447,105 @@
     </div>
   </div>
 
-  <!-- HAY DAY INSPIRED ORIGINAL MOY HUTOR TOP HUD -->
+  <!-- MINIMALIST TOP HUD -->
   <div id="topHud" class="hidden fixed safe-top hud-shell z-20 pointer-events-none flex items-start justify-between gap-2">
-    <!-- TOP-LEFT: Compact Level Crest + Energy Capsule (stacked cleanly on mobile) -->
+    <!-- TOP-LEFT: Minimalist Level + Energy -->
     <div class="hud-stats flex flex-col items-start gap-1.5 pointer-events-auto">
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-2">
-        <!-- Redesigned Crest Shield Level Emblem + XP Capsule -->
-        <button id="btnHero" class="relative cartoon-btn overflow-visible flex items-center gap-1.5 sm:gap-2 pl-1 pr-2.5 sm:pl-1.5 sm:pr-3 py-0.5 sm:py-1 rounded-full hud-plaque transition-transform" title="Уровень фермера, навыки и опыт">
-          <div class="relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 40 40" class="w-7 h-7 sm:w-8 sm:h-8 block drop-shadow-[0_2px_4px_rgba(15,23,42,0.45)]">
-              <defs>
-                <linearGradient id="gLvlRim" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fef08a"/>
-                  <stop offset="50%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#92400e"/>
-                </linearGradient>
-                <linearGradient id="gLvlShield" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8"/>
-                  <stop offset="55%" stop-color="#0284c7"/>
-                  <stop offset="100%" stop-color="#1e3a8a"/>
-                </linearGradient>
-              </defs>
-              <!-- Golden royal shield crest -->
-              <path d="M20 2.5L34 7.5v11.2c0 8.5-5.7 15.1-14 18.8-8.3-3.7-14-10.3-14-18.8V7.5L20 2.5z" fill="url(#gLvlRim)"/>
-              <path d="M20 5.4L31.2 9.4v9.2c0 6.8-4.5 12.1-11.2 15.2-6.7-3.1-11.2-8.4-11.2-15.2V9.4L20 5.4z" fill="url(#gLvlShield)"/>
-              <path d="M20 5.4L31.2 9.4v5.5c-5.2-1.8-17.2-1.8-22.4 0V9.4L20 5.4z" fill="#e0f2fe" opacity="0.28"/>
-              <path d="M20 7.2l1.2 2.4 2.6.4-1.9 1.8.4 2.6-2.3-1.2-2.3 1.2.4-2.6-1.9-1.8 2.6-.4z" fill="#fef08a" opacity="0.85"/>
-            </svg>
-            <span id="hudLvlNum" class="absolute inset-0 flex items-center justify-center font-black text-[12px] text-white leading-none pt-1.5 drop-shadow-[0_1px_1px_rgba(15,23,42,0.85)] select-none">1</span>
+        <!-- Minimalist Level Pill -->
+        <button id="btnHero" class="relative hud-min-btn overflow-visible flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full" title="Уровень фермера, навыки и опыт">
+          <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-sky-500/15 border border-sky-600/30 flex items-center justify-center shrink-0">
+            <span id="hudLvlNum" class="font-black text-xs text-sky-800 leading-none select-none">1</span>
           </div>
           <div class="text-left">
-            <div id="hudLvl" class="font-black text-[10px] sm:text-[11px] text-amber-950 leading-none tracking-wide whitespace-nowrap">Ур. 1</div>
-            <div class="w-11 sm:w-20 h-1.5 sm:h-2 bg-amber-950/20 rounded-full overflow-hidden mt-0.5 sm:mt-1 p-[1px]">
-              <div id="hudXpBar" class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 rounded-full transition-all" style="width:0%"></div>
+            <div id="hudLvl" class="font-black text-[10px] sm:text-[11px] text-stone-800 leading-none whitespace-nowrap">Ур. 1</div>
+            <div class="w-12 sm:w-16 h-1.5 bg-stone-900/10 rounded-full overflow-hidden mt-1">
+              <div id="hudXpBar" class="h-full bg-sky-500 rounded-full transition-all" style="width:0%"></div>
             </div>
           </div>
-          <span id="spDot" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-[10px] font-black text-amber-950 flex items-center justify-center shadow">+1</span>
+          <span id="spDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-400 text-[9px] font-black text-amber-950 flex items-center justify-center shadow-sm">+1</span>
         </button>
 
-        <!-- Clean Energy Capsule -->
-        <button id="btnEnergyPill" class="relative cartoon-btn flex items-center gap-1 sm:gap-1.5 pl-1 pr-2.5 sm:pl-1.5 sm:pr-3 py-0.5 sm:py-1 rounded-full hud-plaque transition-transform" title="Энергия (нажмите, чтобы восстановить)">
-          <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-sky-300 via-sky-500 to-blue-600 flex items-center justify-center shadow-sm shrink-0 border border-sky-200">
-            <svg viewBox="0 0 24 24" class="w-3 h-3 sm:w-3.5 sm:h-3.5">
-              <path d="M13.5 2.5L5.5 13.5h5.2l-1 8 8.8-11h-5.2l1-8z" fill="#fef08a"/>
-            </svg>
-          </div>
-          <span id="hudEnergy" class="font-black text-[11px] sm:text-sm text-amber-950 tabular-nums leading-none">100/100</span>
+        <!-- Minimalist Energy Pill -->
+        <button id="btnEnergyPill" class="relative hud-min-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full" title="Энергия (нажмите, чтобы восстановить)">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 4.5 13.5H11L10 22l9.5-11.5H13L13 2z" fill="rgba(14,165,233,0.18)"/>
+          </svg>
+          <span id="hudEnergy" class="font-black text-xs sm:text-[13px] text-stone-800 tabular-nums leading-none">100/100</span>
           <span id="hudEnergyCd" class="hidden text-[10px] font-extrabold text-emerald-700 tabular-nums leading-none">35с</span>
         </button>
       </div>
     </div>
 
-    <!-- TOP-RIGHT: Hay Day Resource Bar (Coins + Gems + Settings) & Compact Farm Medallions -->
+    <!-- TOP-RIGHT: Minimalist Currencies + Gear + Action Icons -->
     <div class="hud-actions flex flex-col items-end gap-1.5 pointer-events-auto">
-      <!-- Row 1: Compact Currencies + Settings -->
-      <div class="flex items-center gap-1 sm:gap-2">
-        <!-- Redesigned Stacked Gold Coins Capsule -->
-        <div id="hudGoldPill" class="flex items-center gap-1 sm:gap-1.5 pl-2.5 pr-1 sm:pl-3 sm:pr-1.5 py-0.5 sm:py-1 rounded-full hud-plaque transition-transform">
-          <span id="hudGold" class="font-black text-xs sm:text-base text-amber-950 tabular-nums leading-none">75</span>
-          <div class="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center shrink-0 drop-shadow-[0_2px_4px_rgba(120,53,15,0.48)]">
-            <svg viewBox="0 0 32 32" class="w-6 h-6 sm:w-7 sm:h-7">
-              <defs>
-                <linearGradient id="gCoinEdge" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#b45309"/>
-                  <stop offset="50%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#92400e"/>
-                </linearGradient>
-                <linearGradient id="gCoinFace" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fef9c3"/>
-                  <stop offset="45%" stop-color="#facc15"/>
-                  <stop offset="100%" stop-color="#d97706"/>
-                </linearGradient>
-              </defs>
-              <!-- Bottom stacked coin -->
-              <ellipse cx="14.5" cy="22.8" rx="10.5" ry="5.5" fill="url(#gCoinEdge)"/>
-              <ellipse cx="14.5" cy="20.6" rx="10.5" ry="5.2" fill="url(#gCoinFace)"/>
-              <!-- Top front coin (slightly offset) -->
-              <circle cx="18" cy="14" r="10.2" fill="url(#gCoinEdge)"/>
-              <circle cx="17.4" cy="13.4" r="9.6" fill="url(#gCoinFace)"/>
-              <circle cx="17.4" cy="13.4" r="6.8" fill="none" stroke="#b45309" stroke-width="1.2" opacity="0.55"/>
-              <!-- Embossed wheat/star glint on coin face -->
-              <path d="M17.4 8.2l1.4 3.4 3.6.3-2.8 2.3.9 3.5-3.1-1.9-3.1 1.9.9-3.5-2.8-2.3 3.6-.3z" fill="#b45309" opacity="0.72"/>
-              <ellipse cx="13.8" cy="9.2" rx="2.6" ry="1.1" transform="rotate(-30 13.8 9.2)" fill="#ffffff" opacity="0.82"/>
-            </svg>
-          </div>
+      <!-- Row 1: Gold, Gems, Settings Gear -->
+      <div class="flex items-center gap-1.5">
+        <!-- Minimalist Gold Pill -->
+        <div id="hudGoldPill" class="hud-plaque flex items-center gap-1.5 px-2.5 py-1.5 rounded-full">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5" fill="rgba(250,204,21,0.28)"/>
+            <path d="M12 7.5v9M14.2 9.5c0-1-1-1.5-2.2-1.5s-2.2.5-2.2 1.5 1 1.5 2.2 1.8 2.2.7 2.2 1.8-1 1.6-2.2 1.6-2.2-.6-2.2-1.6" stroke-width="1.6"/>
+          </svg>
+          <span id="hudGold" class="font-black text-xs sm:text-sm text-stone-800 tabular-nums leading-none">75</span>
         </div>
 
-        <!-- Diamond Capsule -->
-        <button id="btnGemsShop" class="cartoon-btn flex items-center gap-1 sm:gap-1.5 pl-1 pr-1 sm:pl-1.5 sm:pr-1.5 py-0.5 sm:py-1 rounded-full hud-plaque transition-transform" title="Алмазы — магазин">
-          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-black text-[10px] sm:text-[11px] flex items-center justify-center leading-none shadow-sm">+</span>
-          <span id="hudGems" class="font-black text-xs sm:text-base text-sky-900 tabular-nums leading-none">0</span>
-          <div class="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center shrink-0 drop-shadow-[0_2px_4px_rgba(14,116,144,0.45)]">
-            <svg viewBox="0 0 32 32" class="w-6 h-6 sm:w-7 sm:h-7">
-              <defs>
-                <linearGradient id="gHdGem" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#cffafe"/>
-                  <stop offset="45%" stop-color="#22d3ee"/>
-                  <stop offset="100%" stop-color="#0284c7"/>
-                </linearGradient>
-              </defs>
-              <polygon points="16,3.5 27.5,11.5 16,28.5 4.5,11.5" fill="url(#gHdGem)"/>
-              <polygon points="16,3.5 22,11.5 16,28.5 10,11.5" fill="#ecfeff" opacity="0.5"/>
-              <line x1="4.5" y1="11.5" x2="27.5" y2="11.5" stroke="#ffffff" stroke-width="1.3" opacity="0.75"/>
-            </svg>
-          </div>
+        <!-- Minimalist Gems Pill -->
+        <button id="btnGemsShop" class="hud-min-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full" title="Алмазы — магазин">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-cyan-600" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 4h12l4 5.5L12 20 2 9.5 6 4z" fill="rgba(34,211,238,0.2)"/>
+            <path d="M2 9.5h20M12 20 8.5 9.5 12 4l3.5 5.5L12 20z" stroke-width="1.4"/>
+          </svg>
+          <span id="hudGems" class="font-black text-xs sm:text-sm text-stone-800 tabular-nums leading-none">0</span>
+          <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white font-black text-[10px] flex items-center justify-center leading-none">+</span>
         </button>
 
-        <!-- Settings Medallion -->
-        <button id="btnSettings" class="cartoon-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center hud-plaque" title="Настройки">
-          <svg viewBox="0 0 28 28" class="w-4 h-4 sm:w-5 sm:h-5">
-            <circle cx="14" cy="14" r="5.2" fill="#92400e"/>
-            <circle cx="14" cy="14" r="2.2" fill="#fef3c7"/>
-            <path d="M14 4v2.6M14 21.4V24M4 14h2.6M21.4 14H24M7 7l1.9 1.9M19.1 19.1L21 21M21 7l-1.9 1.9M8.9 19.1L7 21" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Minimalist Settings Gear -->
+        <button id="btnSettings" class="hud-min-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-stone-700" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
           </svg>
         </button>
       </div>
 
-      <!-- Separated Compact Farm Medallions (vertical right rail on mobile, horizontal row on desktop) -->
-      <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 pt-1 sm:pt-0">
-        <!-- Events Pill -->
-        <button id="btnEvents" class="relative cartoon-btn w-7 h-7 sm:w-auto sm:h-8 sm:px-2.5 rounded-full flex items-center justify-center gap-1.5 bg-amber-50/92 backdrop-blur-md shadow-[0_2px_0_rgba(120,53,15,0.28),0_3px_8px_rgba(0,0,0,0.16)]" title="Событие на ферме">
-          <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0">
-            <path d="M14 4L24 14H4L14 4z" fill="#e11d48"/>
-            <path d="M14 4l3.5 10h-7L14 4z" fill="#fef3c7"/>
-            <rect x="6" y="14" width="16" height="9.5" rx="1.5" fill="#fff1f2"/>
-            <path d="M11 23.5v-5.5a3 3 0 016 0v5.5z" fill="#f59e0b"/>
+      <!-- Row 2: Minimalist Farm Action Icons -->
+      <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 pt-0.5 sm:pt-0">
+        <!-- Events -->
+        <button id="btnEvents" class="relative hud-min-btn w-8 h-8 sm:w-auto sm:h-8 sm:px-2.5 rounded-full flex items-center justify-center gap-1.5 text-amber-700" title="Событие на ферме">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9L12 3z" fill="rgba(245,158,11,0.2)"/>
           </svg>
-          <span id="hudEventShort" class="hidden md:inline font-extrabold text-[11px] text-amber-950 leading-none">Событие</span>
-          <span id="eventDot" class="absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-[9px] font-black text-white flex items-center justify-center shadow">×2</span>
+          <span id="hudEventShort" class="hidden md:inline font-extrabold text-[11px] text-stone-800 leading-none">Событие</span>
+          <span id="eventDot" class="absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-[9px] font-black text-white flex items-center justify-center shadow-sm">×2</span>
         </button>
 
         <!-- Orders Truck -->
-        <button id="btnOrders" class="relative cartoon-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-50/92 backdrop-blur-md shadow-[0_2px_0_rgba(120,53,15,0.28),0_3px_8px_rgba(0,0,0,0.16)]" title="Доска заказов грузовика">
-          <svg viewBox="0 0 32 32" class="w-6 h-6">
-            <rect x="4" y="10" width="13.5" height="9.5" rx="2.5" fill="#f59e0b"/>
-            <path d="M17.5 12.5h6.2l3.2 4v4.2h-9.4v-8.2z" fill="#14b8a6"/>
-            <rect x="19.5" y="14.2" width="4.4" height="3" rx="0.9" fill="#ecfeff"/>
-            <rect x="4" y="18" width="13.5" height="2.8" rx="1" fill="#0d9488"/>
-            <circle cx="9.5" cy="22.8" r="2.8" fill="#334155"/>
-            <circle cx="23.5" cy="22.8" r="2.8" fill="#334155"/>
+        <button id="btnOrders" class="relative hud-min-btn w-8 h-8 rounded-full flex items-center justify-center text-teal-700" title="Доска заказов грузовика">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 16H9m10 0h2v-4.5L18.5 8H14v8M2 6h12v10H2V6z"/>
+            <circle cx="6.5" cy="17.5" r="2" fill="rgba(20,184,166,0.2)"/>
+            <circle cx="17.5" cy="17.5" r="2" fill="rgba(20,184,166,0.2)"/>
           </svg>
-          <span id="ordersDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-emerald-500 text-[9px] font-black text-white flex items-center justify-center shadow">0</span>
+          <span id="ordersDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-emerald-500 text-[9px] font-black text-white flex items-center justify-center shadow-sm">0</span>
         </button>
 
-        <!-- Silo & Barn Storage -->
-        <button id="btnBarn" class="relative cartoon-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-50/92 backdrop-blur-md shadow-[0_2px_0_rgba(120,53,15,0.28),0_3px_8px_rgba(0,0,0,0.16)]" title="Силос, Амбар и Киоск">
-          <svg viewBox="0 0 32 32" class="w-6 h-6">
-            <path d="M4.5 13.5L16 5.5l11.5 8v12a2 2 0 01-2 2h-19a2 2 0 01-2-2v-12z" fill="#dc2626"/>
-            <path d="M3.5 14L16 5l12.5 9" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="10.5" y="16.5" width="11" height="10.5" rx="1.2" fill="#fef3c7"/>
-            <path d="M10.8 16.8l10.4 10M21.2 16.8l-10.4 10" stroke="#d97706" stroke-width="1.3"/>
+        <!-- Barn & Kiosk -->
+        <button id="btnBarn" class="relative hud-min-btn w-8 h-8 rounded-full flex items-center justify-center text-amber-800" title="Силос, Амбар и Киоск">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z" fill="rgba(217,119,6,0.12)"/>
+            <path d="M9 21v-7h6v7"/>
           </svg>
-          <span id="barnCountBadge" class="hidden absolute -bottom-1 -right-1 min-w-[17px] h-[15px] px-1 rounded-full bg-emerald-600 text-[9px] font-black text-white flex items-center justify-center shadow">0</span>
+          <span id="barnCountBadge" class="hidden absolute -bottom-1 -right-1 min-w-[16px] h-[15px] px-1 rounded-full bg-emerald-600 text-[9px] font-black text-white flex items-center justify-center shadow-sm">0</span>
         </button>
 
         <!-- Daily Quests -->
-        <button id="btnDaily" class="relative cartoon-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-50/92 backdrop-blur-md shadow-[0_2px_0_rgba(120,53,15,0.28),0_3px_8px_rgba(0,0,0,0.16)]" title="Ежедневные задания и календарь">
-          <svg viewBox="0 0 28 28" class="w-5 h-5">
-            <rect x="5" y="5" width="18" height="19" rx="3.5" fill="#fde68a"/>
-            <rect x="9" y="2.8" width="10" height="4.2" rx="1.6" fill="#d97706"/>
-            <path d="M9.5 13h9M9.5 17.5h5.5" stroke="#92400e" stroke-width="1.9" stroke-linecap="round"/>
-            <circle cx="19.5" cy="18.5" r="3.4" fill="#22c55e"/>
+        <button id="btnDaily" class="relative hud-min-btn w-8 h-8 rounded-full flex items-center justify-center text-emerald-700" title="Ежедневные задания и календарь">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" fill="rgba(16,185,129,0.12)"/>
+            <path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17M9 14.5l2 2 4-4"/>
           </svg>
-          <span id="dailyDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-[9px] font-black text-white flex items-center justify-center shadow">!</span>
+          <span id="dailyDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-[9px] font-black text-white flex items-center justify-center shadow-sm">!</span>
         </button>
 
         <!-- Hidden Plot Purchase Button -->
@@ -570,13 +554,12 @@
         </button>
 
         <!-- Achievements Trophy -->
-        <button id="btnAch" class="relative cartoon-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-50/92 backdrop-blur-md shadow-[0_2px_0_rgba(120,53,15,0.28),0_3px_8px_rgba(0,0,0,0.16)]" title="Достижения">
-          <svg viewBox="0 0 28 28" class="w-5 h-5">
-            <path d="M8.5 5.5h11v5.8a5.5 5.5 0 01-11 0V5.5z" fill="#f59e0b"/>
-            <path d="M8.5 7.2H5.6a2.6 2.6 0 002.9 3.3M19.5 7.2h2.9a2.6 2.6 0 01-2.9 3.3" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M14 16.8v4.2M10 22.5h8" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+        <button id="btnAch" class="relative hud-min-btn w-8 h-8 rounded-full flex items-center justify-center text-amber-600" title="Достижения">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="rgba(245,158,11,0.16)"/>
+            <path d="M7 6H4.5a2 2 0 0 0 0 4H7M17 6h2.5a2 2 0 0 1 0 4H17M12 14v5M8.5 20h7"/>
           </svg>
-          <span id="achDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-[9px] font-black text-white flex items-center justify-center shadow">0</span>
+          <span id="achDot" class="hidden absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-[9px] font-black text-white flex items-center justify-center shadow-sm">0</span>
         </button>
       </div>
     </div>
@@ -717,69 +700,104 @@
     </div>
   </div>
 
-  <!-- BIG NEW-PLAYER TUTORIAL WINDOW WITH MENTOR WOMAN CLOSE-UP (Modern Frosted Glass) -->
-  <div id="tutModal" class="scroll-touch hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-stone-950/55 backdrop-blur-sm overflow-y-auto">
-    <div class="relative pop-in tut-parchment rounded-[30px] w-full max-w-[780px] my-auto pt-8 sm:pt-10 pb-5 px-4 sm:px-7">
-      <!-- Overlapping Golden Ribbon Banner Header (Screenshot 2 style) -->
-      <div class="absolute -top-5 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-[94%] z-20 flex items-center justify-center">
-        <div class="tut-ribbon rounded-2xl px-5 sm:px-9 py-2 sm:py-2.5 text-center">
-          <h1 class="text-base sm:text-2xl font-black text-amber-950 leading-tight whitespace-nowrap drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]">Добро пожаловать в «Мой Хутор»!</h1>
+  <!-- COMPLETE GUIDE & TUTORIAL MODAL (Camera, Farming, House 2x2, Kiosk/Orders, Energy, Territory) -->
+  <div id="tutModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-stone-950/55 backdrop-blur-sm">
+    <div class="relative pop-in tut-parchment rounded-[28px] w-full max-w-[820px] max-h-[90dvh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-amber-200/90 via-amber-100/95 to-yellow-100/90 border-b-2 border-[#d4a359] px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden border-2 border-[#c68d43] shadow bg-amber-100 shrink-0">
+            <img src="data:image/webp;base64,UklGRlZDAABXRUJQVlA4IEpDAADQ0wCdASoYARgBPmEokEUkIqGlLTdssKAMCUG5TgPBnoD0BIKpm3j9f5VPKPlTGR/u9xXwPlye699P0wf13eE+aTzcPUJ/afSA6qD0dumW/xtAg5r/m38H7An4lk369NRT59+cPS3pH+0njL8uNQu572xdyfQI+CsA/VE8U+wP/QvP/vrvyP/B9gv+h/579nvZs0HPXvsH+Xh///ev+5v//93xOGwMt3Ha7zc/EK+dF0h5bXBELmk8cy0TkOpfluTfboeW8OUE0agAwm1l3/jxki5kTJtZVG1kSCp90zQyda2fEHulTKQkXBSm5fkLmrQKq/Jdbw35zGgh2EKSd50nhQfy7DBzIX7Z/5y7WPkaEeRrZV4cn7ZIRRqBmYNw3LGjPeEvRzS8Zxe0n8W6fRZ3PvHaRxrJD2ejvu0IMlD/odvXkDkwiIAxRcwIIcNs/zToMIBDLJ+lcpd+hV/MIN0OMPhgdqjwu1HMit/Ri1J8WW7LA0eszxre+7RDwxeVTKJP+qx9J7UgRtPScsYpKsIyFzg1Bq6Ww6mqBIjaj1r8Z/n9Wu6teAwP4aXqfFcaY9IQ/K2OdSDA4bh0YtUMLOajp5/RwcvZBLPVDY5uY52n9nJLqDthuuPTYrBYhOZaJn5+MfEnbqOywxwxTHblA5CLlhWDEP3kbG/jQDR2pLDYaCG8POasbJB5n5mFn6/Qj+QGqMBAUmP5gVtp8mtw+jhZ/oBo9zNe0hY3x8M5ZUQmE9qYBfwrcU0UcLhaZGTxHCzvAbV62ek1D1MpTLdG5QhNDSB2Xh4WO84Sbv6lfoppENizwHPgF7RZzhxsR5IhwdtGvlGT8Znl7F6ZmXYVrumK4Wx3e1MmPdPTgBNlq+tB7xQPwnl0ttm0BJdzBvhfm6nynkGFRnypE48T4Ayc27N5X2iM8XDJ9ASc084QaV/2e6JLEUkXmvLmbpxCdDzivjNjAsnewzh4icBgJG4kSJ4s4U3csP8y4DB12PeTgwHSNEdxX6EXQk0xm/A8A/OuUgnvTe0PX8inv0drPVNopqByvurL1jYY5rNhLfH4MKHn6J+dfkqPb4NpM8DeVdfa4CH1keYOuX+JqhJZSz0WeRatTJQsLCb3LnejMvdtyE6jzTJlrxz3/6uX7MkVf+C/E4Ns6RdS82tfZCc3ZuhjVR5ara/vsUr9n51xNmDY9i9UL/cbPigTrxrFztETs5bs0Hz7Krr57vojqk5z/5wP3ZUqB6bAgzElgG86lVvQVyAs7lLrujev7noDvYd9iOY3hHEUKnvdYCqKyhgD2dOjCkBqhgLxPzm8ka+fNBsLji66RweXScaJHv71EpMmdLCTwVsghWGan91zs95/yrau/tmjOUVLRWqJB8h+9VOCo65qMEh9pR2WpEY/FptUzSuv8aMT7YZ4J9pjwPqXGjRSYOolzIZ7rO+C2+iHF2CDPVqWKk7T1PbvPLVIkWDLkQMteFQ9V/WUxYgM/6r4xXvrVga8cHKJKtPnNlv92RLTutpc8sNCZbwWkqjU1H9Xw2XXmj8h54HA7gumjHZSCcqkWMu3Uq84eYWpgFiyHRnaKHnE8XF+ucmCnmIZZ8AGB7WUrVZilfRN7AsHW8BHIqEMeeg4soOlNcDZA8/mRcqcJIFsi9UJP4MCJcYjmEZPaM//1f2/sptddPXtJD5hSJcLIudBsurzVs2xfneWn3JncYHvbopgxTGH0NxG6RzbkDEKuUnfkf732Qz8Eyv6feBzCCw9WUu5mE8yl/VcXCtlWM07nkX1Tt/NMcH66stT+oxDPDzjHP62NNWfEa/aaE6TmeO0tjEczfxVQH/r6b79xT23AnMQPJw1x6TthgyGn6EKcEiTOV2cESn84jvUNDsHpy13yUWgIr70Feta/ALfVnQTIfPGGvXGYfJmnZlAMoRXW0KpzGHl9pBrbGdpoZLDLjJ1aWqeloFuKSDnKc76k6EyG/UT8yw6Zi0lewVVLAD8wF+Vf64gb+lv/b8MsyifLXcBCwI9P7V5794M8biJbLL2pvMBP2rN7JnDCvwdmnLYJ59pu6bJjEw/4SJfuWXQTQEod/G1kwU7HsPo1e/dDr8kHgDQDnWntgNfXLHrmtNANw++84whpVuTgM35K7IK+TMsE2hUihW5+ghanYUuSGh8gCuMN3xd9cQg/e6weUQ6fqAlPg1yoc2lnnD3AL4JYhVqwaf6FRYucRrYCf3FojE3Id5PWJarAOw61j8RY2m7j4q7T8HVQNMzKL0Wx+AA/vyyFyueX7VbQAD+/BjX9n9J/Tf03l/+LBmp/mK+AGgc4pfZrrtboPJr3ZcZVIWF0TspQOYBFKnMkQ6hprPwGczP3ilbcLBmItl8aR0G6k0/q3sYxEGjnCLhjdfk2DxFwWC1N3G1swUfN65ISXyzW2WZeYqjMNitmmMCQ2i6Tzp7mtk11xcbs87A4f773x2Zqr3m1/uXcC+TxLbvvSpOBVy8VcGSH4jLEs4TXdL5Hp56uwmZvDht/TH9JBWRHN1ti6OwMNxVWNilNh5QgZyhS1tav7+cZLX7t9FOariUbv+WFC+2/mUtCTIEYR2zU56JMW2iWYXq04n3Slmh8rLyB/P+5RrhjUtel9an8ZEG5fRs5zPnlTh7nZIH9018Z1raf//ZK+mV9NPerB0U+f8oEAGB3Fav4PrjxLMnTz/DPIu7ISoBpW+MZU59atdyZ87a39sTshpMUulvDXVKnZkiytk+MmQ9IQc6lA5l+lmb+7vES2GWVZqDl9T6bE6mp7MOXvTxMq48qXj1qPt6kaYH0U+/5SDJkrw37FHO4f9juyD5PVfJHoodlVSpU6zFdfY1quT8H9geFTAHdS9RDByCk5vbmFPo0oQJ6ueO6AGCn2ZPBKFwrvcgvhMt8S5woQD+WAoAClaL2s9fkfQp/dMu5r91QYQ++/2HbFFnqpH5L2C4aFVuqeCNGwUskn5Fo8+uCMk6oIDm832qmSmuXTvv2a8JvemAr9gq1287oZNblC7+YTezhwtarJO90B0B/UfVbYXRQRV8YU6y3GfwSOpX43DlosqRqGA2Bwld0hNsbiVQpV5uBNfLMaED8iDcAyXY8Fid3Z0EcMCuqa6K8uTk4D3zMP7VLUg6VheSHvkGjOEbBMqmV0qs/axFu92tpkMAB/GX3A9GVJKrpVXhgGzsqU19recu52Gg0oy0UbZQoeNLCB7uTNlhbTd6xMVroeU8jOOVkA5pnQMKp2VPIS1EMAw0Ju7KCoWQMgUOidJc5RHp1jjDQhVe/ERHoucqhR67nDKWXsnhXLJITzTKQ+hwACRwhGoWwaiLmrc0IbJy1HWhVAMYkgARQ8oL9rirZgB22W4QxL4lnopZQOjkd4nAJqDFRvydfTPlZdKFNzMprAV5YnR8fcMNYhXSpELhrE2KBgoPzolpTLudCSVHQymRLrDK4J1N8bOAw6E08N2nvzLQtVzw+H8dzeA47CgdbpEYDeHRAPTcP3s7cED6Pb2NBg/O4BR9MTE2is/ZcGLZ2bsv3gh0EPIdPolzeNWtDn9reCW3BwIJwvhuuSiW+zo/SWBKUqBxkPLUHfnApIZKwXMIVPOGb6sn4q2vybGyduccwb1FGnYht5mFO0IgT6IN0ky2nZe7NxIIh1nLPpeccIqGaGl1P6QUjXQ0L7TQIXhddyt+CLkvGTYI0541far0FH6fdxLWjni+ovRvKyi/Lfrnm2A7WoPziBfWl9ovOLSq5omoKDpSINGtkEZTMGNadw+6t3IRE17wpN2BOim5xn9OwkoRNQUZpXQVNSe2ADXTKqfMivxerVfhin6J6VY9cHwzr4u1TlHtIK3ioZTgTBerXQU2hd7q9Ru7DWhTJrAHvsmG4tzdISX6Ns3VwLlDHREjMhsrQ1dOXre7qKRH9ULazwgGLwARo2yKrw9jvAmcePsxA9XJs2emmSaIDdPJQN5phdyR4PwFoG2coymHpIi7/ac/Kib5tNaNpnh8BTiUJnEDwIXT3XZPeZVNOfMaFqVC9rUV4FKlQBM2NsgQcYKzJyQXd+AjQnqAHXi6E2IhX6LbvrfMS0fhS+FhQnwNktzS2fM9/X7xDFhrQnUWMQYVEYinyzisvVDBuN8pd4GcBA7XC0MwLR4XIAaUgbMsg2pycQFdG5s9TbGeNtsN6XUcbnHX3E1GPkUfukg04fs9nym9RVLG9inXHYVKdQDEHr6/ahopTj5hsGEq2lBUvyeRsQugi63ItuEqI2ckfa5KSNOLkusP1M8zcEcUZzLqQt+cJ3mWvXx0g27r2oT+tj3zQC1TQssWwBYkNCLD5dNgBX6Jj39rgVNa999Eeg9z7n8yJf1tNS66SF5x2sV4oVq7eCP6n/W4vQkYU21WO+0B6GIbGZN7F0SmRjNDuyYgVq6EES5uy0RWraHMz9EqXbB7d77o2F5VOUj+IOK7wpJmmtx98VuIxfufvX+BVl2Ty/qgQLgviueyzD3uhMHNKcj0JDiqs/sxPBKLXgvmIkuP2qnrDvrAvjFJJ2Y+b6UkFDyNOQR7XpeXyytNYXqwj8nOfeJ2czW4cckLIEByBSg16s+Zm91b3xjb6mOAy2+cYXA3ge4HElWEmHolv7G7FLZh8Ov5aRyoa+AGqaj+jhChumSOP8aY9AldgzbbM9jO8TZxFUnQomoFTIG1BqsF9quy8HKupfguYvIV8uxO2Hj0vMI+6CCdLkry8Bhc8okvERdJq9U3Csoj/PAAGB9gmjjqnORdf/4fdH88VxnCAlCAw/ExGokWPPZ31N3PHMkHKiz9w8xT0TcuXKLYAR6LLlJeleNYmH3be3KDMi49rzHWVNMo+/txCAL9828U2iEG2+JJ/ljZZmtUvqdPmSnIf3iKDj6DDk8JA4psjSHwGKW+GaBccBT/fpF1L3Jja3Ofjs770g4bXaI9C6J36s0wknS4TwurMk1p8u310HbVa9Gk6QA/8tmHmpmwdiAJToiR6mFnuO83Y6UCfd8X+VSSiyztTtwGxhzea+Cot0wFLBuYVb4cqrw7YyjzGwlE8r3pqtZdZkJVNsr99MJcnIndVBsjuOwdcCWA90waokJPBrtjXgcInSl0YB0n2ikSB3iw/UJtdQRVwVyCceD9amxk9hppgmWFsoPZeksyEnt+pCZsDKzlILPae3jX/3m6TK2LZpWaF7Ka33KP0fCz7eUV+R8+g7ibxzbvRsTDaw4rBZPqkT6g4XJnA6syRFXgOHQwyaEdRGX6qqd0xmDn+Tlr28xhMkvmA+WC9iBQE+mO4IUo2UgrDuZjv4hJ1DzHsmvPoxLdW7kSe0VPj544zvRlmSIfSYLcOPtZjDDhZOP4g28Z7yRMmTZSLk27hxBDYGpHXQCqPPMLVB7GAlpepjxXsbtKFLXUSKAt+cqfiUAaAr2iYFFTJudzgymgjBKUQT4hRMOw9OjQPF9N27Ajyf/oiZDD1QdOjywD4V3IBH96VQlFx48agrnfqfF+vE0pOrjllHXU27rXSA+YES9yNeB0/futdk+JneyZvcWhiDmJ+cm18fcx5KRgBtkDPTjX737EJRo4d80205oLyR/l6Irb3BATKReynGUH4/XlrGf4hl33YLcEtpnoWEsYJHQxu1dzfCUNfgJXeA+vil9E934hxLk0TKKoxNsDelB0Hzr2TcRad6Fv1xnLcHfC3UkwciBlVtl8jMWBYYcMtG3s/TuWWS3OOzQuMHzUlfehE4+4nHOp3aN9eS3ey1i+X6HOD+ndIF0sfhgBzK91+AA4z/DdzsbfUYcUb5BsCWHn1UTORah0i7mSzq0zJGRgzjtgohpNDD1hDD1HA0tcvQbspAte5QKfOAxYFrwDVf93eItGcez8SzIe8FKDS9X2fq9XjM8kHK+bd/u8wVlV6UgSuWi2THAoDI0TteLUj1ic/SHEpDb2G/67EQkS98rJqVsMjRHUICrU6EzB4u8u9w//J8lYkgVoDDM5lQPaBSx4TgB3MhqrwmOzGY3XReueisffFrLLhooyHmVrrkLCkRUhHmEiCCJjb0oHpT3lw+f+7I/un7dnQ98AKUrP159NkepruGtDUezXyt5MqDOFWB2xT5PTFM/KyE2f2kFLLuT4k12fTo+AcZaplQYqTk4ttEeUaLM+yVLsJ+IeWxhy/sNffgKhKXkdu+OhvsEm+ELxOIExnKKLnz2t4fkIf3SfVvn/cb2Gx+btqYynnt/3vVXtBxiiv6rNBZCjLQ48kptXOJoMJVswVbqe3PT2+UknG0M8vge3yV1r52SakCcwfc/8MXjrdCQRD8cu4Yv39YkvXr1N5NCTCGQ8M/MZPgnZNTIfeKsbROMdlvFUskuXVxH8txFWJ7FIyfuIUgkHL+4ySr606X89SaBO1mkAcMxvq36TWq1pVlpar49J4DkhOD4/ZABh7yUFKz5ZQMSzNPx9/9z7Yzaq0jlF9j2E4BUHUUd3IPXPqD9cm00f1oIz+SyfS0/FMkL4WzA3jM9EXWxLKm2f3kRfrj1S/I8G4pBY/6X6rbopGZPUFQG78GQkzC0P8XSfFz70wChIUJPHddhNI8MfcJXclr4TTOTRgwQf9ZHbhDHVvOMUOup0Z52Q7pTwLup6HIt/5A4tgb75+bdwct4SmBnEdicQynO+5DxqXD17jdXpB0J9BrTGiz5VsnO8SnStHMY1FDO1xM8auNHkUdn8Dj/wZx+y3Uo11AbcetYe19t5KM1zYS5UmFb0MvBhoVsyic9DpHfad+aTc3g+CcyacsmZSS3N1XgXd1h5ORZy4DGHqUu1v1K4p2gF39dIRaGzEfKOKVg4lDsxixXw/zXGwMdKKDqURdT7ZZomBnfwkJ1kn3rLqEAnlWrVXUUGDwtu6ssuySfJl7ZqCAigjQg8OhoMciKcaYT07AdNlg+/YdfXkVQwQkTtLaOch0O3wCVlSa+DDkB7odVrfnq+MoOM9KPpPQn+72a0xQtW5sg861/2OlMa0Z+tcQFX5F6zhqOjMCA+MoTa2yDI+Cg2QXMDV7aKS0gmuv0JNG4MX4ZdI7zUnaJGeSW9ayx8RPjUjINn3a9QdFeneKri++/FDUozwTwNXCZ2+0gkIgt1w7OTzvrd/0vGGnOhDgvNLR1ZvHUoRc49DQGA0SsWg42M8UuWMl4V+iTZb3J/+myDkrZNOPTRSVSepjO+6Ns/SqK0A4WLBmKL02qXr7IefxIZhpjpo8ulAN06oIZywvM3ogJ9uQ56M0pktw9JcAi0nUzOSc18krUxHmEKj/va8Jis0EqdYs8fCTYiY2Hb5gGwmPR0qAhak9zaZKhSWoQA23js9bzdjvidk4z7zWyhE5c2MJPBZeZ+0ef+w+D6IaukwT3xzO6+qkJM7REavvnwGXwK1mLa8bKhNesCIK3uE6zCBPLkl8LovdnpSZLuIzhiHXcPAjSU7WzURcxgu0fqUa7d1JlnCIF1dE2sOST4EZQrM+7a1S93/n5m6dq2owM0XgYcFU2fYDuJ0/eRjEVQLPYjQ85u/bTSFQqRz2PQ2nMFejnq+rioRe5aTUn4RJzhAaccBLJ4qQXwsLCaOteXhztIXMs5sHPuFG8Vf2UrMyt2qSQAsjMu2V3wGgxOQrrD4hw0zzswE/3lnMW5Y8iNErlT3nl7kWZl5QbqkIRIbiQ6vy03VdY2op8bc6dpXS3gTuUpQpsLj+wEN3IEdFKOdB7hfoXvrD+jY3+Bb2pGgnXa0kH/6expVcavt11qVKwzhk3VFbHkZzVm8dz0mgsWSAElKuF3NI6xEh6keVLYUVvrTxpFEYJ/Ecq4P5GNwN5BuPy7seyoy48v1yDzIbn2b/i9ZSL0AgnBVJLiVI43sGoCz4hGBYWvdUU+DJCWyp95kyEARCxh7mo75uMdkkQl55HTumeCa5hKYI9hjZDiwaIknWsQH1UGKR1iM0pBL5ZhheD1wfW+FUT3vPPaWAXRaJUeK7c7s/p5i3/u6DzFL7sqqk/1eoYeQnvptR9jTHWD87r2/vaGgJRB/h2KEWnYIfuTgNmqzGEeHmIFXI7hirk1zWhfwrDoCdNzytsZk2ihI4M9dBPO16bPgag2h54ysnQZXNKhmNChT513lYG7wx4FNEjDEl6izUKQ2NVgJvtk87ZJKz8D8Vf5fWkBK7r2qFwxlAC9cdA4+83llJVV/tl/5hoKMWT8OxeI98TJ2fBVPFERp0k0M+QpLfv+UKH8y7vC7dhwh8zXOghhwrR3PuFNt3np1y6JlwNeOGp6s9XJqiogFPxQACiRRLxISKc+b5sD0AjKEo/AaVchHKbq1MTZ8/cc45L2tqcIQ1ktayemrNShEwhsN2VnwDq2dQI6c9L+ybfo9BgAE+79L6MTL36Vxj228T5+E2mEhJzWOmCnx1OfCSSmfHg6zfCVojLMkGg7wPqE4MblHlm3Yj/viPwhGQj9HHxvj3sgfPIW/H/FvEWBCdOoFzI0lK6jZj7vCAc6q7HJOD92D3cT27NAekim6m8D15dwhegfpZSHHYRljYHq/jlOmD+JDWyA3h6S22NVtwhkLP3DcxqePi0omXmtbx3tlKycaApnLtFXOUNxYmLa4ldES3XU60KVZhUgR/jX/H4jVWqIG7oHW1qXtVwoGiTU4soNfmSh4VJio6FP9DszSkOv16Ww5W6g7dYhTxqLF4Ik0O3mbRfoMtgWHwHKbS0RtdpEVY3z6uGnVZdKfvw8M1Af9Ls5KI0HG66pSIiyDOZ/xfIJy56Hfp7mOt51ALsS9mn2qvmr6sOO8nRx7BYnqTSctL/9oPNd9PDm1GpAOe1ntrCUhdZnJAKNmeAKmmI0byJ3Q9BlJdA2ekpJxzP/24SMl/DKnvOKbtBmYc5vS8P0v6N/SKdEXdM0jv7EEmvz4SiT3unK2iualb2DXFksY4ImDRDqeHhK5cKoFyvQwbCBsHHu6H7+WMRfZdp0xMTBBkFEfLlnlVzVrdb6pseKEDxgEMuMC46M+FTFE5fQeWxe/O898EgZIlz/8q1TW7cUFkjy9IbvZ8FIUecKvalaO14MG7ydlnR6RbLI2ss8tgZENoatp7Te5i/vx0r9es50vIBD2wQhO2Bynrv4p5go8kpvybzotM2wBTxzI3hNznWwHuZmBkGAyvHs3mCJj5Au1yiNx1ZpvluJ0ADzJkVtbiyg706hrSnyjDz0osJm5fuRl8QF3UkhtLUp7OVwetCn0ETWNr6EoQDjZ34wIQxubnBWigJptBjyKwrscRbVdV/WYRtNPr3oULJaWQ3mAqnyQXQ6aAFF44eqfnO2TlR+jS/kEZE+Xv4MqksETp5ova1x9WOLpWGmRfuB8/zTSVKwsMvlx9xNYlI6c9BM/CUFtmjbNUUahgR6AL3HDMdbW9TRcQUHrKYMAChtaX5Nryl5n9YvTBKMcnzQF1tp5+uywnXjD4Ed8XUxHKMzemo0EgFBGmViHe9EiI0lz7QxipH+96sP3n7csye+wIBOVlgdGwkQCNLpa6tVOIrPlngRdoeDeZEKgMIdwsiKbO0R2i/UbRQXEahdm1otT71smyxGi71YUZhxF+0xDH19IV+IounTc7JdWIsIamms5KWvy791+qBljITfsnUGYdYVUDqVE5AY5IyhyNt21FnwRMbbyPvenh4nIX6e3NTKV4agkMKnPel9zaQOtDkXSbtCPNaAY9c9ngCDrZHPNLg992pVpMESnJMRxAqvrdfD0l2Q1KKPgvPLGsFziwwIcaVRcU74T39C1vctHTCA7uzd+KViNI7Sswjg5d9OnR1haaBj/JvquBt2sFW1crbzqLtHqOXOEPNNLpiZjPlxayseHolnLuqI98MnCA83h2pqzm2wQIq7T4std/srHk/pChO7uhY/W9SgTc91CfQBEJubTCrxNdpqm8jzTkAad3xPqaKXGLdoeN3EDLXWfHvSrQcbJ1Qyx1g6FGC6XnhKNo1BM7V9lJFkZOs/PaQRk86/ifxzcRtVteyxxAoX+wJxwKx1QTnNTPjTullTJeT29Bi7WZ0/hL0mHV9URCy0O9ZmIl18oZ52ihqorv6mQWGTQr0WsgiPdWf/BIGHqrNk1P0j5v3u/APaq+diP/dp+U5fkTwtARk9mtdEEPNHJp6znYJWhYEu88SpGCkwLo56jkXtYcOek/eWZvH+M0DSL6SEmmGb0zRSdDzHK1LnKckTd6nxB+PI0geV2+0ZfITFzdxOGZk+cnPZc08oPi5+TcFMIh5fdKqlTPy74QIx1V+fQl5W6Q3Sdm9Iut5bkHzKWKws8avHVIQ7Vwam6W2zXKHn+eoZ+2uvXcRyVUAwwWAUiJqiRm31L0m+zs/HsmTNGiWMtzjHglhGMOkCqmmt/qlceoqTmKcW2PXOczz/mdslJ5MesNiPwxy9B28K7Sw3TKSRXE47HDWD2eopnkdEiVAFCzTwMwjC/6IdJTK3EKg3sGK+IHw4s71zFFl5Cl1cgasWqplYaaNXu3DCE4tI84iwZMzsYD9z7ridzld59h7ld3/unlBIlld37x7r/a9TwZhbj+fR8PPzIqist2JMkZ74BFObs1TtBgFzDMnxkG94n/Tg+ApLxOUSAb6sj5GIy6qhIy+sgS9a04o/b3H8lBjdyQxRatxk+Pi4RzwySqfplC3Yl4FH+TuWmf5MpTEbnkO0IJ5El0FUNpo7VN8yHpSP1PpaEIt9UZC/Ecwv7XVOSt7ECyQGO0VSZOfjXEVTNunjicJS+avllY99yu5APDySNitohRG+RLNI6BNHCmoU7WgMVebIhxkOzkItuywQSNJ/uKSpE04Ux4z33jXru196UG4YmxANpsi+DYRo/3lxtmq8/GTTZ6vD42gwVC7K/aSteqDUBHkjaGNh6EEC5CH9U1hp8ZpaoNcdqfMB28CrbSKj3YomDLSavgj1oZ4pvBbcOFUZ7JEIJ3tVf9ViSDwVznumtI4NngbFAeXI+Fx2BKWDnly2oTAhTCsBfpT98oJMySlYrJ8XEiJ3gHze1xg5ShLRX8xqbVj7aRKZUa1Ks0Fpo/E/zfL3SYvnUfwoJf4Xv9tgC1vAqr1RUM12zwOzN4oAP540xzNXnSrxDOJ7rzaIhCIqkXqYuHYNghb06NvabZupT6h3C0B4kqzyAoXCjG9sRw1nTq//E1zRZ9gKfxTycEuIwlCf0NWVY6iKBLmA7s7gKOq+w5gRl/YUWe8AbaIQto//ZzVJ1KxUizMbGCrtP3YVhHISLEnbLqfyWKHACBDz2lCW4yszeDtWaVNVMTAC+SGID1N9ypoWA47OQSmvbs0lkTV3wDqK/nm//dG21oCed8HLkI0TexpjithG4go8NQLbLUA0EQpOHrNj0z24nA5GO9mVD8Q3FNdJX8KB/4eLb+6EhfPGQxJcQDuS4WECpxdSeA9vC0HFyG21+8r4N/9vMQE102Wt39evFARbtGu0d+XJ3MhIhoBu/Krv3SE5LUf65wiEFafoW5sqTD7oazXjnP0R3e7GrePRa6dnfd6YdFvHS+5HWaj444s6d0eL/GzCxBk1r6TvyoW1bNWHdlFC+LxyTE0K19D1kAWPGMzACyHjyLbMnZsGqLR7nqm4cKvFpjv8foak05suZPBXvFM9+GfKEgB2hYjdP3kCr1uOoOZxyPXjeX/da2nnI/KRuW8QRfOe9V3OcodFcZvPDoESh4b4zWnpnJCbYIYvdj14mqhxupGK+ReMEPb6BBgS6pFy/hMyZSHy3Abd13e9LEwUfibghs93d5eesTqVnwdDiy68Ro1IBKoJpZuNibW2m+wB+wh+Nto+ztyaR6X2XD6TnLHdm+FhZNCZwd+Hv02j4HDgZY3BGwxaa73avegcHZIDj84sYtcf0JXBpDbCYA7zXll8iadHAbzqS6ij1+Y07Ax9MjdXjm18thg+8ua3z98wXoLbZMK7EzMOKf96SA+V5Cwieh9+mnIV38SWEZkwGqboxhKxGiNsNoizYMHpC4AmXqVt7YfksY3e16Z+MRVyn7LuiCJ+639CTdHxgqrRyI2S7Es/mkwpy8YqbUaOh6mvwmliYD5UtOzQyn3TKt1H66H5KnpJ8Y5T6MmT9XI4eDsTxW4t2cxA6YG2xVs+Sv6xUWwT1KAVT2PPzowtLwVySV1kiIWtkY//wvOGGBMXFfe0mLgCgtEmZr8DsVGaT+rAmpFoqgsJ3ib7ie0lFKkeTd4Z08kgKRdNAQJ4ywC8mwonp/WRaUgi6bz5vvQ4UV7yPhTvqXclNpP3+0CGMInAmmupWvaHt0oIgqL9tBwzMxnMvKninVCUKYQIYYWM2h4iah1ap9qWX48Z8wHiTzQhvpwXZ+52zPL4J40fxjUWKvpmYVsNS6+f8AmvNViUumLg0ipCzpelLM1vvdjmLXuOypni7qlrNarE3mxyzXt7vLnxcnMAnj6SjL6gnSurt0rgINWI96T+CbxuibL60zhJXVsGtRiVfHD/t5jWMqedEQcqaUr7xH3cMKXjq6KK7L7u0SARFK8/Ai1sycFDQGOpAlMRPFgXf7oU+eiGxCPfSpfYVJwyT/9jyLXAR9DnhwOwkOxE1IF7yC7KT/W1l148NDZaQStz6evgK7oy3uhUo0z0foKo+/QtfiWf6l56qS917aARCTTt6DCshrqjuCpkzBYk4kfMB4h8FVXyhr/hz+ex2dxQ6lcVI0afUKJH2KEhqmvw7iTHgTu/Ze1zg1JjGJI2DvlzO8AHbwuo86h4Da7CzyhJHmgM+jescflGKAp1Zl2KTwnikz7URUH+/6PYIxun+fbCbdzS5ZBWMDiAFIoIIg0G6vJnF6T/Z8FRcB3oPNSsyc5XmjMijd6gIVnW5FRPie7EcrElpHBHgqMtvlJviGwxNgFvFUV/3IGLOCTcVA8LsUqRUR5IglMUScqUXEo3gpX6Eb15a7ZoQO0CgVgr3FkzwP+W1A6X6LqmbC0yTl67/fXfvDParc5ZgVxuffgnEynL+Q5uzMgj1C65x7FTkM2M9lJG8JXvg4GIn73Foj/L8Q/UbKYkvnttfXWss4wXHGANqYsa61skM047gXlj/0CPjXDp4MnNmZXUwGl1BFJtwuMPPDYtvmfgfin9qvaMjW0IhO8Gf2m8/ilcRmrAxeaytpf1EcXNc0wflU6TIxJOXEUU3RiV17roTVPv7Hme2zbuC+i9vXO0NOK4lF7n9pQT0BvVewHkaFlRCn8fAo+jjf2BA4+T84z4qCr/0IBGePiNqitk4dBzVbmbs8HCQ31VgumDZj7JpMvXRF1qSkGejHZtt3cXJMA+v6lx1tCUn7FIjWXVKxjbV9XsfNtqKxZhDCxBKoB+8brPlJbNj5jzG30WeyCjiF2WDJEAs9mLPNFD7pg4hnuHhFRn6oLyB0mwL/TOvNFP9RCmbEluR6dJTsa5sBvodM9Sf6cljNrr0EkqVcgXzF4CviDczWKYdPhhpMLtnHZWgkDa9wxMqPW2ur01jnltxGU2eVL+jgrN4M+ZJPBD987uqkeZX1NI+V7hgPZHTwTzVBy4bIS/BCefWBS1za5o0mUpI38f/wzHYKz+fWcMYyJj9BPnmSmfnkokKJOvcpPe1AEjJFy7xnzeyLXB1qiohafuX0KrzxP21cw20ZopL5J7PbEzbPP0INtIegY4LPriibw5qul64zhQ2g+9HXVyJ1NGMiYg08bgvm7/iaHk/mB4akuJGo2CkQnNco4SwuAlfNGT/c9ChNq8OgnbA133U9WfSUfZV7NKbCtcL7gd4iSuxNPjCtd/04yg+9MXOiXlR62f2PBYhN9lduPEsL25SA9pinHjv1CP9U4lvvz2E0z1mIZxexusooHqwYYzoqBfVG1mhv0gkZbS9UNpxJbOsRkshmEYYkYDIh5AZ9MpbUf1lpFngKH2hXhF1B47GI/QOQ4g1PuwPtKjDePrpvgWXO9wyiSKTP9hWLIFYgEi7hm+09JyRI8mJGrQIDklKPEK++WcZGaljxeaE07HTNdCmhMYXfeBqhHrbP1f9sX1ksk/goaQOKNuzGpV43tF/C9y2Vkt/4zojAGGcwYcq8h3BaMJkS7B2p+Hms7liXvrrkqHJfbMCdZOwYS5NIw8VGb0eqDT9En/+qLFAaXzNRUc7tOqETx4dfi5QNakrHInMWC8JbyW47nOIEhRxExLHUDGgBIdJXJ1A5Cc7o8OuT7fDKp5H0pLHmcm7xWHUUPaYda5iZ+WQVU+f/LEAFUXca7WEC9idN4hmH5FtpKnCIShWwrE6BwCddNrFwO4NGhXEQLVNGDLDuj2cUREuH2/cE/MSOXegkl244FXrDoQwtVT6MAlZNeGYIZ7bkLo7jlVrcIPViQmMBu6vklxPZ4jYoCtaI2VFUdLn2Sg08yTPKY6gah+6okLjzqg97HrY27MG5hrNbe8N8ain9i24xaPzAeZDys39AQI8uI67tj7r8qZQYhxYpQewf6xnVEUHzlFqC/C9D9VlUflu6hv0+YckV5Izifotba7aIzN4vGhLDBkFAdDd5jm3gPlvtTkX1GyZ1v2Rq1/n0XEiB5obozDvcqdeZnUs/aFhCO6h9BDuHJqjX05wbva+1hJK6G70O3Rdp9F5laL5ISnE/NK35DYqKHY6O/fixpLCeKZAuHkR8/F899tO8YtbetpJdYDb0MhE8Pm2i5xy6aiGsF5O0AQ/Jk+9Q9fRBNNIJ1iJTe+5d44+wMApbRjweHdhh155FjHZW5VJ9wfcRYMSEADO2PS9I7qT9m8w8aqUNloso8r7J7kjlW59TjVUQY+0i3PWRrcpyScyXvDPUqOP5e75R/hl04K0zow+Xxz/WlLVGNqjffH7efYYjnUzV9KyLHlqPQWz0qgg0ysXVcEuC13E1CGSrkEp3HfxoowTZwRRb1eyW5EbHBQV2wpu8SHXn2AujYPsdJKGZ8Na9hxiMl15KIFmzP2JJKBbTDVZm47JGLkRq+StyvFoiliN8bGeB0A54WeSHG1XfKj78ux+v1VrmvresdgbBEcXiffB67Vf/2bNTeGhwnbuBooF+G25HkAMmY9wlVopoutq4jhwS/8scVMv4EZQoY79noK+GRgZtltOQ14THFyaOtDmDL99P2Kfu/7CkVTfki89j/JqAf90jz6zm7xGEsjFPHsZwXiXJeL2P0t41hU7tS93gSHSOkalA5b3rlzWUFq/cpfN7wiok4L40Klqy1sCkWHDr5f+4CmNpvihhDqj2GIyADtyirfT/v0leDkKa2xJq9dbVVWFpF4St+TWV+mtjrWaqnksMB/SwOfImrwHl94jMDaEOS8ZnVxeltWPMiQ3VTt8apO+NdTiSStHbklCajepkE3gBwUC2nHZXJsxOtK7o3/nKeaU3jxLOzqSW45mASG/c5tijOdA1z3Jvl6Mpk5mZy7EGqjqYEUPZWMrWa6Eds6pIsmjbuvW1MxgXIiCEp6lMjKXF3//SlZy6Z5FOPDCM+TI8LX4Wu2LzL3aO1v84LazY+4xoLaZhWE8p3Fs4vdvflehhDTf7UJ0ovZLOtEtR7csw6dkPFTQPzGfSU73mOocH25fr42DQoXvMo8jYqw3Mbr0jKfWELUvtU4SHudL1DesWE+zJMkkvAqWyrdjQGMnSPOulTqJuMsZWfZI4/fGZvlwGEelVeymp9rMr2WlwhY70VJXVaNj2B3ZDYVL2ypAH4HWuJ4mlRc3V9BvVFJT7dpTzfuHGVIpmWE2yBHRGYJphsngomfEFqRxRh6Idq0PapCKCyqPcE8dMqWMaF3ziIoz3o7UPIH96Ce4iWf3fV/mgTsQ6Qzg3Cb4MZdLmhSArkT9gV4urjq48teFze7+Cd5UfNiI3A8A2b6rri5XphTH04W5BKTvLL8SW8xiP2PhDgQACGESZEn85CQvyv+WvT46haXnyJ6eHCroY1szBUMsk4DQUhFZ6hbeyUUrCCNkopBebKGZJ7YZNgtZ8UckvLGFeh4CquXgL89+ani5iEHtRpU+QsvuCeLa8386l43ik9xFexjFTg9SVC4nh3fxKj0jRpdWQlLxzkhjN8t/7eabmk9AbX2kZoEtODLMSOc4xbstXV1GUyP9LP8p2HrrpiF9ci0KZgS4jRHVSVpwpjUCf9Ao9TxcfZJZbeubcO1cS28XDgfrUaEU3NX396VfnRZAfhm9xfKwNCMn5C4tJ6caQMp3oOvmBA5/xu4EB6ZM8QMj72zOKDOGOV2/tIfXnZnbPWhJ9Y3H/pv6cAV8lwq4NQ4RIKErDUGcmV6F+e5bacDss7Gho3hV+UeJF9yuON6dlPLJpSTBTsi93M2gepCd3k65vRCiBCCGGkJuYx6wC0R0WMw047ie3fd+Jdvo4FpF2KMGNapL876K6vuRTkAI7rg4Yaj5r2OCmBissqU7/rSIiS7J/oT76gGNggSYmdzQ3OvSI1gQ2eVN60YXsTG+6H03zx+ciQaSs+SEYg58c37LXUjXvLWaXYo+Z45oiE481IEX85aS0bxFRaEXETemB2EQCK6wM5Ndh6wkZFNtjlE9Cr+FJDHIfQ2/mc/EePIvw8UTRazFm3GWZyOo0tFrQ8ShfM9kx5Fk+u5hOebNOH9X1WblLlVzeGXLQ45scGaZ5ewvMS7inR9duGVHr7Vldsi4uJzER5/lYklDRinwofRcL0r5NqKcqicg8R7i6BpCZ5ptfg1jcpVgRRaeRxrYPT9md5mAN19awVBvxsSYkWofMyYjzTZPbh1mUZhJ9JK/4+Q+Hf6znPBGuD/OfGqIuFtcCbqgx8m5Li6BU4nDXwO9Q+VjOMGfsIhXqbGoghqctzwZ4NOJEb8SiVj52N4KrQrxhJxp3ivEM0G0Ce2Bnfj9WY+5tLyJqWJHuE/D+PpMe/8M/sDad//gVslyIVkDI7SLWGPe3hBuGzwkuhL/Dt2UNYk7jhayHhDy6TvNdIlLMzRCBLdeiXgN/dwTwtuJv+npugCF5wGk5yj5VhCEkLZrmhrLJN72PdhZBnlPyl0kt/HsyDDMHQzv4ENoEWPN6w2J/xZZb2ybA4/ks0u98p2DGm2GkweaPyJJXggEtG2da5XX7bS/oMvudmRKGyOlJNLnTgZnPEBlfRPjobVHSuRcZKeXxtJIdLPL74jpezj+bzibi/z+r8TxBsMBlt8lQaN8GOf67F/rsuLyfhvyTHEsLq39igSzbBwCNLlRtlmRw6dLC4eKxRyzGxXn+h9JEBSs5PRcjwiAEiGC7d9a18MprpzGhxTuG6y7Odcxq31KqQTRZQc4dKBSyqHFO0ykxlTf2jj6pA51X1GAHtRnv+u6qCcbef/wfkVAc5xXGbX5HkDxl5y4mC7zyjMCuXcUaFFA54ZgTLD7aE69jE5lXU7qC8ALrVJVaaAxkn96fnpIGAD9vNyy3Ni1GegkitYi6MucsfxtRnWCwGN4pUXvl8HUgjrqXTivwPj5tAXNBo1nQq4uoxpdo7G+N7ulyJvEHs1Pmi31M7DJl6T0kyw+Pm0DjGr4NJKWf6CO29b3Z1rpWH4eiqRg8COyx85h/hHmGAe+w9a2thcHmbCVHpYPprFWJLCdT/j01UGAGBqFfzqV/QP99X2G7k70cmIGK9vnETZdKk1xLizyP+UcO1YvKCCmUwKohUosBHAWqLNXUcYdtMBeG10En37gGl7utPB/IXjX0AIbhH76YFYvCF84JlveVN6i+LK1HZoSuVGZgVdYfE6oe8zFY57dKGdgx49rc3nCynqHqL4A5YkiNwNoNcQuLg/ZXs8fqrOZZKsNOpVs6lo/wjbL8T/6Jn44uzgtnXk/oDvxWX/+pCddmCq6wbS8uf6KwHGgVwj/jsdflHkYhBitzVqmGolGgZ0OwzMf/Lt/uWxnH4x2LU4H7Aaq1xcVx3t4dDMS2KGbP+7z6cd5ePcHVrgvMzTnUf9Nvk3r+D8t3ZUWCwZf5BqcuLWva4Oo6fH20bgtfwjxrUGJ7Ynjb+XnACuNwa8z7J1OatWVj8NwjChKKOXxJN/ViarQunK8hXyPDyLxvX9MxkGSsOk1bkyoVk2de3FzJlaui20/WyRsn8gCS57MqYYfOmDqbI+I0Ne5A6etiS5PbQqqHp/1AFV4g1ZHqC2EwzmIltF9rWYqqtMVR5MVtyVSmEkRVRMJPhaYe4BTIpZo55iV5Ds/2f2YFgQiwDvb9OtLTHnpcziL7m0kFu7nDQQdnYUT8P0slcZ1JBLlt9evC9JEgubjC27yXRGUUHXDIaoaw50WbTu8yukbC+ogotV7R3KXAsZ949niMjaFODcZnIdRLwAKJEbx6PFXx3Bk+cFlA/nEvZE4MQ8mO0MBMzs0BRvS8CLOBherQKcW8IKQSoByA7tdgy29HnK9rjdS4os1FHVVHURXkDP1OyTOG1XpYQadN5V4/3KxmwHXP720t4sBDGl99zM+ZdgaML4lSxvrctfCPFq0TQ/SWPxXL9QXTSe7jqj629dSqKaedMSH1fbvrhAg+oLaTBTvgOApE4LJ7G0km64mj2caIDCxV2r6WDTqt4qVyNvD6NXwjGrIIBx91T+YER2TJ4K3WJIeWq1NStDet7MwygqnMJs1D2MnZ1qHZtkQiPXWwplxfCBcccyzh+B4R8ke/xI9e9oOIVYpb0gVkTHT+tGI4abEWp2zl3Xy9htmEp7dbYYxMdk23KD/Y1r6w+tXgGdbqKJqu6lLDdpojFrBLZnNvraTQp6RfvwKBCJ7daLKMvf5VzvyrnwewMxfO8TiQuVVtujJnz71OWaCrrTMm+RqnCGBfNbvtmUkBUPLbFez2gjERvWWELJgbeb1kYZu6PffsM9KxgPTcBfG/wpLwLBM+TR4+ayRS9BTQe23pFGATEmJdrixGw/7T3zS0PqzVp+28gDxgd2IXpT7qzbg+N0+8REJ5cRgXnWnCiCtXL9oaC72+KQ+NChiB5FWw1gqZPf75iJJdbz4MhRGQS83JmsBIoLzoy4XSM9NsVmCb/vMgensvBW/8XAQAQ1IjrvXzxk1xCK4AN98y6wKLjLanH21eQgFH7P2P2om2QGFztdH/k88P0K1myDqgfP3lRicgS7HDRrwl9wGUc9sdjWAGlhrzDHVtBlUVUB9alezPFTJyyv/D/4Uqu5YR3iIC57mwL5o6B4YaoouAUNwFLao9qkVCR4fFhoBPkuhI+BFkRcRWGJV1PfV22GB/4C17AQYpAhi+IDJknK7iPX15wXt3cWs5j61bi/7xYUVKlozs1wCVCJ33t0bsdiRY6Q4f7B/xbS+IlFl8ceq9D8uoPUNhGZDEdTMVxW8r5+Gv19QjKLLo7k9f+cvpLbEFXLzEodNRsZd1XMTbZbsQYaLqfqcsiqjJWldgLvboRNNbHBft07mwyOmy7UFvqwT38PGNpF/AtzXOfNXSDIPSyl3oE16iqqaI5XbkXPD3wgNA3XFfBxRwJ+rJgl7OW4s818KNN9PnTiMQOcnf9HP01B8mSUjMpVINDbGVtMmZpGbk/DdeJfJcl1+2G9ttsfNdhT/QWubdOxEZO+/vqECtT68XgfUkq0GQcclxQH+8VyDeHoX/ibQzVnjCAV8yE+1W6zsFSDoJ9D1gFInfaINVwnFLqqe8kXD+wdJlZ46r+skabBaoyIh+RaidU5Id/eDHGXJG+JoThVsYyn6kruJPP151xHEoI/l1sspD6pinO8ESVQ2Tu6FVX7yVYg+ayI7Y8BglseUd5pfOdzoPweNgWScnir2jrGkMHqQHGIrvvtrN9XPxBsh15TlZ7LY6pGcGGaMVK9g46hcE5kcUt0zegZQlNJK1KCGybewzne9M2fqw1dB50Tt6XRTmYs4vKrNsf6OhwJNwRXwEwINHB0hs/3McoZbUweucCk/erTRIynmLZoSahhJ44Lhl2apexMUjrL6ekIu1XIJ5vsfxzIy+N2bjLXHumIiS2uN5XDx0k+/2stFgQ+rjRXYj/9v3lzdcOV3wlM5bErFpn9Om9ZjoSN4ILGKrPA91/xp6f+DAx9LXPyyoqO1QrRE7RnJK8tq9WXYiunjlFFjbvdeFOmkd+Ulen3omDRUa+WZ47Fgc1+phJMjRxlDEbjgFz7P6wHcFSz6Z012aEf1I+QLwSbZKOBqmgamOnWosGEgibQUrCxE0g5HwkCjjY74cAo1Zi6XF8IoeATdHo63hmWvA77Nq21H19cEPS1w/9nf7nAd/ZFh7AHqmtcWaJEtwtJzSaUMrlqKX3biXUf+wlBY/2wDpS4+skJCHif7/CS7WU1JC/QwgK/NZYovulrdUqfAC6IooLHQx9hbUQwyu4g6+y7tGtgebK2/vz7VAQkkpQYBoZ61FrJbOmhteRA3u4gJNniGpssjWpbremto3uO0kysun9t/I00PFgH4BTMD7UULZN5GlidTG5tnD0VNrfjp8jg+P84uO72tJ7U+77ezD0ehaPvLp7/ifBfrwXz34UEzZIE7axufTzZvJHY5VwAcGl8/paZ2NlKiqYC3ULKlaRnLeCX5/1ZU37OZuCdpCl8Xire50yH49nyuw9m87b3nPcJXzskJnp85M/NdRxSb0dLiwHhJyzZL0iXAM+qXOHTwCswBs2ycCJsLxqwflQcHOiIBmuW5iZrV4Gb9sGTdIblK4nr8IsurEf1RY88rarHgJvipq9/UiB+cy1DMz5HkSa47W2VlYOA1lvJdqfipcThw+Fz0anZMdUSjLZv2uOH7GQE5i74bfDVHruZ/B7tra3xu4P80aV7iXV+ycavZhepOersU0SZF3L4aehqPFyNrihecUgu7Lk046Ahzj7cEEOaWZ9O4wMNyWYKy7Sj8qOpIzjQ2wrzUNxNJNENn5/g96ZGUaZHe/jdBCQRKnkxRvdsG2VNZIVXUbcGdk0E45BVIoqW9tvXep09HLLToMa5+gAXY3yL5wXBFgJqgK77SP5myolx3F1BYKBazQdzZUs+LUwsW8eE9CrfILn7XOg8JLw4mziJ32KgZUCwvf2no9B+NM9VcM+LWuEm/juOjN2vPWt1524ip5Ocj2u2rOJQxRjENmrUXNHTUbKcN4p75NAuSk0Zyt8vLwmit3yKMj999dS+PRt+L2iNyLymc/pXVxXNebvp3UeJdbHJKvSOhRuG90UZsS5ApcP0gaY0rypSWrTi5j4ADezuUKQEnuueoO1ug0UMHmwoGaSWi5glkKmq0pS9hoBVxYzUdYzAXAIQbCd9VaWelqndwl0DmHRtmjelqaBWfXK3ac4OjGkwimqORY/5KWqEOO1VOPEBzyK/Khbjq+/4qzBhSLLi5GHFBdhgioW+DzwHyc3dOgDMxwPxn/032BnErN4ei7kIA4gqh1QjI4uDAxxEo3rySIfyTb3XsQfaoYIj8dO9CoU9+oUlnVgx5S8zrs8D2JsAlOiocci8hw1sVEjG5qLZg9Im0uIuzX+mYBxlZJi89z9b4RrgxrDXi0RgxLCzNv+M8U6Kry9Uyz+AGK7GNFqadmOivr2nACruKofPoomenHnnRhdlD8jxICFj/Pp44Nv9Kms8yohqqe3xzP25KiWcURUbehKCSQDvRLVwG3zAjqFNIBF6BDmxpE2vzp01yAhe7uAZlxV2s897skCePmLw7TYZpTCb4GPaHjfRJqu+HUQRF+1n8M2p6k7vtWo3umNklWgv+aEfD+bKKBwW0U0U43G8d9y33aHpP5QNmxbCdI1P03KFwc3gD76zBV7pYXTAgLe8kCEaa1Cxq6Z+iq98eLBqGV0+qkCKNka5mizEFNfkDXCi0Ta6PWbjHLNgGxo24RmvFWdNmz8Jjlz75Z9MnbudISUGhK/ZEF9ZaaCCQEWNE97E98FiDCtM5rxe8NeGnH6xRP9dMAtfLufocfWEd/vNh8jhWw+uxUeMCBhUeqmFan5FqPYDr3SI5k3dX6L+VEbeOyF2b1MEHv6hzOmcr/sANAiKFqKKQ/7qjVkpF+QSdXx0N3RRbI15UczKVsj3IWhfqFjbmuyonPY1LlWIaRY6C5sRY3zqbPwbMv36iC3PpbsEWqFJ9oQBN96qV+Qafdttmn7eSk0EttunUT3UfvuivriedNuyImn3rfCh76TZDc9+SmWxl85cY6Va9+CvNN4LvW3mucjoxwGXNZQvX78ran57JccuTjkM3QLLkw14yZX06ue6N0b0Xmziqd+6OkcUTdsAnXM1HDHseyv8Vacvv1sQsZndbZK9CrygHm6hFK0N5oHYt61AhnG+0ZkQ/sl/bU854grXnsYeIEFNuelVrtMqSAZSkSUx+aikyc9tg5EBKDBTr1vabXYpr4CKlPNNdtc0cX5pal7O220kBndtQaQytl4njMiJ/4EPpaGVtIRCZKd/9JUghgQ3g3yyOxniKCgiQgsFm8vv1OZjAfkS/zTNxkmHApU303EVdtIObUT8Xn2jQcvsatbUCAUTlXdNegLce0MjI88MrHaDjcMVcslZIT8vjWUGRT1s/ZAHtFYH9n/ZlTdtCKLvcw/ZYMDkMGTNs99XVpUH86sJTCQ8Zed24Tb68WKcW+FIBGh20o0cNanuhVtNtBjxpcV9HJ2j1heo0foABEOPMDWXfRaADhlQyUZvNF7sCq3RmQvKH9s55iw39UVkHoWxBfpPPApL0XRydj2fOzQgiatczdgZdZyN1N7WVqWkoaGR7JzRET6KJgjm8O3I29BJAFcRy7K8aDVBjFjgz66vIeAJd8IV12j9MJPhejXIU5Drwfz31ukUobQ1/syhPNBGPDouP3p9q64KaNk4eplL2PVZ80T8J5ZAJVniW+rwvyLT2Xxq/Gh2ljzeyClF4T/GQm7jEdL1mZfRwaRyuhpmZfHwLDO9IiVz5nxm60t+HPncrGpLVng9tFNYIkHJqpJgQlDogQWGUp5WnnrOjn7BcGryLgDsZG8j2bJtyzRocN05jG1P7YOAPCxlIo3yf7qZCw3/O7wzGdiYA5vKL943u+xzd5UpMuNhyHCijDQpxPmnO41q9xojbHuwimdIf50cpgQTAtj0Beg/r7IGN0Px6FdUbmAydcnDKjv9hmZNUMGiDKogh5aPLWGmYOUDIkTS7svtJ4YlRI1Dx9MW6PjKs0A7kbyA0cQhzoLbLd5VJI0txXAAAAA=" alt="Наставница Алёна" class="w-full h-full object-cover object-top scale-125" />
+          </div>
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-[10px] font-black text-white">Алёна • Гид</span>
+            </div>
+            <h1 class="text-base sm:text-xl font-black text-amber-950 leading-tight truncate mt-0.5">Как играть в «Мой Хутор»</h1>
+          </div>
+        </div>
+        <button id="btnCloseTut" class="w-9 h-9 rounded-full bg-white/90 hover:bg-rose-500 hover:text-white text-amber-950 font-black text-sm border-2 border-[#d4a359] transition flex items-center justify-center shadow-sm shrink-0" title="Закрыть">✕</button>
+      </div>
+
+      <!-- Scrollable Guide Grid -->
+      <div class="scroll-touch overflow-y-auto p-3.5 sm:p-5 space-y-3">
+        <!-- Highlighted Camera Control Card -->
+        <div class="tut-step-card rounded-2xl p-3.5 border-sky-300/80 bg-gradient-to-r from-sky-50/90 to-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-lg shrink-0">🎥</span>
+            <div class="font-black text-sm sm:text-[15px] text-amber-950">Управление камерой</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] sm:text-xs font-bold text-amber-950/85 leading-snug">
+            <div class="rounded-xl bg-white/85 border border-sky-200/70 p-2.5">
+              <div class="font-black text-sky-900 mb-1">📱 На телефоне</div>
+              <div>• <b>1 палец</b> — плавно двигай карту по полю</div>
+              <div>• <b>2 пальца (щипок)</b> — приближай и отдаляй камеру</div>
+              <div>• <b>Настройки (⚙️)</b> — ракурс и кнопка «Сброс вида»</div>
+            </div>
+            <div class="rounded-xl bg-white/85 border border-sky-200/70 p-2.5">
+              <div class="font-black text-sky-900 mb-1">🖥️ На компьютере</div>
+              <div>• <b>ЛКМ + тянуть</b> или <b>WASD</b> — двигать карту</div>
+              <div>• <b>Колёсико</b> — зум • <b>ПКМ / Shift+ЛКМ / Q, E</b> — поворот</div>
+              <div>• <b>Клавиша F</b> — полноэкранный режим</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Core Gameplay Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div class="tut-step-card rounded-2xl p-3 flex items-start gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-xl shrink-0">🌱</div>
+            <div>
+              <div class="font-black text-[13px] text-amber-950">1. Грядки и посев</div>
+              <p class="text-[11px] font-bold text-amber-900/80 leading-snug mt-0.5">Сначала построй пустую грядку, затем нажми на неё и выбери культуру. Улучшение грядки повышает урожай и ускоряет рост.</p>
+            </div>
+          </div>
+
+          <div class="tut-step-card rounded-2xl p-3 flex items-start gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-orange-100 border border-orange-300 flex items-center justify-center text-xl shrink-0">🏠</div>
+            <div>
+              <div class="font-black text-[13px] text-amber-950">2. Дом (2×2) и постройки</div>
+              <p class="text-[11px] font-bold text-amber-900/80 leading-snug mt-0.5">Дом занимает 2×2 клетки (ставится в любое место, включая углы), снимает лимит грядок и усиливает доход. Любой объект можно улучшить, перенести или продать.</p>
+            </div>
+          </div>
+
+          <div class="tut-step-card rounded-2xl p-3 flex items-start gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl shrink-0">🏪</div>
+            <div>
+              <div class="font-black text-[13px] text-amber-950">3. Киоск и Доска заказов</div>
+              <p class="text-[11px] font-bold text-amber-900/80 leading-snug mt-0.5">Урожай хранится на складе. Продавай его в придорожном киоске или отправляй грузовиком с Доски заказов — сравнивай цены, чтобы выбирать самые выгодные!</p>
+            </div>
+          </div>
+
+          <div class="tut-step-card rounded-2xl p-3 flex items-start gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-xl shrink-0">⚡</div>
+            <div>
+              <div class="font-black text-[13px] text-amber-950">4. Энергия и События</div>
+              <p class="text-[11px] font-bold text-amber-900/80 leading-snug mt-0.5">Энергия тратится на работу и восстанавливается сама раз в 35 сек. Следи за бонусами дня в «Событиях» и встречай гостей у ворот.</p>
+            </div>
+          </div>
+
+          <div class="tut-step-card rounded-2xl p-3 flex items-start gap-2.5 sm:col-span-2 lg:col-span-2">
+            <div class="w-10 h-10 rounded-xl bg-lime-100 border border-lime-300 flex items-center justify-center text-xl shrink-0">🌲</div>
+            <div>
+              <div class="font-black text-[13px] text-amber-950">5. Расширение участка и табличка хутора</div>
+              <p class="text-[11px] font-bold text-amber-900/80 leading-snug mt-0.5">Нажми на деревья за пунктирной границей участка, чтобы расчистить лес и увеличить территорию. Нажми прямо на табличку <b>«Мой Хутор»</b> на въезде (или в Настройках), чтобы придумать своё название до 12 букв.</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Close Button -->
-      <button id="btnCloseTut" class="absolute top-3 right-3 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-100/95 hover:bg-rose-500 hover:text-white text-amber-900 font-black text-sm border-2 border-amber-300 transition flex items-center justify-center shadow" title="Закрыть">✕</button>
-
-      <div class="flex flex-col items-center gap-4 sm:gap-5 mt-2">
-        <!-- Mentor Woman Large Close-Up Portrait FIRST on Top with Overlapping Emerald Badge -->
-        <div class="flex flex-col items-center">
-          <div class="w-40 h-40 sm:w-52 sm:h-52 rounded-[28px] overflow-hidden border-4 border-[#d4a359] shadow-[0_14px_32px_rgba(120,53,15,0.28)] bg-amber-100 ring-2 ring-white/80">
-            <img src="data:image/webp;base64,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" alt="Наставница Алёна" class="w-full h-full object-cover object-top scale-125 max-w-full" />
-          </div>
-          <div class="-mt-4 relative z-10 px-5 py-1.5 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-600 border-2 border-emerald-200 text-xs sm:text-sm font-black text-white shadow-md tracking-wide">
-            Алёна • Наставница
-          </div>
+      <!-- Sticky Footer CTA -->
+      <div class="border-t border-[#e0c38e] bg-amber-50/90 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+        <div class="bg-amber-950/90 border border-amber-500/70 text-amber-200 rounded-2xl px-3.5 py-2 text-xs font-black inline-flex items-center gap-2">
+          <span>🎁 Старт:</span>
+          <span class="inline-flex items-center gap-1 text-amber-300">75<span class="coin-ico">$</span></span>
+          <span class="text-sky-300">• 100⚡</span>
         </div>
-
-        <!-- 3 Crisp White Cards in a Horizontal 3-Column Row BELOW Portrait -->
-        <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
-          <div class="tut-step-card rounded-2xl p-3.5 sm:p-4 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100/90 border border-amber-300 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-inner">🌾</div>
-            <div>
-              <div class="font-black text-sm sm:text-[15px] text-amber-950 leading-snug">Выращивай урожай</div>
-              <p class="text-[11px] sm:text-xs font-bold text-amber-900/75 leading-snug mt-1">Сей пшеницу на грядках и собирай спелые плоды</p>
-            </div>
-          </div>
-
-          <div class="tut-step-card rounded-2xl p-3.5 sm:p-4 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-orange-100/90 border border-orange-300 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-inner">🏠</div>
-            <div>
-              <div class="font-black text-sm sm:text-[15px] text-amber-950 leading-snug">Обустраивай дом</div>
-              <p class="text-[11px] sm:text-xs font-bold text-amber-900/75 leading-snug mt-1">Построй Дом (4×4) и развивай свой хутор</p>
-            </div>
-          </div>
-
-          <div class="tut-step-card rounded-2xl p-3.5 sm:p-4 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sky-100/90 border border-sky-300 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-inner">🧭</div>
-            <div>
-              <div class="font-black text-sm sm:text-[15px] text-amber-950 leading-snug">Исследуй земли</div>
-              <p class="text-[11px] sm:text-xs font-bold text-amber-900/75 leading-snug mt-1">Изучи значки панели и открывай территории</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Action Bar -->
-        <div class="w-full pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3.5">
-          <div class="bg-amber-950/90 border-2 border-amber-500/70 text-amber-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black inline-flex items-center gap-2 shadow">
-            <span>🎁 Старт:</span>
-            <span class="inline-flex items-center gap-1 text-amber-300">75<span class="coin-ico">$</span></span>
-            <span class="text-sky-300">• 100⚡</span>
-          </div>
-          <button id="btnStartGame" class="w-full sm:w-auto sm:min-w-[270px] menu-play-btn py-3.5 px-7 rounded-2xl font-black text-base sm:text-lg text-white cursor-pointer flex items-center justify-center gap-2">
-            <span>🚜</span>
-            <span class="drop-shadow-[0_1px_2px_rgba(20,83,45,0.65)]">Перейти на ферму!</span>
-          </button>
-        </div>
+        <button id="btnStartGame" class="w-full sm:w-auto sm:min-w-[240px] menu-play-btn py-2.5 px-7 rounded-2xl font-black text-sm sm:text-base text-white cursor-pointer flex items-center justify-center gap-2">
+          <span>🚜</span>
+          <span class="drop-shadow-[0_1px_2px_rgba(20,83,45,0.65)]">Понятно, на ферму!</span>
+        </button>
       </div>
     </div>
   </div>
@@ -986,92 +1004,105 @@
     </div>
   </div>
 
-  <!-- NEW SETTINGS MODAL (Sound, Camera Angle, Tutorial Replay, Reset) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-sm">
-    <div class="pop-in glass-panel rounded-[28px] w-full max-w-[420px] overflow-hidden">
-      <div class="bg-gradient-to-r from-slate-200/80 to-sky-100/80 border-b border-white/70 px-5 py-3.5 flex items-center justify-between">
+  <!-- SETTINGS MODAL (Storybook Parchment Theme — Audio, Camera, Screen, Farm Name, Cloud & Controls) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/45 backdrop-blur-sm">
+    <div class="pop-in tut-parchment rounded-[28px] w-full max-w-[430px] max-h-[90dvh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-amber-200/90 via-amber-100/95 to-yellow-100/90 border-b-2 border-[#d4a359] px-4 sm:px-5 py-3 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <span class="text-2xl">⚙️</span>
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#8a4b14] shadow-sm flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+              <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065Z" fill="#fffbeb" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+            </svg>
+          </div>
           <div>
-            <h2 class="text-base sm:text-lg font-black text-slate-900 leading-tight">Настройки</h2>
-            <div class="text-xs font-extrabold text-slate-600">Звук, камера и управление фермой</div>
+            <h2 class="text-base sm:text-lg font-black text-[#451a03] leading-tight">Настройки</h2>
+            <div class="text-[11px] font-extrabold text-[#8a4b14]/85">Звук, камера, экран и сохранение</div>
           </div>
         </div>
-        <button id="btnCloseSettings" class="w-8 h-8 rounded-full bg-white/80 hover:bg-rose-500 hover:text-white text-slate-700 font-black text-xs border border-white transition">✕</button>
+        <button id="btnCloseSettings" class="w-9 h-9 rounded-full bg-white/90 hover:bg-rose-500 hover:text-white text-[#5c300c] font-black text-sm border-2 border-[#d4a359] shadow-sm transition flex items-center justify-center">✕</button>
       </div>
-      <div class="p-4 space-y-3">
-        <!-- Farm Entrance Sign Name Button -->
-        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-black text-sm text-slate-900 leading-tight">🪵 Табличка на въезде</div>
-            <div id="setFarmNamePreview" class="text-xs font-extrabold text-amber-800 truncate">«Мой Хутор» (до 12 букв)</div>
+
+      <!-- Scrollable Body -->
+      <div class="scroll-touch overflow-y-auto p-3.5 sm:p-4 space-y-2.5">
+        <!-- Audio Block (Sounds + Music together) -->
+        <div class="tut-step-card rounded-2xl p-3 space-y-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btnToggleSound" class="flex items-center gap-2 text-left hover:opacity-80 transition" title="Включить/выключить звуки">
+                <span id="setSoundIco" class="text-lg leading-none">🔊</span>
+                <span class="font-black text-[13px] text-[#451a03]">Звуковые эффекты</span>
+              </button>
+              <span id="setSoundVal" class="font-black text-xs text-emerald-800 tabular-nums bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-lg">80%</span>
+            </div>
+            <input id="sliderSound" type="range" min="0" max="100" value="80" class="vol-slider" />
           </div>
-          <button id="btnOpenRenameFromSettings" class="cartoon-btn px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs shrink-0">✏️ Изменить</button>
+          <div class="h-px bg-amber-900/10"></div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btnToggleMusic" class="flex items-center gap-2 text-left hover:opacity-80 transition" title="Включить/выключить музыку">
+                <span id="setMusicIco" class="text-lg leading-none">🎵</span>
+                <span class="font-black text-[13px] text-[#451a03]">Фоновая музыка</span>
+              </button>
+              <span id="setMusicVal" class="font-black text-xs text-emerald-800 tabular-nums bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-lg">60%</span>
+            </div>
+            <input id="sliderMusic" type="range" min="0" max="100" value="60" class="vol-slider" />
+          </div>
         </div>
 
-        <!-- PC Fullscreen Mode Toggle (1920x1080 ready) -->
-        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-black text-sm text-slate-900 leading-tight">🖥️ Полноэкранный режим</div>
-            <div id="setFullscreenState" class="text-[11px] font-extrabold text-slate-600 truncate">Оконный режим • клавиша F (ПК 1920×1080)</div>
-          </div>
-          <button id="btnToggleFullscreen" class="cartoon-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shrink-0">🔲 Весь экран</button>
-        </div>
-
-        <!-- Sound Effects Volume Slider -->
-        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+        <!-- Camera Angle & Reset View -->
+        <div class="tut-step-card rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <button id="btnToggleSound" class="flex items-center gap-2 text-left hover:opacity-80 transition" title="Включить/выключить звуки">
-              <span id="setSoundIco" class="text-xl leading-none">🔊</span>
-              <span class="font-black text-sm text-slate-900">Громкость звуков</span>
-            </button>
-            <span id="setSoundVal" class="font-black text-xs text-emerald-700 tabular-nums bg-emerald-100/80 px-2 py-0.5 rounded-lg">80%</span>
-          </div>
-          <input id="sliderSound" type="range" min="0" max="100" value="80" class="vol-slider" />
-        </div>
-
-        <!-- Background Music Volume Slider -->
-        <div class="glass-card rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <button id="btnToggleMusic" class="flex items-center gap-2 text-left hover:opacity-80 transition" title="Включить/выключить музыку">
-              <span id="setMusicIco" class="text-xl leading-none">🎵</span>
-              <span class="font-black text-sm text-slate-900">Громкость музыки</span>
-            </button>
-            <span id="setMusicVal" class="font-black text-xs text-emerald-700 tabular-nums bg-emerald-100/80 px-2 py-0.5 rounded-lg">60%</span>
-          </div>
-          <input id="sliderMusic" type="range" min="0" max="100" value="60" class="vol-slider" />
-        </div>
-
-        <!-- Camera Angle Setting -->
-        <div class="glass-card rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🎥</span>
-            <div class="font-black text-sm text-slate-900">Ракурс камеры</div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg leading-none">🎥</span>
+              <div class="font-black text-[13px] text-[#451a03]">Камера и ракурс</div>
+            </div>
+            <button id="btnResetCamera" class="cartoon-btn px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#5c300c] font-black text-[11px] shrink-0">↺ Сброс вида</button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
-            <button data-cam="0" class="cam-opt cartoon-btn py-1.5 rounded-xl text-xs font-black bg-white/75 text-slate-800">Прямо</button>
-            <button data-cam="1" class="cam-opt cartoon-btn py-1.5 rounded-xl text-xs font-black bg-white/75 text-slate-800">Слева</button>
-            <button data-cam="2" class="cam-opt cartoon-btn py-1.5 rounded-xl text-xs font-black bg-white/75 text-slate-800">Справа</button>
+            <button data-cam="0" class="cam-opt cartoon-btn py-2 rounded-xl text-xs font-black bg-amber-50/90 text-[#451a03]">Прямо</button>
+            <button data-cam="1" class="cam-opt cartoon-btn py-2 rounded-xl text-xs font-black bg-amber-50/90 text-[#451a03]">Слева</button>
+            <button data-cam="2" class="cam-opt cartoon-btn py-2 rounded-xl text-xs font-black bg-amber-50/90 text-[#451a03]">Справа</button>
+          </div>
+        </div>
+
+        <!-- Farm Name Sign & Fullscreen -->
+        <div class="tut-step-card rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black text-[13px] text-[#451a03] leading-tight">🪵 Табличка хутора</div>
+              <div id="setFarmNamePreview" class="text-[11px] font-extrabold text-amber-800 truncate">«Мой Хутор» (до 12 букв)</div>
+            </div>
+            <button id="btnOpenRenameFromSettings" class="cartoon-btn px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs shrink-0">✏️ Изменить</button>
+          </div>
+          <div class="h-px bg-amber-900/10"></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black text-[13px] text-[#451a03] leading-tight">🖥️ Полный экран</div>
+              <div id="setFullscreenState" class="text-[11px] font-bold text-[#78350f]/80 truncate">Оконный режим • клавиша F</div>
+            </div>
+            <button id="btnToggleFullscreen" class="cartoon-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shrink-0">🔲 Весь экран</button>
           </div>
         </div>
 
         <!-- VK Cloud Save Card -->
-        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2.5">
+        <div class="tut-step-card rounded-2xl p-3 flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xl leading-none">☁️</span>
+            <span class="text-lg leading-none">☁️</span>
             <div class="min-w-0">
-              <div class="font-black text-xs sm:text-sm text-slate-900 leading-tight">Сохранение VK Cloud</div>
-              <div id="setCloudStatus" class="text-[11px] font-bold text-slate-500 truncate">Автосохранение активно</div>
+              <div class="font-black text-[13px] text-[#451a03] leading-tight">Сохранение VK Cloud</div>
+              <div id="setCloudStatus" class="text-[11px] font-bold text-[#78350f]/75 truncate">Автосохранение активно</div>
             </div>
           </div>
-          <button id="btnCloudSync" class="shrink-0 cartoon-btn px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500 text-white text-outline">Сохранить</button>
+          <button id="btnCloudSync" class="shrink-0 cartoon-btn px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-600 text-white text-outline">Сохранить</button>
         </div>
 
-        <!-- Show Tutorial, Main Menu & Reset -->
-        <div class="grid grid-cols-3 gap-1.5 pt-1">
-          <button id="btnReplayTut" class="cartoon-btn py-2 px-2 rounded-2xl text-xs font-black bg-white/80 text-slate-800">📖 Обучение</button>
-          <button id="btnBackToMenu" class="cartoon-btn py-2 px-2 rounded-2xl text-xs font-black bg-sky-100/90 text-sky-900">🏠 Меню</button>
-          <button id="btnResetSave" class="cartoon-btn py-2 px-2 rounded-2xl text-xs font-black bg-rose-100/90 text-rose-700">🗑️ Сброс</button>
+        <!-- Quick Actions: Tutorial, Main Menu & Reset -->
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button id="btnReplayTut" class="cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-white/95 text-[#451a03]">📖 Обучение</button>
+          <button id="btnBackToMenu" class="cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-sky-100 text-sky-950">🏠 Меню</button>
+          <button id="btnResetSave" class="cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-rose-100 text-rose-800">🗑️ Сброс</button>
         </div>
       </div>
     </div>
@@ -1688,17 +1719,20 @@
       const scene = new THREE.Scene();
       scene.fog = new THREE.Fog(0xd8f3ff, 58, 155);
 
-      const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+      const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024) || window.innerWidth < 768;
+      const isMobileInit = isMobileDevice();
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.5 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.35 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = isMobileInit ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.NoToneMapping;
       wrap.appendChild(renderer.domElement);
+      renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); }, false);
+      renderer.domElement.addEventListener('webglcontextrestored', () => { handleResize(); }, false);
 
       const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 210);
-      let camIdx = 0, camAng = 0, camZoom = 0.72, camPanX = 0, camPanZ = 0;
+      let camIdx = 0, camAng = 0, camZoom = 1.55, camPanX = 0, camPanZ = 0;
       const CAM_ANGLES = [0, -0.36, 0.36];
 
       function clampPan() {
@@ -1722,7 +1756,7 @@
         const sizeScale = Math.max(curCols() / 7, curRows() / 5);
         const baseDist = isPortrait ? 24.0 : (aspect < 1.25 ? 20.5 : (isFullHD ? 21.4 : 18.4));
         const baseY = isPortrait ? 18.2 : (isFullHD ? 16.2 : 14.8);
-        const effZoom = inStartMenu ? 1.16 : camZoom;
+        const effZoom = inStartMenu ? 1.55 : camZoom;
         const dist = baseDist * (0.88 + 0.12 * sizeScale) * (sizeScale > 1 ? 1.14 : 1) * effZoom;
         const y = baseY * (0.9 + 0.1 * sizeScale) * (sizeScale > 1 ? 1.1 : 1) * effZoom;
         clampPan();
@@ -1734,7 +1768,7 @@
       scene.add(new THREE.HemisphereLight(0xfff8ea, 0x3b6327, 0.62));
       const sun = new THREE.DirectionalLight(0xffedc4, 0.50);
       sun.position.set(22, 34, 18); sun.castShadow = true;
-      const shSz = isMobileDevice() ? 1024 : 2048;
+      const shSz = isMobileInit ? 768 : 2048;
       sun.shadow.mapSize.width = shSz; sun.shadow.mapSize.height = shSz;
       sun.shadow.camera.near = 5; sun.shadow.camera.far = 115;
       const sd = 36;
@@ -2817,23 +2851,23 @@
           const center = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.09, 8), smat(0x78350f));
           center.rotation.x = Math.PI / 2; center.position.set(px + dir * 0.78, 0.76, 0.46); g.add(center);
         });
-        // Top crossbeam & wooden sign plaque reading «МОЙ ХУТОР»
-        const beam = addOutline(new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.22, 0.3), trimMat));
-        beam.position.set(0, 2.46, 0); beam.castShadow = true; g.add(beam);
+        // Open wooden archway (no roof canopy) with clear, angled sign plaque reading «МОЙ ХУТОР»
+        const beam = addOutline(new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.16, 0.24), trimMat));
+        beam.position.set(0, 2.66, 0); beam.castShadow = true; g.add(beam);
+        [-1.38, 1.38].forEach(px => {
+          const cap = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.34), trimMat));
+          cap.position.set(px, 2.58, 0); g.add(cap);
+        });
 
         archSignCanvas = document.createElement('canvas'); archSignCanvas.width = 512; archSignCanvas.height = 144;
         archSignTex = new THREE.CanvasTexture(archSignCanvas);
         archSignTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         updateArchSignTexture(S.farmName || 'Мой Хутор');
         const signMat = new THREE.MeshBasicMaterial({ map: archSignTex });
-        const signBoard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.76, 0.16), [trimMat, trimMat, trimMat, trimMat, signMat, signMat]));
-        signBoard.position.set(0, 2.18, 0.08); signBoard.castShadow = true; g.add(signBoard);
-
-        // Mini pitched wooden shingle canopy over the sign
-        const canopyL = addOutline(new THREE.Mesh(new THREE.BoxGeometry(3.38, 0.1, 0.66), roofMat));
-        canopyL.position.set(0, 2.74, 0.24); canopyL.rotation.x = 0.42; canopyL.castShadow = true; g.add(canopyL);
-        const canopyR = addOutline(new THREE.Mesh(new THREE.BoxGeometry(3.38, 0.1, 0.66), roofMat));
-        canopyR.position.set(0, 2.74, -0.24); canopyR.rotation.x = -0.42; canopyR.castShadow = true; g.add(canopyR);
+        const signBoard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.84, 0.84, 0.16), [trimMat, trimMat, trimMat, trimMat, signMat, signMat]));
+        signBoard.position.set(0, 2.22, 0.12);
+        signBoard.rotation.x = -0.14;
+        signBoard.castShadow = true; g.add(signBoard);
         return g;
       }
 
@@ -3209,8 +3243,11 @@
         return null;
       }
       const worldToTile = (x, z) => {
-        const c = Math.floor((x + curGridW()/2) / TILE), r = Math.floor((z + curGridH()/2) / TILE);
-        return (c < 0 || c >= curCols() || r < 0 || r >= curRows()) ? null : { c, r, key: `${c},${r}` };
+        const hw = curGridW() / 2, hh = curGridH() / 2, eps = 0.08;
+        if (x < -hw - eps || x > hw + eps || z < -hh - eps || z > hh + eps) return null;
+        const c = Math.max(0, Math.min(curCols() - 1, Math.floor((x + hw) / TILE)));
+        const r = Math.max(0, Math.min(curRows() - 1, Math.floor((z + hh) / TILE)));
+        return { c, r, key: `${c},${r}` };
       };
 
       const gridPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ visible: false }));
@@ -4088,10 +4125,20 @@
       }
 
       const particles3D = [];
+      const BURST_GEOM = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+      const BURST_MATS = {};
       function spawnBurst(x, y, z, hex = 0xfde047, count = 10) {
-        const geom = new THREE.BoxGeometry(0.22, 0.22, 0.22), m = smat(hex);
-        for (let i = 0; i < count; i++) {
-          const p = new THREE.Mesh(geom, m); p.position.set(x, y, z);
+        const mob = isMobileDevice();
+        const maxP = mob ? 42 : 90;
+        const n = mob ? Math.max(4, Math.round(count * 0.6)) : count;
+        if (!BURST_MATS[hex]) BURST_MATS[hex] = smat(hex);
+        const m = BURST_MATS[hex];
+        for (let i = 0; i < n; i++) {
+          if (particles3D.length >= maxP) {
+            const old = particles3D.shift();
+            scene.remove(old.mesh);
+          }
+          const p = new THREE.Mesh(BURST_GEOM, m); p.position.set(x, y, z);
           const a = Math.random()*Math.PI*2, sp = 2 + Math.random()*3.2;
           scene.add(p); particles3D.push({ mesh: p, vx: Math.cos(a)*sp, vy: 3.4+Math.random()*2.6, vz: Math.sin(a)*sp, life: 0.65 });
         }
@@ -4103,9 +4150,19 @@
       const labelsLayer = document.getElementById('labelsLayer'), labelEls = {};
       const coinSpan = (v, pre = '') => `<span class="inline-flex items-center gap-0.5 tabular-nums">${pre}${v}<span class="coin-ico">$</span></span>`;
 
+      const _projVec = new THREE.Vector3();
       function project(x, y, z) {
-        const v = new THREE.Vector3(x, y, z).project(camera);
-        return { x: (v.x*0.5+0.5)*window.innerWidth, y: (-v.y*0.5+0.5)*window.innerHeight };
+        _projVec.set(x, y, z).project(camera);
+        return { x: (_projVec.x*0.5+0.5)*window.innerWidth, y: (-_projVec.y*0.5+0.5)*window.innerHeight };
+      }
+      function spawnTapRipple(cx, cy) {
+        const layer = document.getElementById('floatLayer');
+        if (!layer) return;
+        const r = document.createElement('div');
+        r.className = 'tap-ripple';
+        r.style.left = cx + 'px'; r.style.top = cy + 'px';
+        layer.appendChild(r);
+        setTimeout(() => r.remove(), 360);
       }
       function floatMsg(wx, wy, wz, html, color = '#fef08a') {
         const pt = project(wx, wy, wz), el = document.createElement('div');
@@ -4267,7 +4324,7 @@
         tutRing.visible = false;
       }
       function enterGameFromMenu() {
-        inStartMenu = false; camAng = CAM_ANGLES[camIdx] || 0; updateCamera();
+        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera();
         SFX.unlock();
         SFX.ui();
         if (!BGM.muted) BGM.start();
@@ -4316,7 +4373,7 @@
         { id: 'btnBarn', title: '🏚️ Силос, Амбар и Киоск', desc: 'Общий склад хутора: Силос хранит культуры с грядок, Амбар — продукцию построек. Здесь же продают товары в киоске.' },
         { id: 'btnDaily', title: '📅 Ежедневные задания', desc: 'Заходи каждый день за наградами календаря и выполняй дневные задания для ускорения развития.' },
         { id: 'btnAch', title: '🏆 Достижения', desc: 'Награды за вехи и рекорды: количество урожая, построенные здания и расчищенный лес.' },
-        { id: 'btnSettings', title: '⚙️ Настройки', desc: 'Звук, сброс камеры, музыка, повтор обучения и сохранение прогресса игры.' }
+        { id: 'btnSettings', title: '⚙️ Настройки и управление камерой', desc: 'Звук, музыка, выбор ракурса и «Сброс вида». Камера: 1 палец / ЛКМ — двигать, 2 пальца / колесо — зум, ПКМ или Q/E — поворот, F — весь экран.' }
       ];
       let _highlightedTourId = null;
       function clearIconTourHighlight() {
@@ -4440,8 +4497,8 @@
         } else {
           clearIconTourHighlight();
           badge.textContent = 'Обучение • Шаг 7/7';
-          title.textContent = 'Расчищай лес и развивай хутор!';
-          sub.textContent = 'Кликай по деревьям вокруг поля, чтобы расширять территорию, следи за Событиями сверху и заглядывай к Гостям у ворот!';
+          title.textContent = 'Хутор готов — развивай и настраивай!';
+          sub.textContent = 'Нажимай на лес за границей для расширения, на табличку «Мой Хутор» — чтобы переименовать её, а камеру двигай пальцем/ЛКМ и масштабируй щипком или колесом.';
           prog.textContent = 'Готово!';
           tutRing.visible = false;
           actBtn.textContent = '🎁 Завершить обучение (+35$)';
@@ -4475,10 +4532,11 @@
       }
       document.getElementById('btnStartGame').addEventListener('click', closeTutorialModal);
       document.getElementById('btnCloseTut').addEventListener('click', closeTutorialModal);
+      document.getElementById('tutModal').addEventListener('click', e => { if (e.target.id === 'tutModal') closeTutorialModal(); });
 
       function switchField(zoneId) {
         if (!S.zones.includes(zoneId)) return;
-        camPanX = 0; camPanZ = 0; camZoom = 0.72;
+        camPanX = 0; camPanZ = 0; camZoom = 1.55; camAng = CAM_ANGLES[camIdx] ?? 0;
         cancelMoveMode(); S.activeField = zoneId; closeAllPopups(); loadActiveField(); updateTutorialUI();
         document.getElementById('zonesModal').classList.add('hidden');
         SFX.plant(); toast(`🌿 Вы перешли на «${ZONES.find(x => x.id === zoneId).name}»`); save();
@@ -5257,84 +5315,147 @@
 
       function updateLabels() {
         const tiles = curTiles();
-        Object.keys(labelEls).forEach(k => { if (!tiles[k] || isCrop(tiles[k].type)) { labelEls[k].remove(); delete labelEls[k]; } });
-        Object.entries(tiles).forEach(([k, tile]) => {
-          if (isCrop(tile.type) || (ITEM_MAP[tile.type] && ITEM_MAP[tile.type].cat === 'decor')) return;
-          const def = ITEM_MAP[tile.type], [c, r] = k.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
+        for (const k in labelEls) {
+          if (!tiles[k] || isCrop(tiles[k].type)) { labelEls[k].remove(); delete labelEls[k]; }
+        }
+        const mult = incomeMult(S.activeField, false);
+        for (const k in tiles) {
+          const tile = tiles[k];
+          const def = ITEM_MAP[tile.type];
+          if (!def || isCrop(tile.type) || def.cat === 'decor') continue;
+          const comma = k.indexOf(',');
+          const c = Number(k.slice(0, comma)), r = Number(k.slice(comma + 1));
+          const pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
           let el = labelEls[k];
           if (!el) {
             el = document.createElement('div'); el.className = 'world-bubble';
-            el.addEventListener('click', ev => { ev.stopPropagation(); onTileTap({ c, r, key: k }, ev.clientX, ev.clientY); });
+            el.addEventListener('pointerdown', ev => { ev.stopPropagation(); });
+            el.addEventListener('click', ev => { ev.stopPropagation(); spawnTapRipple(ev.clientX, ev.clientY); onTileTap({ c, r, key: k }, ev.clientX, ev.clientY); });
             labelsLayer.appendChild(el); labelEls[k] = el;
           }
           const pt = project(pos.x, tile.type === 'mill' ? 3.4 : 2.5, pos.z);
-          el.style.left = pt.x + 'px'; el.style.top = pt.y + 'px';
-          if (tile.ready > 0) el.innerHTML = `<div class="cartoon-box bg-[#291608] text-amber-300 px-2.5 py-0.5 rounded-2xl text-xs font-black animate-bounce">${coinSpan(Math.round(tile.ready * incomeMult(S.activeField, false)), '+')}</div>`;
-          else el.innerHTML = `<div class="bg-[#291608]/85 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-white">${def.name} ${'★'.repeat(tile.lvl)}</div>`;
-        });
+          if (el._lx === undefined || Math.abs(pt.x - el._lx) > 0.45 || Math.abs(pt.y - el._ly) > 0.45) {
+            el._lx = pt.x; el._ly = pt.y;
+            el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+          }
+          const readyVal = tile.ready > 0 ? Math.round(tile.ready * mult) : 0;
+          const sig = readyVal > 0 ? ('r:' + readyVal) : ('n:' + tile.type + ':' + tile.lvl);
+          if (el._sig !== sig) {
+            el._sig = sig;
+            if (readyVal > 0) el.innerHTML = `<div class="cartoon-box bg-[#291608] text-amber-300 px-2.5 py-1 rounded-2xl text-xs font-black animate-bounce">${coinSpan(readyVal, '+')}</div>`;
+            else el.innerHTML = `<div class="bg-[#291608]/85 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-white">${def.name} ${'★'.repeat(tile.lvl)}</div>`;
+          }
+        }
       }
 
       // ============================================================
       // 8. POINTER RAYCASTING & MAIN LOOP
       // ============================================================
       const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
-      function hitGrid(cx, cy) {
+      function hitGridWithDist(cx, cy) {
         pointer.x = (cx / window.innerWidth) * 2 - 1; pointer.y = -(cy / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObject(gridPlane, false);
-        return hits.length ? worldToTile(hits[0].point.x, hits[0].point.z) : null;
+        if (!hits.length) return null;
+        const tile = worldToTile(hits[0].point.x, hits[0].point.z);
+        return tile ? { tile, dist: hits[0].distance } : null;
+      }
+      function hitGrid(cx, cy) {
+        const res = hitGridWithDist(cx, cy);
+        return res ? res.tile : null;
       }
 
       const activePtrs = new Map();
-      let ptrDownPos = null, isDragging = false, isRotating = false, lastPinchDist = 0;
+      let ptrDownPos = null, isDragging = false, isRotating = false;
+      let lastPinchDist = 0, lastPinchMid = null, pinchCooldownUntil = 0;
+      let panVelX = 0, panVelZ = 0, lastMoveTs = 0;
 
       renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+      // Prevent iOS Safari / Android Chrome / VK WebView pull-to-refresh, bounce & page pinch-zoom
+      renderer.domElement.addEventListener('touchstart', e => { if (!inStartMenu) e.preventDefault(); }, { passive: false });
+      renderer.domElement.addEventListener('touchmove', e => { if (!inStartMenu) e.preventDefault(); }, { passive: false });
+
+      function screenPanScale(isTouch) {
+        const minSide = Math.max(320, Math.min(window.innerWidth, window.innerHeight));
+        return (isTouch ? (18.5 / minSide) : 0.032) * camZoom;
+      }
 
       renderer.domElement.addEventListener('pointerdown', e => {
         if (inStartMenu) return;
         SFX.unlock(); if (!BGM.muted && !BGM.timer) BGM.start();
-        activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        panVelX = 0; panVelZ = 0;
+        try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+        activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
         if (activePtrs.size === 1) {
-          ptrDownPos = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, btn: e.button };
+          ptrDownPos = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, btn: e.button, ts: performance.now(), type: e.pointerType };
           isDragging = false;
           isRotating = (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey));
+          lastMoveTs = performance.now();
         } else if (activePtrs.size === 2) {
           isDragging = true; isRotating = false;
+          hoverMesh.visible = false; closeAllPopups();
           const pts = Array.from(activePtrs.values());
           lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          lastPinchMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+          pinchCooldownUntil = performance.now() + 220;
         }
       });
 
       renderer.domElement.addEventListener('pointermove', e => {
         if (inStartMenu) return;
         if (activePtrs.has(e.pointerId)) {
-          activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
           if (activePtrs.size === 2) {
             const pts = Array.from(activePtrs.values());
             const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-            if (lastPinchDist > 0) {
-              camZoom = Math.max(0.42, Math.min(1.55, camZoom * (lastPinchDist / Math.max(20, d))));
-              updateCamera();
+            const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+            if (lastPinchDist > 10) {
+              const ratio = lastPinchDist / Math.max(20, d);
+              camZoom = Math.max(0.42, Math.min(1.55, camZoom * ratio));
+            }
+            if (lastPinchMid) {
+              const mdx = mid.x - lastPinchMid.x, mdy = mid.y - lastPinchMid.y;
+              const panSpeed = screenPanScale(true);
+              const cosA = Math.cos(camAng), sinA = Math.sin(camAng);
+              camPanX -= (mdx * cosA + mdy * sinA) * panSpeed;
+              camPanZ -= (-mdx * sinA + mdy * cosA) * panSpeed;
             }
             lastPinchDist = d;
+            lastPinchMid = mid;
+            pinchCooldownUntil = performance.now() + 220;
+            updateCamera();
             return;
           }
           if (activePtrs.size === 1 && ptrDownPos) {
             const dxTotal = e.clientX - ptrDownPos.x, dyTotal = e.clientY - ptrDownPos.y;
-            const dragThresh = e.pointerType === 'touch' ? 14 : 8;
+            const dragThresh = e.pointerType === 'touch' ? 16 : 8;
             if (!isDragging && Math.hypot(dxTotal, dyTotal) > dragThresh) {
               isDragging = true; hoverMesh.visible = false; closeAllPopups();
+              ptrDownPos.lastX = e.clientX; ptrDownPos.lastY = e.clientY;
+              lastMoveTs = performance.now();
+              return;
             }
             if (isDragging) {
+              const now = performance.now();
+              const dtMs = Math.max(8, Math.min(60, now - lastMoveTs));
+              lastMoveTs = now;
               const dx = e.clientX - ptrDownPos.lastX, dy = e.clientY - ptrDownPos.lastY;
               ptrDownPos.lastX = e.clientX; ptrDownPos.lastY = e.clientY;
               if (isRotating) {
                 camAng -= dx * 0.0085;
               } else {
-                const panSpeed = (e.pointerType === 'touch' ? 0.042 : 0.032) * camZoom;
+                const panSpeed = screenPanScale(e.pointerType === 'touch');
                 const cosA = Math.cos(camAng), sinA = Math.sin(camAng);
-                camPanX -= (dx * cosA + dy * sinA) * panSpeed;
-                camPanZ -= (-dx * sinA + dy * cosA) * panSpeed;
+                const stepX = -(dx * cosA + dy * sinA) * panSpeed;
+                const stepZ = -(-dx * sinA + dy * cosA) * panSpeed;
+                camPanX += stepX;
+                camPanZ += stepZ;
+                if (e.pointerType === 'touch') {
+                  const instVX = stepX / (dtMs * 0.001);
+                  const instVZ = stepZ / (dtMs * 0.001);
+                  panVelX = panVelX * 0.45 + instVX * 0.55;
+                  panVelZ = panVelZ * 0.45 + instVZ * 0.55;
+                }
               }
               updateCamera();
               return;
@@ -5361,25 +5482,54 @@
       });
 
       function onPointerEnd(e) {
-        const wasTap = activePtrs.size === 1 && !isDragging && ptrDownPos;
+        if (!activePtrs.has(e.pointerId)) return;
+        const wasTap = activePtrs.size === 1 && !isDragging && ptrDownPos && (performance.now() > pinchCooldownUntil);
+        const tapX = (e.pointerType === 'touch' && ptrDownPos) ? ptrDownPos.x : e.clientX;
+        const tapY = (e.pointerType === 'touch' && ptrDownPos) ? ptrDownPos.y : e.clientY;
         activePtrs.delete(e.pointerId);
-        if (activePtrs.size < 2) lastPinchDist = 0;
+        try { if (renderer.domElement.hasPointerCapture(e.pointerId)) renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (activePtrs.size === 1) {
+          // Seamless 2-finger -> 1-finger transition without camera jump or accidental tap
+          const rem = Array.from(activePtrs.values())[0];
+          ptrDownPos = { x: rem.x, y: rem.y, lastX: rem.x, lastY: rem.y, btn: 0, ts: performance.now(), type: rem.type };
+          isDragging = true; isRotating = false;
+          lastPinchDist = 0; lastPinchMid = null;
+          panVelX = 0; panVelZ = 0;
+          pinchCooldownUntil = performance.now() + 200;
+          return;
+        }
+        if (activePtrs.size < 2) { lastPinchDist = 0; lastPinchMid = null; }
         if (activePtrs.size === 0) {
+          if (performance.now() - lastMoveTs > 90) { panVelX = 0; panVelZ = 0; }
           if (wasTap && !inStartMenu) {
-            pointer.x = (e.clientX / window.innerWidth) * 2 - 1; pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-            raycaster.setFromCamera(pointer, camera);
-            const lmHits = raycaster.intersectObjects(worldClickables.concat(forestClickables), false);
-            if (lmHits.length) {
-              const kind = lmHits[0].object.userData.landmark;
-              SFX.ui(); closeAllPopups();
-              if (kind === 'orders') { renderOrdersModal(); document.getElementById('ordersModal').classList.remove('hidden'); }
-              else if (kind === 'barn') { renderBarnModal(); document.getElementById('barnModal').classList.remove('hidden'); }
-              else if (kind === 'arch') { openRenameFarmModal(); }
-              else if (kind === 'boat') { document.getElementById('boatModal').classList.remove('hidden'); }
-              else if (kind === 'forest') { renderForestModal(); document.getElementById('forestModal').classList.remove('hidden'); }
+            panVelX = 0; panVelZ = 0;
+            if (e.pointerType === 'touch') spawnTapRipple(tapX, tapY);
+            const gRes = hitGridWithDist(tapX, tapY);
+            if (movingKey && gRes) {
+              onTileTap(gRes.tile, tapX, tapY);
             } else {
-              const hit = hitGrid(e.clientX, e.clientY);
-              if (hit) onTileTap(hit, e.clientX, e.clientY); else closeAllPopups();
+              pointer.x = (tapX / window.innerWidth) * 2 - 1; pointer.y = -(tapY / window.innerHeight) * 2 + 1;
+              raycaster.setFromCamera(pointer, camera);
+              const worldHits = raycaster.intersectObjects(worldClickables, false);
+              if (worldHits.length && (!gRes || worldHits[0].distance < gRes.dist - 0.15)) {
+                const kind = worldHits[0].object.userData.landmark;
+                SFX.ui(); closeAllPopups();
+                if (kind === 'orders') { renderOrdersModal(); document.getElementById('ordersModal').classList.remove('hidden'); }
+                else if (kind === 'barn') { renderBarnModal(); document.getElementById('barnModal').classList.remove('hidden'); }
+                else if (kind === 'arch') { openRenameFarmModal(); }
+                else if (kind === 'boat') { document.getElementById('boatModal').classList.remove('hidden'); }
+              } else if (gRes) {
+                onTileTap(gRes.tile, tapX, tapY);
+              } else {
+                const forestHits = raycaster.intersectObjects(forestClickables, false);
+                if (forestHits.length) {
+                  SFX.ui(); closeAllPopups();
+                  renderForestModal(); document.getElementById('forestModal').classList.remove('hidden');
+                } else {
+                  closeAllPopups();
+                }
+              }
             }
           }
           ptrDownPos = null; isDragging = false; isRotating = false;
@@ -5387,7 +5537,8 @@
       }
       renderer.domElement.addEventListener('pointerup', onPointerEnd);
       renderer.domElement.addEventListener('pointercancel', onPointerEnd);
-      const resetTouchPointers = () => { activePtrs.clear(); ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; };
+      renderer.domElement.addEventListener('lostpointercapture', onPointerEnd);
+      const resetTouchPointers = () => { activePtrs.clear(); ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; panVelX = 0; panVelZ = 0; };
       window.addEventListener('blur', resetTouchPointers);
       document.addEventListener('visibilitychange', () => { if (document.hidden) resetTouchPointers(); });
       renderer.domElement.addEventListener('wheel', e => {
@@ -5401,6 +5552,10 @@
         const tag = document.activeElement && document.activeElement.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         const k = e.code;
+        if (k === 'Escape') {
+          const sm = document.getElementById('settingsModal');
+          if (sm && !sm.classList.contains('hidden')) { resetArmed = false; sm.classList.add('hidden'); return; }
+        }
         if (k === 'KeyF') { e.preventDefault(); toggleFullscreen(); return; }
         if (inStartMenu) return;
         if (['KeyQ','KeyE','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(k)) keysDown.add(k);
@@ -5431,10 +5586,18 @@
         document.querySelectorAll('.cam-opt').forEach(btn => {
           btn.classList.toggle('tab-active', Number(btn.dataset.cam) === camIdx);
         });
+        const fn = document.getElementById('setFarmNamePreview');
+        if (fn) fn.textContent = `«${S.farmName || 'Мой Хутор'}» (до 12 букв)`;
         const cs = document.getElementById('setCloudStatus');
         if (cs) cs.textContent = VK.cloudState;
         const rb = document.getElementById('btnResetSave');
-        rb.textContent = resetArmed ? '⚠️ Точно?' : '🗑️ Сброс';
+        if (rb) {
+          rb.textContent = resetArmed ? '⚠️ Точно?' : '🗑️ Сброс';
+          rb.className = resetArmed
+            ? 'cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-rose-600 text-white'
+            : 'cartoon-btn py-2.5 px-2 rounded-2xl text-xs font-black bg-rose-100 text-rose-800';
+        }
+        if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       }
 
       // --- HAY DAY FARM EVENTS & VISITORS ---
@@ -5909,6 +6072,18 @@
         document.getElementById('settingsModal').classList.add('hidden');
         SFX.ui(); openStartMenu();
       });
+      document.getElementById('settingsModal').addEventListener('click', e => {
+        if (e.target.id === 'settingsModal') { resetArmed = false; e.target.classList.add('hidden'); }
+      });
+      const btnResetCam = document.getElementById('btnResetCamera');
+      if (btnResetCam) {
+        btnResetCam.addEventListener('click', () => {
+          camIdx = 0; camAng = 0; camZoom = 1.55; camPanX = 0; camPanZ = 0;
+          panVelX = 0; panVelZ = 0;
+          updateCamera(); SFX.ui(); renderSettingsModal();
+          toast('🎥 Камера сброшена: прямо и максимально отдалена');
+        });
+      }
       document.querySelectorAll('.cam-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           camIdx = Number(btn.dataset.cam); camAng = CAM_ANGLES[camIdx]; updateCamera(); SFX.plant(); renderSettingsModal();
@@ -5929,9 +6104,9 @@
       });
       function handleResize() {
         const w = window.innerWidth, h = window.innerHeight;
-        camera.aspect = w / h;
+        camera.aspect = w / Math.max(1, h);
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.5 : 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.35 : 2));
         renderer.setSize(w, h);
         updateCamera();
       }
@@ -5950,8 +6125,8 @@
         }
         if (st) {
           st.textContent = active
-            ? `Полный экран (${window.innerWidth}×${window.innerHeight}) • Esc или F`
-            : `Оконный режим • клавиша F (ПК 1920×1080)`;
+            ? `Полный экран (${window.innerWidth}×${window.innerHeight}) • Esc / F`
+            : `Оконный режим • клавиша F`;
         }
       }
       async function toggleFullscreen() {
@@ -5984,7 +6159,10 @@
       syncFullscreenUI();
 
       window.addEventListener('resize', () => { handleResize(); syncFullscreenUI(); });
-      window.addEventListener('orientationchange', () => setTimeout(() => { handleResize(); syncFullscreenUI(); }, 160));
+      window.addEventListener('orientationchange', () => setTimeout(() => { handleResize(); syncFullscreenUI(); }, 180));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => { handleResize(); });
+      }
 
       let lastTime = 0, rafId = null;
       function animate(rafNow) {
@@ -6042,15 +6220,19 @@
             S.energy = Math.min(maxEnergy(), S.energy + 1);
             updateHUD();
           } else {
-            const eCd = document.getElementById('hudEnergyCd');
-            if (eCd) { eCd.textContent = `${Math.max(1, Math.ceil(req - S.energyTimer))}с`; eCd.classList.remove('hidden'); }
+            const secLeft = Math.max(1, Math.ceil(req - S.energyTimer));
+            if (animate._lastECd !== secLeft) {
+              animate._lastECd = secLeft;
+              if (!animate._eCdEl) animate._eCdEl = document.getElementById('hudEnergyCd');
+              if (animate._eCdEl) { animate._eCdEl.textContent = `${secLeft}с`; animate._eCdEl.classList.remove('hidden'); }
+            }
           }
         }
 
 
 
         if (inStartMenu) {
-          const targetAng = Math.sin(t * 0.25) * 0.14;
+          const targetAng = Math.sin(t * 0.25) * 0.08;
           camAng += (targetAng - camAng) * Math.min(1, dt * 2.5);
           updateCamera();
         } else if (keysDown.size > 0) {
@@ -6063,6 +6245,14 @@
           if (keysDown.has('KeyA')) { camPanX -= cosA * sp; camPanZ += sinA * sp; moved = true; }
           if (keysDown.has('KeyD')) { camPanX += cosA * sp; camPanZ -= sinA * sp; moved = true; }
           if (moved) updateCamera();
+        } else if (activePtrs.size === 0 && (Math.abs(panVelX) > 0.04 || Math.abs(panVelZ) > 0.04)) {
+          camPanX += panVelX * dt;
+          camPanZ += panVelZ * dt;
+          const damp = Math.exp(-7.5 * dt);
+          panVelX *= damp;
+          panVelZ *= damp;
+          if (Math.hypot(panVelX, panVelZ) < 0.05) { panVelX = 0; panVelZ = 0; }
+          updateCamera();
         }
         if (tutRing.visible) tutRing.material.opacity = 0.32 + Math.abs(Math.sin(t * 3.5)) * 0.42;
 
@@ -6116,7 +6306,13 @@
 
         renderer.render(scene, camera);
         updateLabels();
-        (function runSplash() {
+        rafId = requestAnimationFrame(animate);
+      }
+
+      let splashStarted = false;
+      function runSplashOnce() {
+        if (splashStarted) return;
+        splashStarted = true;
         const sp = document.getElementById('splashScreen');
         const bar = document.getElementById('splashBar');
         const pct = document.getElementById('splashPct');
@@ -6132,11 +6328,10 @@
             setTimeout(() => { if (sp.parentNode) sp.style.display = 'none'; }, 750);
           }
         }, 160);
-      })();
-      rafId = requestAnimationFrame(animate);
       }
 
       window.onload = () => {
+        runSplashOnce();
         VK.init(cloudData => {
           if (cloudData && cloudData.fields && (cloudData.lastSeenAt || 0) > (S.lastSeenAt || 0)) {
             S = Object.assign(defaultState(), cloudData);
