@@ -944,6 +944,64 @@
     </div>
   </div>
 
+  <!-- INTERACTIVE BARN BUILDING MODAL (АМБАР И ФАСОВКА) -->
+  <div id="barnBldgModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[450px] max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🏚️</span>
+          <div class="min-w-0">
+            <h2 id="barnBldgTitle" class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">Амбар • Ур. 1</h2>
+            <div id="barnBldgSub" class="text-[11px] font-extrabold text-emerald-700 truncate">Фасовка наборов и склад продукции</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnBarnBldgManage" class="px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] cursor-pointer" title="Улучшить / Повернуть / Перенести / Убрать">Меню</button>
+          <button id="btnCloseBarnBldg" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+        <!-- Barn Storage Capacity -->
+        <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
+          <div class="flex items-center justify-between text-xs font-black text-[#3b1b06] mb-1">
+            <span>📦 Заполненность Амбара</span>
+            <span id="barnBldgCapText" class="text-amber-700 tabular-nums">0 / 35</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-amber-200/70 overflow-hidden border border-amber-400/50">
+            <div id="barnBldgCapBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Free Barn Inspection (every 10 min) -->
+        <button id="btnBarnInspect" class="w-full text-left cartoon-btn p-2.5 rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400/80 flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white border border-amber-300 flex items-center justify-center text-lg shrink-0">🔍</span>
+            <div class="min-w-0">
+              <div class="font-black text-xs text-[#3b1b06]">Проверить закрома</div>
+              <div id="barnInspectDesc" class="text-[10px] font-bold text-amber-950/75">Найди забытый мешок (+25$ и +4 XP раз в 10 мин)</div>
+            </div>
+          </div>
+          <span id="barnInspectBadge" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white">Искать</span>
+        </button>
+
+        <!-- Farm Gift Baskets Packing (+35% profit!) -->
+        <div>
+          <div class="text-[11px] font-black uppercase tracking-wide text-amber-900/75 mb-1.5">🧺 Фасовка наборов (+35% к цене киоска)</div>
+          <div id="barnPacksList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Stored Products Quick View -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-black uppercase tracking-wide text-amber-900/75">Продукция в Амбаре</span>
+            <span id="barnProdCountLbl" class="text-[11px] font-black text-[#5c2d0c]">0 шт.</span>
+          </div>
+          <div id="barnProdGrid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- INTERACTIVE PRODUCTION BUILDING MODAL (COOP, APIARY, COWBARN, BAKERY, CHEESE, MILL) -->
   <div id="prodModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
     <div class="pop-in farm-popup rounded-[28px] w-full max-w-[430px] max-h-[88dvh] flex flex-col overflow-hidden">
@@ -1623,6 +1681,7 @@
         { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 140,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,750,2100,5800],      siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
         { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 260,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1300,3800,10500],    cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к урожаю.' },
         { id: 'coop',       cat: 'bldgs', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,1600,4600,13000],    cycleSec: 120,  reward: 19,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 19$).' },
+        { id: 'pigsty',     cat: 'bldgs', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 680,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,2200,5800,15000],    cycleSec: 180,  reward: 38,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 38$).' },
         { id: 'apiary',     cat: 'bldgs', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3600,9800,26000],    cycleSec: 240,  reward: 46,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 46$).' },
         { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 1850, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,4800,12500,32000],   fieldSpeed: 0.15,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +15% за ур.' },
         { id: 'cowbarn',    cat: 'bldgs', name: 'Коровник',     emoji: '🐄', size: 2, cost: 3400, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,8500,22000,58000],   cycleSec: 480,  reward: 95,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 95$).' },
@@ -1631,7 +1690,8 @@
         { id: 'mill',       cat: 'bldgs', name: 'Мельница',     emoji: '💨', size: 2, cost: 8200, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,19000,48000,120000], cycleSec: 810,  reward: 228, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 228$).' },
 
         // --- AUTOMATION (3, ZERO Energy Cost, Per-Field Limits) ---
-        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2400,6500,16500],    autoType: 'speed',          desc: 'Ускоряет рост грядок вокруг (3×3) на +20% за ур. (до 4 на поле).' },
+        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2400,6500,16500],    autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
+        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1200,3200,8500], autoType: 'egg', desc: 'Сам собирает готовые яйца со всех курятников на поле без ⚡ (сохраняет бонус ×2/×3, до 2 на поле).' },
         { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 2600, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,6400,16000,38000],   autoType: 'harvest',        desc: 'Сам собирает урожай и монеты рядом без ⚡ (до 3 на поле).' },
         { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 9500, reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,22000,52000,125000], autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +6% к доходу (1 на поле).' },
 
@@ -1737,13 +1797,14 @@
         grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 116, reqLvl: 6 },
         pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 155, reqLvl: 7 },
         egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 19,  reqLvl: 1 },
+        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 38,  reqLvl: 3 },
         honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 46,  reqLvl: 4 },
         milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 95,  reqLvl: 6 },
         bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 142, reqLvl: 7 },
         cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 185, reqLvl: 8 },
         flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 228, reqLvl: 9 }
       };
-      const BLDG_PRODUCT = { coop: 'egg', apiary: 'honey', cowbarn: 'milk', bakery: 'bread', cheese: 'cheese_wheel', mill: 'flour' };
+      const BLDG_PRODUCT = { coop: 'egg', pigsty: 'truffle', apiary: 'honey', cowbarn: 'milk', bakery: 'bread', cheese: 'cheese_wheel', mill: 'flour' };
       const ORDER_CUSTOMERS = ['Пекарь Иван', 'Фермерша Мария', 'Сельская ярмарка', 'Лавка у дороги', 'Шеф Антон', 'Соседняя усадьба', 'Трактир «Колос»'];
 
       const isSiloGood = gid => !!(ITEM_MAP[gid] && ITEM_MAP[gid].cat === 'crops');
@@ -1923,6 +1984,7 @@
         if (selfTile && selfTile.watered) mult *= 1.60;
         if (typeof getActiveEvent === 'function' && getActiveEvent().id === 'fast_grow') mult *= 1.2;
         if (activeHouseBuffId() === 'tea') mult *= 1.20;
+        if (activeHouseBuffId() === 'soup') mult *= 1.15;
         if (isNewbieBoost()) mult *= hasBuiltHomestead() ? 6.0 : 24.0;
         return mult;
       }
@@ -3872,7 +3934,7 @@
         return { logs, plaster, stone, shingleOrange, shingleEmerald, win, door, redBarn, oakWood, straw, glassGrid, sailCloth, greenAwning, metalBand, cheeseWheel };
       })();
 
-      function buildMesh(type, lvl, watered = false) {
+      function buildMesh(type, lvl, watered = false, tileKey = null) {
         const g = new THREE.Group();
         const meta = { group: g, popScale: 0.1, cropHolder: null, ring: null, soilMesh: null, stage: -1, rotor: null, spinY: null, droneObj: null, critters: [] };
         if (isCrop(type) || type === 'plot') {
@@ -3891,7 +3953,7 @@
           const inner = new THREE.Group();
           const isLarge2x2 = tileSizeOf(type) >= 2;
           inner.scale.setScalar(
-            type === 'stone_tile'
+            (type === 'stone_tile' || type === 'fence')
               ? 1.0
               : (type === 'house'
                 ? (0.94 + (lvl-1)*0.03)
@@ -4129,29 +4191,84 @@
               st.position.set(sx, 0.041, sz); st.receiveShadow = true; inner.add(st);
             });
           } else if (type === 'fence') {
-            // Detailed Rustic Split-Rail Oak Fence with beveled posts, diagonal cross-brace & iron bracket caps
-            const postMat = tmat(H_TEX.oakWood, 0xdfc2a4), railMat = tmat(H_TEX.oakWood, 0xffffff), ironMat = smat(0x334155);
-            [-0.94, 0, 0.94].forEach(px => {
-              const foot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.14, 8), tmat(H_TEX.stone, 0xd6d3d1)));
-              foot.position.set(px, 0.07, 0); inner.add(foot);
-              const post = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.96, 8), postMat));
-              post.position.set(px, 0.52, 0); post.castShadow = true; inner.add(post);
-              const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.14, 6), smat(0x5c3317)));
-              cap.position.set(px, 1.06, 0); inner.add(cap);
-            });
-            [0.34, 0.74].forEach(ry => {
-              const rail = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.12, 0.09), railMat));
-              rail.position.set(0, ry, 0); rail.castShadow = true; inner.add(rail);
-              [-0.94, 0, 0.94].forEach(nx => {
-                const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 6), ironMat);
-                bolt.rotation.x = Math.PI / 2; bolt.position.set(nx, ry, 0); inner.add(bolt);
+            // Seamless 4-Neighbor Auto-Connecting Rustic Oak Fence (zero gap on straights & crisp 90° corners/T/crosses)
+            const postMat = tmat(H_TEX.oakWood, 0xdfc2a4), railMat = tmat(H_TEX.oakWood, 0xffffff), ironMat = smat(0x334155), capMat = smat(0x5c3317), footMat = tmat(H_TEX.stone, 0xd6d3d1);
+            const addFencePost = (px, pz, scale = 1.0) => {
+              const foot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.135 * scale, 0.165 * scale, 0.14, 8), footMat));
+              foot.position.set(px, 0.07, pz); inner.add(foot);
+              const post = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.105 * scale, 0.125 * scale, 0.98, 8), postMat));
+              post.position.set(px, 0.52, pz); post.castShadow = true; inner.add(post);
+              const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.145 * scale, 0.15, 6), capMat));
+              cap.position.set(px, 1.07, pz); inner.add(cap);
+            };
+            const tiles = curTiles();
+            let hasE = false, hasW = false, hasS = false, hasN = false;
+            if (tileKey && tiles) {
+              const [fc, fr] = tileKey.split(',').map(Number);
+              hasE = Boolean(tiles[`${fc + 1},${fr}`] && tiles[`${fc + 1},${fr}`].type === 'fence');
+              hasW = Boolean(tiles[`${fc - 1},${fr}`] && tiles[`${fc - 1},${fr}`].type === 'fence');
+              hasS = Boolean(tiles[`${fc},${fr + 1}`] && tiles[`${fc},${fr + 1}`].type === 'fence');
+              hasN = Boolean(tiles[`${fc},${fr - 1}`] && tiles[`${fc},${fr - 1}`].type === 'fence');
+            }
+            const connDirs = [];
+            if (hasE) connDirs.push([1, 0]);
+            if (hasW) connDirs.push([-1, 0]);
+            if (hasS) connDirs.push([0, 1]);
+            if (hasN) connDirs.push([0, -1]);
+
+            if (connDirs.length > 0) {
+              meta.fenceConnected = true;
+              const half = TILE / 2; // 1.15
+              // Sturdy center/corner post at tile origin
+              addFencePost(0, 0, connDirs.length >= 2 ? 1.06 : 1.0);
+              connDirs.forEach(([dx, dz]) => {
+                const isX = dx !== 0;
+                const armLen = half + 0.06; // slight overlap at tile edge for zero gap
+                const midX = dx * (half * 0.5), midZ = dz * (half * 0.5);
+                [0.34, 0.74].forEach(ry => {
+                  const rail = addOutline(new THREE.Mesh(
+                    new THREE.BoxGeometry(isX ? armLen : 0.095, 0.125, isX ? 0.095 : armLen),
+                    railMat
+                  ));
+                  rail.position.set(midX, ry, midZ);
+                  rail.castShadow = true;
+                  inner.add(rail);
+                  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.13, 6), ironMat);
+                  if (isX) bolt.rotation.x = Math.PI / 2; else bolt.rotation.z = Math.PI / 2;
+                  bolt.position.set(dx * 0.12, ry, dz * 0.12);
+                  inner.add(bolt);
+                });
+                // Diagonal cross-brace along each connected arm
+                const diag = addOutline(new THREE.Mesh(
+                  new THREE.BoxGeometry(isX ? 0.92 : 0.062, 0.075, isX ? 0.062 : 0.92),
+                  postMat
+                ));
+                diag.position.set(dx * (half * 0.52), 0.54, dz * (half * 0.52));
+                if (isX) diag.rotation.z = dx > 0 ? -0.36 : 0.36;
+                else diag.rotation.x = dz > 0 ? 0.36 : -0.36;
+                inner.add(diag);
+                // Mid-span slim upright picket for cozy rustic rhythm
+                const slat = addOutline(new THREE.Mesh(new THREE.BoxGeometry(isX ? 0.09 : 0.08, 0.68, isX ? 0.08 : 0.09), postMat));
+                slat.position.set(dx * (half * 0.58), 0.52, dz * (half * 0.58));
+                slat.castShadow = true;
+                inner.add(slat);
               });
-            });
-            // Diagonal wooden cross-braces
-            [-0.47, 0.47].forEach((bx, i) => {
-              const diag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.075, 0.06), postMat));
-              diag.position.set(bx, 0.54, 0); diag.rotation.z = i === 0 ? 0.42 : -0.42; inner.add(diag);
-            });
+            } else {
+              meta.fenceConnected = false;
+              [-0.94, 0, 0.94].forEach(px => addFencePost(px, 0, 0.95));
+              [0.34, 0.74].forEach(ry => {
+                const rail = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.12, 0.09), railMat));
+                rail.position.set(0, ry, 0); rail.castShadow = true; inner.add(rail);
+                [-0.94, 0, 0.94].forEach(nx => {
+                  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 6), ironMat);
+                  bolt.rotation.x = Math.PI / 2; bolt.position.set(nx, ry, 0); inner.add(bolt);
+                });
+              });
+              [-0.47, 0.47].forEach((bx, i) => {
+                const diag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.075, 0.06), postMat));
+                diag.position.set(bx, 0.54, 0); diag.rotation.z = i === 0 ? 0.42 : -0.42; inner.add(diag);
+              });
+            }
           } else if (type === 'haystack') {
             // Layered Golden Haystack with twin woven rope ties, loose straw sheaves & 3-prong pitchfork
             const strawMat = tmat(H_TEX.straw, 0xffffff), ropeMat = smat(0x92400e), steelMat = smat(0x94a3b8);
@@ -4386,7 +4503,7 @@
             const finial = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), smat(0xfacc15)));
             finial.position.y = 3.00; inner.add(finial);
           } else {
-          if (type !== 'coop' && type !== 'flowerbed' && type !== 'lantern' && type !== 'well' && type !== 'fountain' && type !== 'statue') {
+          if (type !== 'coop' && type !== 'pigsty' && type !== 'sprinkler' && type !== 'flowerbed' && type !== 'lantern' && type !== 'well' && type !== 'fountain' && type !== 'statue') {
             const plinth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.22, 1.95), tmat(H_TEX.stone, 0xffffff))); plinth.position.y = 0.11; plinth.castShadow = true; inner.add(plinth);
           }
           if (type === 'coop') {
@@ -4535,6 +4652,117 @@
               ch.rotation.y = hrot;
               inner.add(ch);
               meta.critters.push({ mesh: ch, baseY: 0.075, phase: i * 1.7 });
+            }
+          } else if (type === 'pigsty') {
+            // Cozy Hay Day style open fenced Pigsty (2x2): sunlit dirt paddock, mud wallow pool,
+            // rustic timber fence, slanted shingled shelter with straw, potato trough & sculpted 3D pigs!
+            const yardMat = smat(0xc9a063);
+            const mudRimMat = smat(0x7c5432);
+            const mudPoolMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21 });
+            const strawMat = smat(0xf2cb5c);
+            const fenceWood = tmat(H_TEX.oakWood, 0xe8c391);
+            const darkWood = tmat(H_TEX.oakWood, 0xa8764a);
+            const roofMat = tmat(H_TEX.shingle, 0xffffff);
+
+            // Earthen paddock base + glossy mud-wallow puddle
+            const yard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.24), yardMat));
+            yard.position.set(0, 0.04, 0); yard.receiveShadow = true; inner.add(yard);
+            const mudRim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.03, 14), mudRimMat);
+            mudRim.scale.set(1.2, 1, 0.85); mudRim.position.set(-0.36, 0.085, 0.42); inner.add(mudRim);
+            const mudPool = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.035, 14), mudPoolMat);
+            mudPool.scale.set(1.18, 1, 0.82); mudPool.position.set(-0.36, 0.095, 0.42); inner.add(mudPool);
+
+            // Straw patches & little forest truffles peeking near the fence
+            [[0.34, -0.25, 0.48], [0.58, 0.35, 0.32]].forEach(([sx, sz, sr]) => {
+              const st = new THREE.Mesh(new THREE.CylinderGeometry(sr, sr * 1.08, 0.03, 10), strawMat);
+              st.position.set(sx, 0.09, sz); inner.add(st);
+            });
+            [[0.74, 0.72], [0.82, 0.56], [-0.82, -0.18]].forEach(([tx, tz]) => {
+              const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.07, 6), smat(0xede0d4));
+              stem.position.set(tx, 0.11, tz); inner.add(stem);
+              const cap = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), smat(0x5c3d2e)));
+              cap.scale.set(1.1, 0.7, 1.1); cap.position.set(tx, 0.16, tz); inner.add(cap);
+            });
+
+            // Rustic wooden post-and-rail fence around perimeter (with open front gate gap)
+            [[-1.06,-1.06],[0,-1.06],[1.06,-1.06],[-1.06,0],[1.06,0],[-1.06,1.06],[-0.38,1.06],[0.38,1.06],[1.06,1.06]].forEach(([px, pz]) => {
+              const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.54, 0.1), darkWood));
+              post.position.set(px, 0.31, pz); post.castShadow = true; inner.add(post);
+            });
+            [0.24, 0.44].forEach(ry => {
+              const rBack = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.06, 0.05), fenceWood); rBack.position.set(0, ry, -1.06); inner.add(rBack);
+              const rL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.14), fenceWood); rL.position.set(-1.06, ry, 0); inner.add(rL);
+              const rR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.14), fenceWood); rR.position.set(1.06, ry, 0); inner.add(rR);
+              const rFL = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.05), fenceWood); rFL.position.set(-0.72, ry, 1.06); inner.add(rFL);
+              const rFR = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.05), fenceWood); rFR.position.set(0.72, ry, 1.06); inner.add(rFR);
+            });
+
+            // Cozy open-front wooden pig shelter at back of paddock with terracotta shingled roof
+            const sBack = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.82, 0.12), darkWood));
+            sBack.position.set(0, 0.49, -0.94); sBack.castShadow = true; inner.add(sBack);
+            [-0.84, 0.84].forEach(sx => {
+              const sSide = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.88, 0.86), fenceWood));
+              sSide.position.set(sx, 0.52, -0.56); sSide.castShadow = true; inner.add(sSide);
+            });
+            const sRoof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.12, 1.12), roofMat));
+            sRoof.position.set(0, 1.04, -0.52); sRoof.rotation.x = 0.24; sRoof.castShadow = true; inner.add(sRoof);
+            const sBeam = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.1, 0.1), darkWood));
+            sBeam.position.set(0, 0.88, -0.14); inner.add(sBeam);
+
+            // Wooden potato feeding trough + water bucket
+            const trough = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.2, 0.28), darkWood));
+            trough.position.set(0.56, 0.18, 0.62); trough.castShadow = true; inner.add(trough);
+            const mash = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 0.2), smat(0xfde047));
+            mash.position.set(0.56, 0.27, 0.62); inner.add(mash);
+            const bucket = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.22, 10), smat(0x78716c)));
+            bucket.position.set(-0.84, 0.19, 0.72); inner.add(bucket);
+            const bWater = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 10), smat(0x38bdf8));
+            bWater.position.set(-0.84, 0.29, 0.72); inner.add(bWater);
+
+            // Sculpted 3D Rosy-Pink Pigs helper
+            function make3DPig(sc = 1.0, tint = 0xf9a8b8) {
+              const pg = new THREE.Group();
+              const pink = smat(tint), snoutCol = smat(0xf472b6), hoofCol = smat(0x573b2c), eyeCol = smat(0x1c1917);
+              const body = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), pink));
+              body.scale.set(1.0, 0.88, 1.32); body.position.set(0, 0.28, 0); body.castShadow = true; pg.add(body);
+              const head = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), pink));
+              head.position.set(0, 0.34, 0.28); head.castShadow = true; pg.add(head);
+              const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.09, 10), snoutCol);
+              snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.31, 0.44); pg.add(snout);
+              [-0.025, 0.025].forEach(nx => {
+                const nos = new THREE.Mesh(new THREE.SphereGeometry(0.014, 5, 5), hoofCol);
+                nos.position.set(nx, 0.31, 0.49); pg.add(nos);
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 5), eyeCol);
+                eye.position.set(nx * 3.1, 0.39, 0.4); pg.add(eye);
+              });
+              [-0.12, 0.12].forEach(ex => {
+                const ear = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.12, 5), snoutCol);
+                ear.position.set(ex, 0.47, 0.28); ear.rotation.z = ex < 0 ? 0.55 : -0.55; ear.rotation.x = 0.35; pg.add(ear);
+              });
+              const tail = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.015, 6, 10), snoutCol);
+              tail.position.set(0, 0.32, -0.32); pg.add(tail);
+              [[-0.11, 0.16], [0.11, 0.16], [-0.11, -0.16], [0.11, -0.16]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.16, 7), pink);
+                leg.position.set(lx, 0.11, lz); pg.add(leg);
+                const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.04, 0.04, 7), hoofCol);
+                hoof.position.set(lx, 0.02, lz); pg.add(hoof);
+              });
+              pg.scale.setScalar(sc);
+              return pg;
+            }
+            const pigCount = Math.min(3, 1 + lvl);
+            const pigSpots = [
+              [-0.34, 0.38, 0.65, 1.0,  0xf9a8b8],
+              [ 0.42, 0.18, -0.85, 0.92, 0xfbcfe8],
+              [ 0.12, -0.35, 0.2, 0.86, 0xf4a2b8]
+            ];
+            for (let i = 0; i < pigCount; i++) {
+              const [px, pz, prot, psc, pcol] = pigSpots[i];
+              const pig = make3DPig(psc, pcol);
+              pig.position.set(px, 0.08, pz);
+              pig.rotation.y = prot;
+              inner.add(pig);
+              meta.critters.push({ mesh: pig, baseY: 0.08, phase: i * 2.1 });
             }
           } else if (type === 'apiary') {
             // Wooden painted beehives with pitched shingled lids & wildflower patch
@@ -4686,11 +4914,87 @@
             }
             inner.add(rotor); meta.rotor = rotor;
           } else if (type === 'sprinkler') {
-            const tank = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 1.15, 10), smat(0x38bdf8))); tank.position.y = 0.78; inner.add(tank);
-            const head = new THREE.Group(); head.position.y = 1.48;
-            head.add(addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.14), smat(0x0284c7))));
-            [-0.75,0.75].forEach(dx => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), smat(0xbae6fd)); d.position.set(dx,0,0); head.add(d); });
+            // Detailed 3D Farm Brass & Copper Rotary Sprinkler with Coiled Hose, Wooden Barrel Tank & Flying Water Droplets
+            const cobblePad = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.12, 14), tmat(H_TEX.stone, 0xe7e5e4)));
+            cobblePad.position.y = 0.06; cobblePad.receiveShadow = true; inner.add(cobblePad);
+            // Coiled green garden hose beside base
+            const hose = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 6, 16), smat(0x16a34a));
+            hose.rotation.x = Math.PI / 2; hose.position.set(0, 0.15, 0); inner.add(hose);
+            // Wooden-stave water pressure barrel with dark iron hoops
+            const barrel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.62, 12), tmat(H_TEX.oakWood, 0xd4a373)));
+            barrel.position.y = 0.42; barrel.castShadow = true; inner.add(barrel);
+            [0.24, 0.56].forEach(hy => {
+              const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 6, 14), smat(0x3f3f46));
+              hoop.rotation.x = Math.PI / 2; hoop.position.y = hy; inner.add(hoop);
+            });
+            // Copper riser pipe + red hand-valve wheel
+            const riser = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.62, 10), smat(0xd97706)));
+            riser.position.y = 0.98; riser.castShadow = true; inner.add(riser);
+            const valve = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 6, 10), smat(0xdc2626));
+            valve.position.set(0.15, 0.88, 0); valve.rotation.y = Math.PI / 2; inner.add(valve);
+            // Rotating 4-arm brass nozzle head
+            const head = new THREE.Group(); head.position.y = 1.32;
+            const hub = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.14, 10), smat(0xfacc15)));
+            head.add(hub);
+            for (let a = 0; a < 4; a++) {
+              const armG = new THREE.Group(); armG.rotation.y = (a * Math.PI) / 2;
+              const pipe = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.58, 7), smat(0xeab308)));
+              pipe.rotation.z = Math.PI / 2; pipe.position.set(0.28, 0, 0); armG.add(pipe);
+              const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.12, 7), smat(0xb45309));
+              nozzle.rotation.z = -Math.PI / 3; nozzle.position.set(0.58, 0.04, 0); armG.add(nozzle);
+              head.add(armG);
+            }
             inner.add(head); meta.spinY = head;
+
+            // 16 Continuous 3D Flying Water Droplets arcing outward to surrounding 8 beds
+            const dropMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.88 });
+            const dropGeo = new THREE.SphereGeometry(0.055, 6, 5);
+            meta.waterDrops = [];
+            for (let di = 0; di < 16; di++) {
+              const dm = new THREE.Mesh(dropGeo, dropMat);
+              dm.scale.set(0.85, 1.35, 0.85);
+              inner.add(dm);
+              meta.waterDrops.push({ mesh: dm, arm: di % 4, phase: (di / 16) });
+            }
+          } else if (type === 'egg_collector') {
+            // Cozy Wooden Auto-Egg Collector Station with straw egg basket, mini shingle roof & brass spinning vane
+            const base = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.14, 1.58), tmat(H_TEX.stone, 0xe7e5e4)));
+            base.position.y = 0.07; base.receiveShadow = true; inner.add(base);
+            const table = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.46, 1.06), tmat(H_TEX.oakWood, 0xf3d5b5)));
+            table.position.set(0, 0.36, 0); table.castShadow = true; inner.add(table);
+            // 4 corner roof posts
+            [[-0.56,-0.48],[0.56,-0.48],[-0.56,0.48],[0.56,0.48]].forEach(([px, pz]) => {
+              const p = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.24, 0.11), tmat(H_TEX.oakWood, 0xc89f72)));
+              p.position.set(px, 0.74, pz); p.castShadow = true; inner.add(p);
+            });
+            // Woven straw basket filled with eggs
+            const basket = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 0.36, 12), tmat(H_TEX.straw, 0xfde68a)));
+            basket.position.set(0, 0.76, 0.06); basket.castShadow = true; inner.add(basket);
+            const rim = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.055, 8, 16), smat(0xb45309)));
+            rim.rotation.x = Math.PI / 2; rim.position.set(0, 0.93, 0.06); inner.add(rim);
+            const eggMat = smat(0xfffbeb), goldEggMat = smat(0xfde047);
+            [[0,0.98,0.06,true],[-0.19,0.95,-0.04,false],[0.19,0.95,-0.04,false],[-0.13,0.94,0.20,false],[0.15,0.94,0.19,false]].forEach(([ex, ey, ez, isGold]) => {
+              const egg = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 8), isGold ? goldEggMat : eggMat));
+              egg.scale.set(0.86, 1.18, 0.86);
+              egg.position.set(ex, ey, ez); inner.add(egg);
+            });
+            // Mini pitched orange shingle roof
+            const roofL = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.78), tmat(H_TEX.shingleOrange, 0xffffff)));
+            roofL.position.set(0, 1.48, -0.30); roofL.rotation.x = -0.38; roofL.castShadow = true; inner.add(roofL);
+            const roofR = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.78), tmat(H_TEX.shingleOrange, 0xffffff)));
+            roofR.position.set(0, 1.48, 0.30); roofR.rotation.x = 0.38; roofR.castShadow = true; inner.add(roofR);
+            const ridge = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.11, 0.14), smat(0x7c2d12)));
+            ridge.position.set(0, 1.64, 0); inner.add(ridge);
+            // Spinning brass weathervane/collector indicator on top
+            const vane = new THREE.Group(); vane.position.set(0, 1.88, 0);
+            const mast = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.36, 8), smat(0xb45309)));
+            mast.position.y = -0.06; vane.add(mast);
+            const bar = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.06), smat(0xfacc15)));
+            vane.add(bar);
+            const topEgg = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), goldEggMat));
+            topEgg.scale.set(0.85, 1.15, 0.85); topEgg.position.y = 0.14; vane.add(topEgg);
+            inner.add(vane);
+            meta.spinY = vane;
           } else if (type === 'harvester') {
             const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.85, 1.1), smat(0xef4444))); body.position.set(0, 0.72, -0.1); inner.add(body);
             const cab = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.65, 0.72), smat(0x7dd3fc))); cab.position.set(-0.2, 1.42, -0.1); inner.add(cab);
@@ -4894,11 +5198,21 @@
         if (tileMeshes[key]) { scene.remove(tileMeshes[key].group); delete tileMeshes[key]; }
         const data = curTiles()[key]; if (!data) return;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(data.type));
-        const meta = buildMesh(data.type, data.lvl || 1, Boolean(data.watered));
+        const meta = buildMesh(data.type, data.lvl || 1, Boolean(data.watered), key);
         meta.group.position.set(pos.x, -0.335, pos.z);
-        meta.group.rotation.y = ((data.rot || 0) % 4) * (Math.PI / 2);
+        meta.group.rotation.y = (data.type === 'fence' && meta.fenceConnected) ? 0 : (((data.rot || 0) % 4) * (Math.PI / 2));
         meta.popScale = pop ? 0.1 : 1; meta.group.scale.setScalar(meta.popScale);
         scene.add(meta.group); tileMeshes[key] = meta;
+      }
+
+      function refreshAdjacentFences(key) {
+        if (!key) return;
+        const tiles = curTiles();
+        const [c, r] = key.split(',').map(Number);
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc, dr]) => {
+          const nk = `${c + dc},${r + dr}`;
+          if (tiles[nk] && tiles[nk].type === 'fence') rebuildTile(nk, false);
+        });
       }
 
       function loadActiveField() {
@@ -5038,7 +5352,7 @@
       }
 
       function addXp(base) {
-        const mult = 1 + RPG_GEAR[2].vals[S.gear.hat || 0];
+        const mult = (1 + RPG_GEAR[2].vals[S.gear.hat || 0]) * (activeHouseBuffId() === 'soup' ? 1.25 : 1);
         S.xp += Math.max(1, Math.round(base * mult));
         const prevLvl = S.level;
         let leveled = false;
@@ -5777,7 +6091,7 @@
           S.gold += 20;
           toast('🏡 Алёна: «Главный Дом (4 клетки) готов! Держи +20$ — теперь покажу все значки сверху!»');
         }
-        rebuildTile(placeKey, true); addXp(firstHouseDone ? 15 : 3);
+        rebuildTile(placeKey, true); if (def.id === 'fence') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 15 : 3);
         if (def.cat === 'crops' || def.id === 'plot') SFX.dig();
         else if (def.id === 'sprinkler' || def.id === 'well' || def.id === 'fountain') SFX.splash();
         else if (def.cat === 'decor') SFX.gem();
@@ -6043,7 +6357,8 @@
       const HOUSE_BUFFS = [
         { id: 'tea',   emoji: '🍵', name: 'Травяной чай',   desc: '+20% к скорости роста всех культур', recipe: [{ id: 'wheat', qty: 3 }, { id: 'potato', qty: 1 }] },
         { id: 'pie',   emoji: '🥧', name: 'Домашний пирог', desc: '+15% к доходу от продаж и заказов',  recipe: [{ id: 'wheat', qty: 2 }, { id: 'potato', qty: 2 }, { id: 'egg', qty: 1 }] },
-        { id: 'kvass', emoji: '🍯', name: 'Медовый квас',   desc: '×2 скорость восстановления энергии', recipe: [{ id: 'wheat', qty: 3 }, { id: 'egg', qty: 2 }] }
+        { id: 'kvass', emoji: '🍯', name: 'Медовый квас',   desc: '×2 скорость восстановления энергии', recipe: [{ id: 'wheat', qty: 3 }, { id: 'egg', qty: 2 }] },
+        { id: 'soup',  emoji: '🍲', name: 'Трюфельный суп', desc: '+25% к опыту и +15% к скорости роста', recipe: [{ id: 'truffle', qty: 2 }, { id: 'potato', qty: 2 }] }
       ];
       const HOUSE_STYLES = [
         { id: 'classic', name: 'Классика',       swatch: 'linear-gradient(135deg,#d97706,#92400e)', cost: 0,   currency: 'gold' },
@@ -6295,9 +6610,134 @@
         SFX.ui();
       });
 
+      // --- INTERACTIVE BARN BUILDING MODAL (АМБАР И ФАСОВКА) ---
+      const BARN_PACKS = [
+        { id: 'breakfast', emoji: '🧺', name: 'Завтрак фермера',   gold: 75,  xp: 8,  recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
+        { id: 'village',   emoji: '🧺', name: 'Деревенская корзина', gold: 110, xp: 10, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
+        { id: 'gourmet',   emoji: '🧺', name: 'Деликатесный набор',  gold: 175, xp: 16, recipe: [{ id: 'truffle', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'wheat', qty: 2 }] }
+      ];
+      const BARN_INSPECT_CD_MS = 10 * 60 * 1000;
+      let activeBarnKey = null, activeBarnSx = 0, activeBarnSy = 0;
+      function closeBarnBldgModal() { document.getElementById('barnBldgModal').classList.add('hidden'); }
+      function renderBarnBldgModal() {
+        const tile = activeBarnKey ? curTiles()[activeBarnKey] : null;
+        const lvl = tile ? (tile.lvl || 1) : 1;
+        document.getElementById('barnBldgTitle').textContent = `Амбар • Ур. ${lvl}`;
+        document.getElementById('barnBldgSub').textContent = `+${25 * lvl} к складу продукции • +${5 * lvl}% к урожаю`;
+
+        const bTot = barnProdTotal(), bCap = barnProdCapacity();
+        const bPct = Math.min(100, Math.round((bTot / Math.max(1, bCap)) * 100));
+        document.getElementById('barnBldgCapText').textContent = `${bTot} / ${bCap}`;
+        document.getElementById('barnBldgCapBar').style.width = `${bPct}%`;
+        document.getElementById('barnProdCountLbl').textContent = `${bTot} шт.`;
+
+        // Free inspection cooldown
+        const now = Date.now();
+        const rem = Math.max(0, (S.barnInspectAt || 0) + BARN_INSPECT_CD_MS - now);
+        const insBadge = document.getElementById('barnInspectBadge');
+        const insDesc = document.getElementById('barnInspectDesc');
+        if (rem > 0) {
+          const m = Math.floor(rem / 60000), s = Math.ceil((rem % 60000) / 1000);
+          insBadge.textContent = `${m}:${String(s).padStart(2, '0')}`;
+          insBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-amber-900/20 text-amber-950/60 tabular-nums';
+          insDesc.textContent = 'Закрома проверены — загляни чуть позже';
+        } else {
+          insBadge.textContent = 'Искать';
+          insBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white';
+          insDesc.textContent = 'Найди забытый мешок (+25$ и +4 XP раз в 10 мин)';
+        }
+
+        // Farm Gift Baskets
+        const packsBox = document.getElementById('barnPacksList');
+        packsBox.innerHTML = '';
+        BARN_PACKS.forEach(pk => {
+          const canPack = pk.recipe.every(r => (S.inv[r.id] || 0) >= r.qty);
+          const ingHtml = pk.recipe.map(r => {
+            const g = GOODS[r.id] || { emoji: '📦' };
+            const have = S.inv[r.id] || 0;
+            const ok = have >= r.qty;
+            return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-[10px] font-black border ${ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-50 text-rose-700 border-rose-200'}">${g.emoji} ${have}/${r.qty}</span>`;
+          }).join(' ');
+          const row = document.createElement('button');
+          row.className = `w-full text-left cartoon-btn p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 cursor-pointer ${canPack ? 'bg-[#fffdf8] border-[#dfbc82] hover:border-[#b47228]' : 'bg-[#f5ebd4]/80 border-[#dcc69c]'}`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xl shrink-0">${pk.emoji}</span>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-[#3b1b06]">${pk.name}</div>
+                <div class="flex flex-wrap items-center gap-1 mt-1">${ingHtml}</div>
+              </div>
+            </div>
+            <span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl ${canPack ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white shadow-sm' : 'bg-amber-900/20 text-amber-950/60'}">+${pk.gold}$ • ★${pk.xp}</span>`;
+          row.addEventListener('click', () => {
+            if (!canPack) { SFX.err(); toast('Не хватает продуктов для упаковки набора!'); return; }
+            pk.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty); });
+            const pay = Math.round(pk.gold * incomeMult(S.activeField, false));
+            S.gold += pay; S.stats.totalEarned += pay; S.daily.earned += pay;
+            addXp(pk.xp);
+            SFX.fanfare();
+            toast(`🧺 Набор «${pk.name}» продан! +${pay}$ и +${pk.xp} XP`);
+            save();
+            renderBarnBldgModal();
+          });
+          packsBox.appendChild(row);
+        });
+
+        // Stored Barn Products
+        const grid = document.getElementById('barnProdGrid');
+        grid.innerHTML = '';
+        const prodEntries = Object.entries(S.inv || {}).filter(([gid, q]) => !isSiloGood(gid) && (q || 0) > 0);
+        if (!prodEntries.length) {
+          grid.innerHTML = `<div class="col-span-2 rounded-2xl bg-[#fffdf8] border-2 border-dashed border-[#d4a359] p-3 text-center text-xs font-bold text-amber-900/75">В Амбаре пока нет продукции — собирай яйца, трюфели, мёд и молоко!</div>`;
+        } else {
+          prodEntries.forEach(([gid, qty]) => {
+            const g = GOODS[gid] || { emoji: '📦', name: gid, price: 0 };
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] px-2.5 py-2 flex items-center justify-between gap-2';
+            card.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl leading-none shrink-0">${g.emoji}</span>
+                <div class="min-w-0">
+                  <div class="font-black text-xs text-[#3b1b06] truncate">${g.name}</div>
+                  <div class="text-[10px] font-bold text-amber-900/65">${g.price}$/шт.</div>
+                </div>
+              </div>
+              <span class="shrink-0 font-black text-xs px-2 py-0.5 rounded-xl bg-amber-200/90 text-[#3b1b06] tabular-nums">×${qty}</span>`;
+            grid.appendChild(card);
+          });
+        }
+      }
+      function openBarnBldgModal(key, sx, sy) {
+        closeAllPopups();
+        activeBarnKey = key; activeBarnSx = sx; activeBarnSy = sy;
+        renderBarnBldgModal();
+        document.getElementById('barnBldgModal').classList.remove('hidden');
+        SFX.ui();
+      }
+      document.getElementById('btnCloseBarnBldg').addEventListener('click', closeBarnBldgModal);
+      document.getElementById('barnBldgModal').addEventListener('click', e => { if (e.target.id === 'barnBldgModal') closeBarnBldgModal(); });
+      document.getElementById('btnBarnBldgManage').addEventListener('click', () => {
+        const k = activeBarnKey, sx = activeBarnSx, sy = activeBarnSy;
+        closeBarnBldgModal();
+        if (k && curTiles()[k]) openUpgradePopup(k, sx, sy);
+      });
+      document.getElementById('btnBarnInspect').addEventListener('click', () => {
+        const now = Date.now();
+        if ((S.barnInspectAt || 0) + BARN_INSPECT_CD_MS > now) { SFX.err(); toast('Закрома уже проверены — загляни позже!'); return; }
+        S.barnInspectAt = now;
+        const bonusGold = Math.round(25 * incomeMult(S.activeField, false));
+        S.gold += bonusGold; S.stats.totalEarned += bonusGold; S.daily.earned += bonusGold;
+        addXp(4);
+        SFX.coin();
+        toast(`🔍 В закромах нашёлся мешок монет: +${bonusGold}$ и +4 XP!`);
+        save();
+        renderBarnBldgModal();
+      });
+
       // --- INTERACTIVE PRODUCTION BUILDING MODAL (COOP, APIARY, COWBARN, BAKERY, CHEESE, MILL) ---
       const PROD_ACTIONS = {
         coop:    { feedTitle: 'Покормить пшеницей',   feedItem: 'wheat', feedQty: 1, careTitle: 'Погладить курочек' },
+        pigsty:  { feedTitle: 'Покормить картофелем', feedItem: 'potato', feedQty: 1, careTitle: 'Почесать за ушком' },
         apiary:  { feedTitle: 'Подкормить пчёл',      feedItem: 'wheat', feedQty: 1, careTitle: 'Проверить ульи' },
         cowbarn: { feedTitle: 'Дать свежего корма',   feedItem: 'wheat', feedQty: 2, careTitle: 'Почесать коров' },
         bakery:  { feedTitle: 'Подкинуть зерна',      feedItem: 'wheat', feedQty: 2, careTitle: 'Раздуть печь' },
@@ -6336,7 +6776,16 @@
           colBtn.classList.add('hidden');
         }
 
-        document.getElementById('prodCoopPerk').classList.toggle('hidden', tile.type !== 'coop');
+        const perkEl = document.getElementById('prodCoopPerk');
+        if (tile.type === 'coop') {
+          perkEl.classList.remove('hidden');
+          perkEl.innerHTML = '🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">50%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">25%</b> получить <b>×3 🥚</b> сразу!';
+        } else if (tile.type === 'pigsty') {
+          perkEl.classList.remove('hidden');
+          perkEl.innerHTML = '🐷 <b>Трюфельный нюх:</b> при сборе есть шанс <b class="text-emerald-700">40%</b> выкопать <b>×2 🍄</b> и <b class="text-amber-700">15%</b> выкопать <b>×3 🍄</b>! Корми картофелем 🥔 для ускорения.';
+        } else {
+          perkEl.classList.add('hidden');
+        }
 
         // Feed action
         const haveFeed = S.inv[act.feedItem] || 0;
@@ -6488,6 +6937,11 @@
               if (eggRoll < 0.25) { pQty = 3; bonusLabel = ' ТРОЙНОЙ СБОР!'; }
               else if (eggRoll < 0.75) { pQty = 2; bonusLabel = ' ДВОЙНОЙ СБОР!'; }
               else { pQty = 1; }
+            } else if (tile.type === 'pigsty') {
+              const trRoll = Math.random();
+              if (trRoll < 0.15) { pQty = 3; bonusLabel = ' ТРОЙНОЙ ТРЮФЕЛЬ!'; }
+              else if (trRoll < 0.55) { pQty = 2; bonusLabel = ' ДВОЙНОЙ ТРЮФЕЛЬ!'; }
+              else { pQty = 1; }
             }
             const added = addGood(prodId, pQty);
             const gInfo = GOODS[prodId] || { emoji: '📦' };
@@ -6541,7 +6995,7 @@
           delete tiles[movingKey];
           if (tileMeshes[movingKey]) { scene.remove(tileMeshes[movingKey].group); delete tileMeshes[movingKey]; }
           if (labelEls[movingKey]) { labelEls[movingKey].remove(); delete labelEls[movingKey]; }
-          rebuildTile(newKey, true);
+          rebuildTile(newKey, true); if (movingTile.type === 'fence') { refreshAdjacentFences(movingKey); refreshAdjacentFences(newKey); }
           const pos = tileCenterWorld(anchor.c, anchor.r, sz);
           spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 10);
           SFX.move();
@@ -6554,7 +7008,8 @@
         if (!ownerKey) { openBuildPopup(hit, sx, sy); return; }
         if (tiles[ownerKey] && tiles[ownerKey].type === 'plot') { openPlantPopup(ownerKey, sx, sy); return; }
         if (tiles[ownerKey] && tiles[ownerKey].type === 'house') { openHouseModal(ownerKey, sx, sy); return; }
-        if (tiles[ownerKey] && (tiles[ownerKey].type === 'silo' || tiles[ownerKey].type === 'barn')) { openSiloModal(ownerKey, sx, sy); return; }
+        if (tiles[ownerKey] && tiles[ownerKey].type === 'silo') { openSiloModal(ownerKey, sx, sy); return; }
+        if (tiles[ownerKey] && tiles[ownerKey].type === 'barn') { openBarnBldgModal(ownerKey, sx, sy); return; }
         if (tiles[ownerKey] && ITEM_MAP[tiles[ownerKey].type] && ITEM_MAP[tiles[ownerKey].type].cycleSec) { openProdModal(ownerKey, sx, sy); return; }
         closeBuildPopup();
         if (collectTile(S.activeField, ownerKey, false)) return;
@@ -6643,6 +7098,10 @@
         if (!activePopKey) return;
         const tile = curTiles()[activePopKey];
         if (!tile) return;
+        if (tile.type === 'fence' && tileMeshes[activePopKey] && tileMeshes[activePopKey].fenceConnected) {
+          toast('🪵 Забор автоматически стыкуется с соседними секциями!');
+          return;
+        }
         tile.rot = ((tile.rot || 0) + 1) % 4;
         if (tileMeshes[activePopKey]) {
           tileMeshes[activePopKey].group.rotation.y = tile.rot * (Math.PI / 2);
@@ -6701,6 +7160,7 @@
         delete tiles[key];
         if (tileMeshes[key]) { scene.remove(tileMeshes[key].group); delete tileMeshes[key]; }
         if (labelEls[key]) { labelEls[key].remove(); delete labelEls[key]; }
+        if (tile.type === 'fence') refreshAdjacentFences(key);
         if (refund.isGem) {
           S.gems += refund.amount;
           SFX.gem();
@@ -8229,7 +8689,20 @@
             if (meta) {
               if (meta.popScale < 1) { meta.popScale = Math.min(1, meta.popScale + dt * 5.5); meta.group.scale.setScalar(meta.popScale); }
               if (meta.rotor) meta.rotor.rotation.z -= dt * 1.9;
-              if (meta.spinY) meta.spinY.rotation.y += dt * (2.2 + tile.lvl * 0.6);
+              if (meta.spinY) meta.spinY.rotation.y += dt * (2.4 + tile.lvl * 0.55);
+              if (meta.waterDrops && meta.spinY) {
+                const baseAng = meta.spinY.rotation.y;
+                for (let di = 0; di < meta.waterDrops.length; di++) {
+                  const wd = meta.waterDrops[di];
+                  const p = (t * 1.45 + wd.phase) % 1.0;
+                  const ang = baseAng + (wd.arm * Math.PI) / 2;
+                  const rDist = 0.56 + p * 1.95;
+                  const yArc = 1.34 + p * 0.82 - p * p * 1.95;
+                  wd.mesh.position.set(Math.cos(ang) * rDist, Math.max(0.08, yArc), -Math.sin(ang) * rDist);
+                  const sc = 0.75 + Math.sin(p * Math.PI) * 0.55;
+                  wd.mesh.scale.set(0.8 * sc, 1.35 * sc, 0.8 * sc);
+                }
+              }
               if (meta.droneObj) {
                 meta.droneObj.position.x = Math.sin(t * 1.1) * 4.2; meta.droneObj.position.z = Math.cos(t * 0.85) * 3.1;
                 meta.droneObj.position.y = 2.6 + Math.sin(t * 3.2) * 0.25; meta.droneObj.rotation.y = t * 1.4;
@@ -8247,6 +8720,48 @@
             } else if (def.cycleSec && tile.ready < def.reward * tile.lvl * storageCapMult(fid)) {
               tile.prog = (tile.prog || 0) + dt / def.cycleSec;
               if (tile.prog >= 1) { tile.prog = 0; tile.ready = Math.min(def.reward * tile.lvl * storageCapMult(fid), (tile.ready || 0) + def.reward * tile.lvl); }
+            } else if (def.autoType === 'speed') {
+              // Automatically water the 8 surrounding beds (3x3 around sprinkler) for FREE!
+              tile.autoTimer = (tile.autoTimer || 0) + dt;
+              if (tile.autoTimer >= 1.4) {
+                tile.autoTimer = 0;
+                let autoWateredAny = false;
+                for (let dc = -1; dc <= 1; dc++) {
+                  for (let dr = -1; dr <= 1; dr++) {
+                    if (dc === 0 && dr === 0) continue;
+                    const tk = `${c + dc},${r + dr}`;
+                    const nt = fTiles[tk];
+                    if (nt && isCrop(nt.type) && !nt.watered && (nt.prog || 0) < 1) {
+                      nt.watered = true;
+                      nt.prog = Math.min(1, (nt.prog || 0) + 0.25);
+                      autoWateredAny = true;
+                      if (isVis) {
+                        if (tileMeshes[tk] && tileMeshes[tk].soilMesh) tileMeshes[tk].soilMesh.material.color.setHex(0x6b4e38);
+                        const wpos = tileToWorld(c + dc, r + dr);
+                        spawnBurst(wpos.x, 0.75, wpos.z, 0x38bdf8, 5);
+                      }
+                    }
+                  }
+                }
+                if (autoWateredAny && isVis) updateLabels();
+              }
+            } else if (def.autoType === 'egg') {
+              tile.autoTimer = (tile.autoTimer || 0) + dt;
+              const cd = Math.max(1.2, 3.6 - tile.lvl * 0.6);
+              if (tile.autoTimer >= cd) {
+                tile.autoTimer = 0;
+                for (const [tk, nt] of Object.entries(fTiles)) {
+                  if (nt && nt.type === 'coop' && (nt.ready || 0) > 0) {
+                    if (collectTile(fid, tk, true)) {
+                      if (isVis) {
+                        const wpos = tileCenterWorld(c, r, 1);
+                        spawnBurst(wpos.x, 1.15, wpos.z, 0xfef08a, 5);
+                      }
+                      break;
+                    }
+                  }
+                }
+              }
             } else if (def.autoType === 'harvest' || def.autoType === 'drone') {
               tile.autoTimer = (tile.autoTimer || 0) + dt;
               const cd = def.autoType === 'drone' ? Math.max(1.5, 3.0 - tile.lvl * 0.35) : Math.max(2.0, 4.0 - tile.lvl * 0.45);
