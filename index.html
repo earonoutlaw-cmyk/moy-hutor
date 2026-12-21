@@ -437,6 +437,13 @@
     #mobileCamControls { display: none; }
     #quickFarmDock { display: none; }
     #quickFarmDock.dock-visible { display: flex; }
+    #miniTutBar { top: max(12px, calc(env(safe-area-inset-top) + 8px)); bottom: auto; }
+    @media (max-width: 760px) {
+      #miniTutBar { top: max(86px, calc(env(safe-area-inset-top) + 80px)); }
+    }
+    @media (min-width: 901px) and (pointer: fine) {
+      #quickFarmDock { right: 92px !important; bottom: 18px !important; }
+    }
     .quick-dock-btn {
       transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
       -webkit-tap-highlight-color: transparent;
@@ -1035,7 +1042,7 @@
   <div id="pcControlsHint" class="fixed z-20 pointer-events-none select-none rounded-2xl bg-[#291608]/80 backdrop-blur-sm border-2 border-[#b47228]/85 px-3 py-2.5 shadow-[0_6px_18px_rgba(30,12,2,0.42)] text-amber-50 text-[11px] leading-snug max-w-[265px]" style="bottom: 14px; left: 14px;">
     <div class="font-black text-[11px] text-amber-300 tracking-wide mb-1.5 flex items-center gap-1">⌨️ Управление на ПК</div>
     <div class="space-y-1 font-bold text-amber-100/92">
-      <div><kbd>Потянуть 🧺 / 🌱</kbd> — сбор и посадка (Hay Day)</div>
+      <div><kbd>Потянуть 🧺 / 🌱</kbd> — сбор и посадка</div>
       <div><kbd>Зажать ЛКМ</kbd> — перетащить объект</div>
       <div><kbd>R</kbd> / <kbd>ПКМ</kbd> / <kbd>Колёсико</kbd> — повернуть 90°</div>
       <div><kbd>ЛКМ</kbd> или <kbd>WASD</kbd> — двигать камеру</div>
@@ -1070,7 +1077,7 @@
       </div>
       <div id="quickSeedGrid" class="grid grid-cols-2 gap-1.5 max-h-[44dvh] overflow-y-auto pr-0.5"></div>
       <div class="mt-2 pt-1.5 border-t border-[#e2c288] text-[10px] font-extrabold text-[#6b3410]/85 text-center">
-        👆 Потяни саженец прямо на грядки (как в Hay Day)
+        👆 Потяни саженец прямо на грядки
       </div>
     </div>
 
@@ -1102,7 +1109,7 @@
   </div>
 
   <!-- COMPACT, CLEAR STEP-BY-STEP INTERACTIVE TUTORIAL CARD -->
-  <div id="miniTutBar" class="hidden fixed safe-bottom left-1/2 -translate-x-1/2 z-30 pointer-events-auto w-[94vw] max-w-[560px]">
+  <div id="miniTutBar" class="hidden fixed left-1/2 -translate-x-1/2 z-30 pointer-events-auto w-[94vw] max-w-[540px]">
     <div class="pop-in rounded-[24px] p-3 sm:p-4 bg-gradient-to-b from-[#fffdf6] to-[#fae9c3] border-[3px] border-[#8a4b14] shadow-[0_14px_34px_rgba(35,18,6,0.42),0_4px_0_#6b3410,inset_0_2px_0_#ffffff]">
       <!-- Top Progress Row -->
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -5304,9 +5311,9 @@
           const isFert = sc === 'fertilize';
           const isGoldSoil = sc === 'goldenSoil';
           const isTilled = sc === 'till';
-          const frameMat = lvl >= 4 ? mat(0x9a5b1d) : (lvl >= 2 ? mat(0xb26d2a) : woodMat);
+          const frameMat = lvl >= 4 ? tmat(T2D.wood, 0x9a6434) : (lvl >= 2 ? tmat(T2D.wood, 0xd4a36e) : woodMat);
           const frame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.26, 2.06), frameMat)); frame.position.y = 0.13; frame.castShadow = true; g.add(frame);
-          const capMat = lvl >= 4 ? mat(0xfbbf24) : (lvl >= 3 ? mat(0xd97706) : null);
+          const capMat = lvl >= 4 ? new THREE.MeshLambertMaterial({ color: 0xfbbf24 }) : (lvl >= 3 ? new THREE.MeshLambertMaterial({ color: 0xd97706 }) : null);
           [[-0.98,-0.98],[0.98,-0.98],[-0.98,0.98],[0.98,0.98]].forEach(([px, pz]) => {
             const peg = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.18), frameMat));
             peg.position.set(px, 0.18, pz); peg.castShadow = true; g.add(peg);
@@ -8492,7 +8499,7 @@
           clearIconTourHighlight();
           badge.textContent = 'Шаг 1 из 5';
           title.textContent = 'Собери спелую пшеницу';
-          sub.textContent = 'Нажми на золотую кнопку «🌾 Собрать» прямо над грядкой в центре поля.';
+          sub.textContent = 'Зажми кнопку «🧺 Сбор» справа снизу и проведи корзинкой по спелой пшенице в центре поля!';
           prog.textContent = '0/1';
           const [rc, rr] = ripeEntry[0].split(',').map(Number);
           const p = tileToWorld(rc, rr);
@@ -9496,11 +9503,44 @@
         return unlocked[0] || crops[0];
       }
 
+      function hasReadyCellarCasks() {
+        if (!Array.isArray(S.cellarCasks) || !S.cellarCasks.length) return false;
+        const now = Date.now();
+        return S.cellarCasks.some(c => c && (now - (c.startedAt || 0)) >= Math.max(1000, c.durationMs || 240000));
+      }
+
+      function claimReadyCellarCasks(deferSave = false) {
+        if (!Array.isArray(S.cellarCasks) || !S.cellarCasks.length) return 0;
+        const now = Date.now();
+        let claimed = 0, totalPay = 0, totalXp = 0;
+        for (let i = S.cellarCasks.length - 1; i >= 0; i--) {
+          const cObj = S.cellarCasks[i];
+          if (!cObj) continue;
+          const dur = Math.max(1000, cObj.durationMs || 240000);
+          if ((now - (cObj.startedAt || 0)) >= dur) {
+            S.cellarCasks.splice(i, 1);
+            totalPay += (cObj.pay || 0);
+            totalXp += (cObj.xp || 0);
+            claimed++;
+          }
+        }
+        if (claimed > 0) {
+          S.gold += totalPay; S.stats.totalEarned += totalPay; S.daily.earned += totalPay;
+          addXp(totalXp);
+          SFX.fanfare();
+          toast(`🛢️ Собрано из погреба: ${claimed} боч. (+${totalPay}$ • +${totalXp} XP)`);
+          if (!deferSave) save();
+          else updateHUD();
+        }
+        return claimed;
+      }
+
       function isTileHarvestable(tile) {
         if (!tile) return false;
-        if (isCrop(tile.type) && tile.prog >= 1) return true;
+        if (isCrop(tile.type) && (tile.prog || 0) >= 1) return true;
         const def = ITEM_MAP[tile.type];
-        if (def && def.cycleSec && tile.ready > 0) return true;
+        if (((def && def.cycleSec) || BLDG_PRODUCT[tile.type]) && (tile.ready || 0) > 0) return true;
+        if (tile.type === 'cellar' && hasReadyCellarCasks()) return true;
         return false;
       }
 
@@ -9673,6 +9713,15 @@
       function quickHarvestAtKey(key, deferSave = false) {
         const tiles = curTiles(), tile = tiles[key];
         if (!isTileHarvestable(tile)) return false;
+        if (tile.type === 'cellar') {
+          const cnt = claimReadyCellarCasks(deferSave);
+          if (cnt > 0) {
+            updateLabels();
+            if (!deferSave) updateQuickFarmDock();
+            return true;
+          }
+          return false;
+        }
         const ok = collectTile(S.activeField, key, false);
         if (ok) {
           updateLabels();
@@ -9683,27 +9732,59 @@
         return ok;
       }
 
-      // Sweep helper used by Hay Day drag-from-button / drag-from-tray: checks fingertip + slightly above fingertip (where floating tool hovers)
+      // Sweep helper used by Hay Day drag-from-button / drag-from-tray:
+      // For 'harvest', also checks screen-space hit zones of tall buildings/sprites & floating labels so nothing ready is ever missed!
       function applyHayDayToolAtPoint(cx, cy, mode, cropId, swipedSet, isTouch) {
         const probePts = isTouch ? [[cx, cy], [cx, cy - 30]] : [[cx, cy]];
         const tiles = curTiles();
         for (let i = 0; i < probePts.length; i++) {
           const [px, py] = probePts[i];
           const hit = hitGrid(px, py);
-          if (!hit) continue;
-          const ownerKey = findTileOwner(hit.c, hit.r, tiles);
-          if (!ownerKey || swipedSet.has(ownerKey)) continue;
-          const tile = tiles[ownerKey];
-          if (!tile) continue;
-          if (mode === 'harvest' && isTileHarvestable(tile)) {
-            swipedSet.add(ownerKey);
-            if (quickHarvestAtKey(ownerKey, true)) {
-              pulseQuickToolCursor();
-              return true;
+          if (hit) {
+            const ownerKey = findTileOwner(hit.c, hit.r, tiles);
+            if (ownerKey && !swipedSet.has(ownerKey)) {
+              const tile = tiles[ownerKey];
+              if (tile) {
+                if (mode === 'harvest' && isTileHarvestable(tile)) {
+                  swipedSet.add(ownerKey);
+                  if (quickHarvestAtKey(ownerKey, true)) {
+                    pulseQuickToolCursor();
+                    return true;
+                  }
+                } else if (mode === 'plant' && tile.type === 'plot') {
+                  swipedSet.add(ownerKey);
+                  if (quickPlantAtKey(ownerKey, true, cropId)) {
+                    pulseQuickToolCursor();
+                    return true;
+                  }
+                }
+              }
             }
-          } else if (mode === 'plant' && tile.type === 'plot') {
-            swipedSet.add(ownerKey);
-            if (quickPlantAtKey(ownerKey, true, cropId)) {
+          }
+        }
+        // Fallback screen-space sweep for tall ready buildings (coop, pigsty, cowbarn, apiary, bakery, cheese, cellar, etc.)
+        if (mode === 'harvest') {
+          let bestKey = null, bestDist = Infinity;
+          for (const k in tiles) {
+            if (swipedSet.has(k)) continue;
+            const t = tiles[k];
+            if (!isTileHarvestable(t)) continue;
+            const sz = tileSizeOf(t.type);
+            const [tc, tr] = k.split(',').map(Number);
+            const pos = tileCenterWorld(tc, tr, sz);
+            const isBldg = !isCrop(t.type);
+            const sp = project(pos.x, isBldg ? 1.5 : 0.65, pos.z);
+            if (!sp || !sp.vis) continue;
+            const hitRad = (isBldg ? 58 : 42) / Math.max(0.55, camZoom);
+            const d = Math.hypot(cx - sp.x, cy - sp.y);
+            if (d <= hitRad && d < bestDist) {
+              bestDist = d;
+              bestKey = k;
+            }
+          }
+          if (bestKey) {
+            swipedSet.add(bestKey);
+            if (quickHarvestAtKey(bestKey, true)) {
               pulseQuickToolCursor();
               return true;
             }
@@ -10701,6 +10782,7 @@
         const tiles = S.fields[fieldId], tile = tiles && tiles[key]; if (!tile) return false;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type)), def = ITEM_MAP[tile.type];
         const isVis = fieldId === S.activeField;
+        if (!def) return false;
         const luckChance = (S.skills.luck || 0) * 0.02;
 
         if (isCrop(tile.type) && tile.prog >= 1) {
@@ -11474,7 +11556,7 @@
         const tiles = curTiles();
         for (const k in labelEls) {
           const t = tiles[k];
-          if (!t || t.type === 'plot' || (ITEM_MAP[t.type] && ITEM_MAP[t.type].cat === 'decor')) {
+          if (!t || t.type === 'plot' || (isCrop(t.type) && (t.prog || 0) >= 1) || (ITEM_MAP[t.type] && ITEM_MAP[t.type].cat === 'decor')) {
             labelEls[k].remove(); delete labelEls[k];
           }
         }
@@ -11489,6 +11571,7 @@
           if (!def || def.cat === 'decor' || tile.type === 'plot') continue;
           const isCropTile = isCrop(tile.type);
           const cropReady = isCropTile && (tile.prog || 0) >= 1;
+          if (cropReady) continue;
           const cropGrowing = isCropTile && !cropReady;
           const comma = k.indexOf(',');
           const c = Number(k.slice(0, comma)), r = Number(k.slice(comma + 1));
@@ -11563,8 +11646,7 @@
             el._sig = sig;
             if (cellarReady) {
               el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">🛢️ Готово!</div>`;
-            } else if (cropReady) {
-              el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${def.emoji} Собрать</div>`;
+
             } else if (readyVal > 0 && prodInfo) {
               el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${prodInfo.emoji} Собрать</div>`;
             } else if (readyVal > 0) {
@@ -11962,6 +12044,11 @@
                     quickToolSwipedKeys.add(qOwner);
                     if (quickHarvestAtKey(qOwner, true)) { quickToolSwipedCount++; pulseQuickToolCursor(); }
                   }
+                }
+              }
+              if (quickToolMode === 'harvest') {
+                if (applyHayDayToolAtPoint(e.clientX, e.clientY, 'harvest', null, quickToolSwipedKeys, e.pointerType === 'touch')) {
+                  quickToolSwipedCount++;
                 }
               }
               return;
