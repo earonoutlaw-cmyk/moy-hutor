@@ -2695,7 +2695,7 @@
           activeField: 0, zones: [0], tutDone: false, tutBigV2Done: false, tutFullDone: false, tutIconStep: 0, tutSoldKiosk: false, tutShippedOrder: false, tutHouseRewarded: false,
           sfxVol: 80, bgmVol: 60, showPcHints: true,
           claimedAch: [], lastSeenAt: 0, lastWheelSpinAt: 0,
-          barnInspectAt: 0, eventState: null, visitorLastAt: 0,
+          barnInspectAt: 0, barnPackAt: {}, eventState: null, visitorLastAt: 0,
           inv: {}, orders: [],
           stats: { cropsBuilt: 0, totalBuilt: 0, autoBuilt: 0, harvests: 0, upgrades: 0, totalEarned: 0, maxLvl: 1 }
         };
@@ -2711,6 +2711,7 @@
         s.skills = Object.assign({}, base.skills, raw.skills || {});
         s.gear = Object.assign({}, base.gear, raw.gear || {});
         s.inv = Object.assign({}, raw.inv || {});
+        s.barnPackAt = (raw.barnPackAt && typeof raw.barnPackAt === 'object') ? Object.assign({}, raw.barnPackAt) : {};
         s.fields = Object.assign({}, base.fields, raw.fields || {});
         [0, 1, 2, 3].forEach(id => {
           if (!s.fields[id] || typeof s.fields[id] !== 'object') s.fields[id] = {};
@@ -4460,12 +4461,12 @@
         ptr.position.set(0, 2.8, 0.22);
         g.add(ptr);
 
-        // Generous invisible hitbox so tapping anywhere on or near the 3D roulette reliably opens it
+        // Generous invisible hitbox covering wheel disc, stand, cobblestone base & canopy
         const hitBox = new THREE.Mesh(
-          new THREE.BoxGeometry(3.2, 4.0, 2.6),
+          new THREE.BoxGeometry(4.4, 4.8, 3.6),
           new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
         );
-        hitBox.position.set(0, 1.85, 0.1);
+        hitBox.position.set(0, 1.85, 0.25);
         g.add(hitBox);
 
         g.userData.rotor = rotor;
@@ -6666,14 +6667,118 @@
             const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.42, 8), smat(0x64748b));
             pipe.position.set(0, 0.78, 0); inner.add(pipe);
           } else if (type === 'cellar') {
-            const mound = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), smat(0x4d9a36)));
-            mound.scale.set(1.05, 0.68, 1.08); mound.position.set(0, 0.22, -0.06); mound.castShadow = true; inner.add(mound);
-            const stoneF = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.72, 0.52), tmat(H_TEX.stone, 0xd6d3d1)));
-            stoneF.position.set(0, 0.36, 0.46); stoneF.castShadow = true; inner.add(stoneF);
-            const door = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.54, 0.12), tmat(H_TEX.oakWood, 0xa8764a)));
-            door.position.set(0, 0.30, 0.76); door.rotation.x = -0.32; inner.add(door);
-            const vent = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.38, 8), tmat(H_TEX.stone, 0xa8a29e)));
-            vent.position.set(0, 0.94, -0.10); inner.add(vent);
+            // Detailed Cozy Rustic Stone Root Cellar (earthen turf hill, arched stone portal, oak double doors, vent chimney & barrels)
+            const stoneMat = tmat(H_TEX.stone, 0xddd8d0);
+            const stoneDark = tmat(H_TEX.stone, 0xb5aea4);
+            const stoneLight = tmat(H_TEX.stone, 0xede9e2);
+            const woodMat = tmat(H_TEX.oakWood, 0xc89562);
+            const doorMat = tmat(H_TEX.oakWood, 0xa86e3d);
+            const darkWood = smat(0x4a2912);
+            const ironMat = smat(0x334155);
+            const brassMat = smat(0xfacc15);
+            const turfMat = smat(0x5c8f36);
+            const turfDark = smat(0x467327);
+            const soilMat = smat(0x6b4c30);
+            const shingleMat = tmat(H_TEX.shingleOrange, 0xffffff);
+
+            // 1) Stepped cobblestone base apron
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.10, 1.94), stoneLight));
+            pad.position.set(0, 0.05, 0); pad.receiveShadow = true; inner.add(pad);
+            const step1 = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.08, 0.32), stoneDark));
+            step1.position.set(0, 0.12, 0.78); step1.receiveShadow = true; inner.add(step1);
+
+            // 2) Sculpted earthen turf mound positioned cleanly behind the stone facade (zero clipping)
+            const soilRim = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.94, 0.24, 14), soilMat));
+            soilRim.scale.set(1.04, 1, 0.88); soilRim.position.set(0, 0.20, -0.18); inner.add(soilRim);
+            const mound = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.92, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), turfMat));
+            mound.scale.set(1.04, 0.92, 0.86); mound.position.set(0, 0.26, -0.18); mound.castShadow = true; mound.receiveShadow = true; inner.add(mound);
+            const moundTop = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), turfDark);
+            moundTop.scale.set(1.12, 0.42, 0.92); moundTop.position.set(0.06, 0.92, -0.22); inner.add(moundTop);
+
+            // Mossy boulders & tiny meadow wildflowers on the grassy cellar roof
+            [[-0.72, 0.22, -0.52, 0.16], [0.76, 0.20, -0.44, 0.14], [0.58, 0.56, -0.55, 0.12]].forEach(([bx, by, bz, br]) => {
+              const rock = addOutline(new THREE.Mesh(new THREE.DodecahedronGeometry(br, 0), stoneDark));
+              rock.scale.set(1.2, 0.75, 1.0); rock.position.set(bx, by, bz); inner.add(rock);
+            });
+            [[-0.42, 0.92, -0.32, 0xfef08a], [0.38, 0.96, -0.12, 0xffffff], [-0.18, 1.04, -0.52, 0xfb7185], [0.52, 0.78, -0.36, 0xfef08a]].forEach(([fx, fy, fz, fc]) => {
+              const fl = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 5), smat(fc));
+              fl.position.set(fx, fy, fz); inner.add(fl);
+            });
+
+            // 3) Stone masonry front facade wall + flanking retaining buttresses
+            const facade = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.98, 0.42), stoneMat));
+            facade.position.set(0, 0.58, 0.34); facade.castShadow = true; facade.receiveShadow = true; inner.add(facade);
+            const facadeCap = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.10, 0.50), stoneLight));
+            facadeCap.position.set(0, 1.08, 0.35); facadeCap.castShadow = true; inner.add(facadeCap);
+            [-0.70, 0.70].forEach(bx => {
+              const butt = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.44), stoneDark));
+              butt.position.set(bx, 0.40, 0.48); butt.castShadow = true; inner.add(butt);
+              const cap = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.48), stoneLight));
+              cap.position.set(bx, 0.73, 0.48); inner.add(cap);
+            });
+
+            // Small pitched orange-shingle timber canopy over the cellar portal
+            const eaveL = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.09, 0.56), shingleMat));
+            eaveL.position.set(-0.36, 1.24, 0.40); eaveL.rotation.z = 0.34; eaveL.castShadow = true; inner.add(eaveL);
+            const eaveR = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.09, 0.56), shingleMat));
+            eaveR.position.set(0.36, 1.24, 0.40); eaveR.rotation.z = -0.34; eaveR.castShadow = true; inner.add(eaveR);
+            const ridge = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 0.60), darkWood));
+            ridge.position.set(0, 1.38, 0.40); inner.add(ridge);
+
+            // 4) Carved Stone Voussoir Archway + Heavy Planked Oak Double Doors
+            const archBack = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.76, 0.08), darkWood);
+            archBack.position.set(0, 0.49, 0.53); inner.add(archBack);
+            for (let ai = 0; ai < 7; ai++) {
+              const ang = Math.PI * (0.08 + (ai / 6) * 0.84);
+              const isKey = ai === 3;
+              const vBlock = addOutline(new THREE.Mesh(
+                new THREE.BoxGeometry(isKey ? 0.16 : 0.13, isKey ? 0.19 : 0.14, 0.16),
+                isKey ? stoneLight : stoneDark
+              ));
+              vBlock.position.set(Math.cos(ang) * 0.42, 0.56 + Math.sin(ang) * 0.38, 0.56);
+              vBlock.rotation.z = ang - Math.PI / 2;
+              inner.add(vBlock);
+            }
+            // Twin heavy oak doors with wrought-iron hinge straps & brass rings
+            [-0.19, 0.19].forEach((dx, di) => {
+              const leaf = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.68, 0.09), doorMat));
+              leaf.position.set(dx, 0.46, 0.56); leaf.castShadow = true; inner.add(leaf);
+              [0.26, 0.62].forEach(hy => {
+                const strap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.11), ironMat);
+                strap.position.set(dx + (di === 0 ? -0.05 : 0.05), hy, 0.565); inner.add(strap);
+              });
+              const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 6, 10), brassMat);
+              ring.position.set(dx + (di === 0 ? 0.11 : -0.11), 0.45, 0.615); inner.add(ring);
+            });
+            // Warm glowing wall lantern beside the entrance
+            const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.04), ironMat);
+            lArm.position.set(0.54, 0.86, 0.58); inner.add(lArm);
+            const lGlow = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.11), new THREE.MeshBasicMaterial({ color: 0xfef08a })));
+            lGlow.position.set(0.56, 0.77, 0.60); inner.add(lGlow);
+            const lHat = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.07, 4), ironMat);
+            lHat.position.set(0.56, 0.87, 0.60); lHat.rotation.y = Math.PI / 4; inner.add(lHat);
+
+            // 5) Stone ventilation chimney on top of the hill with pitched cap
+            const ventBase = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.44, 8), stoneMat));
+            ventBase.position.set(-0.08, 1.18, -0.22); ventBase.castShadow = true; inner.add(ventBase);
+            const ventCollar = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.08, 8), stoneLight));
+            ventCollar.position.set(-0.08, 1.40, -0.22); inner.add(ventCollar);
+            const ventCap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.18, 6), ironMat));
+            ventCap.position.set(-0.08, 1.54, -0.22); inner.add(ventCap);
+
+            // 6) Cozy village props: oak barrel on left + harvest crate on right
+            const barrel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.34, 10), woodMat));
+            barrel.position.set(-0.70, 0.27, 0.74); barrel.castShadow = true; inner.add(barrel);
+            [0.19, 0.35].forEach(hy => {
+              const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.015, 6, 12), ironMat);
+              hoop.rotation.x = Math.PI / 2; hoop.position.set(-0.70, hy, 0.74); inner.add(hoop);
+            });
+            const crate = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.28), woodMat));
+            crate.position.set(0.70, 0.21, 0.76); crate.castShadow = true; inner.add(crate);
+            [[-0.07, 0.04, 0xdc2626], [0.06, 0.03, 0xf97316], [0.0, -0.05, 0x84cc16]].forEach(([ox, oz, col]) => {
+              const prod = new THREE.Mesh(new THREE.SphereGeometry(0.065, 7, 6), smat(col));
+              prod.position.set(0.70 + ox, 0.34, 0.76 + oz); inner.add(prod);
+            });
           } else if (type === 'market_hall') {
             const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.12, 2.24), tmat(H_TEX.stone, 0xe7e5e4)));
             pad.position.y = 0.06; pad.receiveShadow = true; inner.add(pad);
@@ -9349,8 +9454,12 @@
         { id: 'royal_hamper', reqLvl: 11, emoji: '🎁', name: 'Царский набор хутора',  xp: 50, recipe: [{ id: 'wine', qty: 1 }, { id: 'jam', qty: 1 }, { id: 'cheese_wheel', qty: 2 }] }
       ];
       const BARN_INSPECT_CD_MS = 10 * 60 * 1000;
-      let activeBarnKey = null, activeBarnSx = 0, activeBarnSy = 0;
-      function closeBarnBldgModal() { document.getElementById('barnBldgModal').classList.add('hidden'); }
+      const BARN_PACK_CD_MS = 5 * 60 * 1000;
+      let activeBarnKey = null, activeBarnSx = 0, activeBarnSy = 0, barnModalTickTimer = null;
+      function closeBarnBldgModal() {
+        document.getElementById('barnBldgModal').classList.add('hidden');
+        if (barnModalTickTimer) { clearInterval(barnModalTickTimer); barnModalTickTimer = null; }
+      }
       function renderBarnBldgModal() {
         const tile = activeBarnKey ? curTiles()[activeBarnKey] : null;
         const lvl = tile ? (tile.lvl || 1) : 1;
@@ -9389,12 +9498,17 @@
         if (nextLockedPack) visiblePacks.push(nextLockedPack);
         let readyPacksCount = 0;
 
+        if (!S.barnPackAt || typeof S.barnPackAt !== 'object') S.barnPackAt = {};
         visiblePacks.forEach(pk => {
           const locked = S.level < pk.reqLvl;
           const baseVal = pk.recipe.reduce((sum, r) => sum + ((GOODS[r.id] && GOODS[r.id].price) ? GOODS[r.id].price : 15) * r.qty, 0);
           const unitPay = Math.round(baseVal * 1.35 * mult);
           const maxPacks = locked ? 0 : Math.min(...pk.recipe.map(r => Math.floor((S.inv[r.id] || 0) / r.qty)));
-          const canPack = !locked && maxPacks >= 1;
+          const remPack = locked ? 0 : Math.max(0, (S.barnPackAt[pk.id] || 0) + BARN_PACK_CD_MS - now);
+          const onCd = remPack > 0;
+          const totSec = Math.ceil(remPack / 1000);
+          const cdStr = `${Math.floor(totSec / 60)}:${String(totSec % 60).padStart(2, '0')}`;
+          const canPack = !locked && !onCd && maxPacks >= 1;
           if (canPack) readyPacksCount++;
 
           const ingHtml = pk.recipe.map(r => {
@@ -9415,21 +9529,30 @@
                     <span>${pk.name}</span>
                     ${locked ? `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-900/15 text-amber-950/75">🔒 Ур.${pk.reqLvl}</span>` : ''}
                   </div>
-                  <div class="text-[10px] font-bold text-amber-900/70 mt-0.5">Киоск: ${baseVal}$ → <span class="text-emerald-700 font-black">+${unitPay}$ (+35%)</span> • ★${pk.xp}</div>
+                  <div class="text-[10px] font-bold text-amber-900/70 mt-0.5">Киоск: ${baseVal}$ → <span class="text-emerald-700 font-black">+${unitPay}$ (+35%)</span> • ★${pk.xp} • ⏱️ 5м</div>
                   <div class="flex flex-wrap items-center gap-1 mt-1.5">${ingHtml}</div>
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
                 ${locked
                   ? `<span class="font-black text-[10px] px-2.5 py-1 rounded-xl bg-amber-900/15 text-amber-950/60">Ур. ${pk.reqLvl}</span>`
-                  : `<button data-pack-one="${pk.id}" class="cartoon-btn font-black text-[11px] px-2.5 py-1.5 rounded-xl cursor-pointer ${canPack ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border border-emerald-200 shadow-sm' : 'bg-amber-900/15 text-amber-950/55'}">${canPack ? `Собрать +${unitPay}$` : 'Мало'}</button>
-                     ${maxPacks >= 2 ? `<button data-pack-all="${pk.id}" class="cartoon-btn font-black text-[10px] px-2 py-1 rounded-xl cursor-pointer bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] border border-[#9a551a] shadow-sm">Все ×${maxPacks}</button>` : ''}`
+                  : (onCd
+                    ? `<button data-pack-one="${pk.id}" class="font-black text-[11px] px-2.5 py-1.5 rounded-xl bg-amber-900/15 text-amber-950/65 tabular-nums cursor-pointer">⏳ ${cdStr}</button>`
+                    : `<button data-pack-one="${pk.id}" class="cartoon-btn font-black text-[11px] px-2.5 py-1.5 rounded-xl cursor-pointer ${canPack ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border border-emerald-200 shadow-sm' : 'bg-amber-900/15 text-amber-950/55'}">${canPack ? `Собрать +${unitPay}$` : 'Мало'}</button>
+                       ${maxPacks >= 2 ? `<button data-pack-all="${pk.id}" class="cartoon-btn font-black text-[10px] px-2 py-1 rounded-xl cursor-pointer bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] border border-[#9a551a] shadow-sm">Все ×${maxPacks}</button>` : ''}`)
                 }
               </div>
             </div>`;
 
           const executePack = (qty) => {
             if (locked) { SFX.err(); toast(`Набор откроется на ${pk.reqLvl} уровне!`); return; }
+            const remNow = Math.max(0, ((S.barnPackAt && S.barnPackAt[pk.id]) || 0) + BARN_PACK_CD_MS - Date.now());
+            if (remNow > 0) {
+              const sNow = Math.ceil(remNow / 1000);
+              SFX.err();
+              toast(`⏳ Фасовка «${pk.name}» на перезарядке: ${Math.floor(sNow / 60)}:${String(sNow % 60).padStart(2, '0')}`);
+              return;
+            }
             const avail = Math.min(...pk.recipe.map(r => Math.floor((S.inv[r.id] || 0) / r.qty)));
             const count = Math.min(qty, avail);
             if (count <= 0) { SFX.err(); toast('Не хватает продуктов для упаковки набора!'); return; }
@@ -9437,6 +9560,8 @@
             const pay = Math.round(baseVal * 1.35 * incomeMult(S.activeField, false)) * count;
             const xpGain = pk.xp * count;
             S.gold += pay; S.stats.totalEarned += pay; S.daily.earned += pay;
+            if (!S.barnPackAt || typeof S.barnPackAt !== 'object') S.barnPackAt = {};
+            S.barnPackAt[pk.id] = Date.now();
             addXp(xpGain);
             SFX.fanfare();
             toast(`🧺 ${count > 1 ? `Упаковано ${count}× «${pk.name}»` : `Набор «${pk.name}» продан`}! +${pay}$ и +${xpGain} XP`);
@@ -9489,6 +9614,12 @@
         activeBarnKey = key; activeBarnSx = sx; activeBarnSy = sy;
         renderBarnBldgModal();
         document.getElementById('barnBldgModal').classList.remove('hidden');
+        if (barnModalTickTimer) clearInterval(barnModalTickTimer);
+        barnModalTickTimer = setInterval(() => {
+          const m = document.getElementById('barnBldgModal');
+          if (!m || m.classList.contains('hidden')) { clearInterval(barnModalTickTimer); barnModalTickTimer = null; return; }
+          renderBarnBldgModal();
+        }, 1000);
         SFX.ui();
       }
       document.getElementById('btnCloseBarnBldg').addEventListener('click', closeBarnBldgModal);
@@ -9925,7 +10056,7 @@
         if (!key) return false;
         const tile = curTiles()[key];
         if (!tile) return false;
-        if (tile.type === 'fence' && tileMeshes[key] && tileMeshes[key].fenceConnected) {
+        if (!skipSave && tile.type === 'fence' && tileMeshes[key] && tileMeshes[key].fenceConnected) {
           toast('🪵 Забор автоматически стыкуется с соседними секциями!');
           return false;
         }
@@ -10575,6 +10706,16 @@
         return best;
       }
 
+      function isPointOnFortuneWheel(cx, cy) {
+        if (typeof wheelSpr === 'undefined' || !wheelSpr) return false;
+        const rect = canvasRect || renderer.domElement.getBoundingClientRect();
+        const lx = cx - rect.left, ly = cy - rect.top;
+        const pCenter = project(wheelSpr.position.x, wheelSpr.position.y + 1.65, wheelSpr.position.z);
+        const pBase = project(wheelSpr.position.x, wheelSpr.position.y + 0.35, wheelSpr.position.z);
+        const rad = Math.max(54, Math.min(125, 84 / Math.max(0.45, camZoom)));
+        return Math.hypot(lx - pCenter.x, ly - pCenter.y) <= rad || Math.hypot(lx - pBase.x, ly - pBase.y) <= rad * 0.88;
+      }
+
       function setHoverForBorder(bHit, hexColor) {
         const isHoriz = bHit.side === 'N' || bHit.side === 'S';
         hoverMesh.scale.set(isHoriz ? 1.0 : 0.24, 1, isHoriz ? 0.24 : 1.0);
@@ -10618,31 +10759,56 @@
           toast(td.sz > 1 ? `Нужно свободное место ${td.sz}×${td.sz}!` : 'Эта клетка занята — перетащите на свободное место!');
         }
       }
+      function rotateActiveDrag(dir = 1) {
+        if (!touchDragMove) return false;
+        const td = touchDragMove;
+        if (td.targetBorder) {
+          SFX.ui();
+          toast('🪵 На разметке забор сам выравнивается вдоль линии');
+          return false;
+        }
+        td.dragRot = (((td.dragRot || 0) + (dir >= 0 ? 1 : 3)) % 4);
+        td.rotated = true;
+        if (!td.isBorder && td.key && curTiles()[td.key]) {
+          curTiles()[td.key].rot = td.dragRot;
+        }
+        const m = td.isBorder ? borderMeshes[td.borderKey] : tileMeshes[td.key];
+        if (m && m.group) {
+          m.group.rotation.y = td.dragRot * (Math.PI / 2);
+          spawnBurst(m.group.position.x, m.group.position.y + 1.0, m.group.position.z, 0xfbbf24, 6);
+        }
+        SFX.move();
+        return true;
+      }
+
       function updateTouchDragTarget(clientX, clientY) {
         if (!touchDragMove) return;
         const td = touchDragMove;
         const tiles = curTiles();
         const borders = curBorders();
         const m = td.isBorder ? borderMeshes[td.borderKey] : tileMeshes[td.key];
+        const hit = hitGrid(clientX, clientY - 18);
         const canBorderSnap = td.itemType === 'fence' || td.itemType === 'gate';
         if (canBorderSnap) {
-          const bHit = hitBorderSlot(clientX, clientY - 18, 0.92);
+          const bHit = hitBorderSlot(clientX, clientY - 18, 0.56);
           if (bHit) {
             const occupied = Boolean(borders[bHit.bKey] && (!td.isBorder || bHit.bKey !== td.borderKey));
-            td.targetBorder = occupied ? null : bHit;
-            td.targetAnchor = null;
-            td.valid = !occupied;
-            if (m && m.group) {
-              m.group.position.set(bHit.x, 0.14, bHit.z);
-              m.group.rotation.y = bHit.rotY;
+            // If this border slot is already occupied and cursor is over a valid interior tile, let the player place on the interior tile!
+            const canFallToTile = occupied && hit && Boolean(resolveAnchorForSize(hit.c, hit.r, td.sz, td.isBorder ? null : td.key, tiles));
+            if (!canFallToTile) {
+              td.targetBorder = occupied ? null : bHit;
+              td.targetAnchor = null;
+              td.valid = !occupied;
+              if (m && m.group) {
+                m.group.position.set(bHit.x, 0.14, bHit.z);
+                m.group.rotation.y = bHit.rotY;
+              }
+              setHoverForBorder(bHit, occupied ? 0xf87171 : 0x4ade80);
+              return;
             }
-            setHoverForBorder(bHit, occupied ? 0xf87171 : 0x4ade80);
-            return;
           }
         }
         td.targetBorder = null;
-        // Slight upward offset so finger doesn't cover the destination tile
-        const hit = hitGrid(clientX, clientY - 18);
         if (!hit) {
           td.valid = false; td.targetAnchor = null;
           hoverMesh.visible = false;
@@ -10655,7 +10821,7 @@
           td.valid = true;
           if (m && m.group) {
             m.group.position.set(pos.x, 0.36, pos.z);
-            if (!td.isBorder && td.origRotY !== undefined) m.group.rotation.y = (curTiles()[td.key] ? ((curTiles()[td.key].rot || 0) * Math.PI / 2) : td.origRotY);
+            m.group.rotation.y = (td.dragRot || 0) * (Math.PI / 2);
           }
           hoverMesh.scale.set(td.sz, td.sz, 1);
           hoverMesh.position.set(pos.x, -0.27, pos.z);
@@ -10689,8 +10855,8 @@
         // PC shortcut: Right-click while dragging or moving an object rotates it 90° on the fly!
         if (e.pointerType !== 'touch' && e.button === 2 && (touchDragMove || movingKey)) {
           e.preventDefault();
-          const rk = touchDragMove ? touchDragMove.key : movingKey;
-          if (rotateTileByKey(rk, 1, Boolean(touchDragMove)) && touchDragMove) touchDragMove.rotated = true;
+          if (touchDragMove) rotateActiveDrag(1);
+          else if (movingKey) rotateTileByKey(movingKey, 1, false);
           return;
         }
         refreshCanvasRect();
@@ -10709,10 +10875,11 @@
           const canHoldDrag = !movingKey && !movingBorderKey && (e.pointerType === 'touch' || (e.button === 0 && !e.shiftKey));
           if (canHoldDrag) {
             const startX = e.clientX, startY = e.clientY, pid = e.pointerId, isPC = e.pointerType !== 'touch';
-            const hit = hitGrid(startX, startY);
+            const overWheel = isPointOnFortuneWheel(startX, startY);
+            const hit = overWheel ? null : hitGrid(startX, startY);
             const tiles = curTiles();
             const ownerKey = hit ? findTileOwner(hit.c, hit.r, tiles) : null;
-            const bHitGrab = !ownerKey ? hitBorderSlot(startX, startY, 0.72) : null;
+            const bHitGrab = (!ownerKey && !overWheel) ? hitBorderSlot(startX, startY, 0.60) : null;
             const grabBorderKey = (bHitGrab && curBorders()[bHitGrab.bKey]) ? bHitGrab.bKey : null;
             if (ownerKey && tiles[ownerKey]) {
               longPressTimer = setTimeout(() => {
@@ -10725,7 +10892,7 @@
                 const origPos = tileCenterWorld(oc, or, sz);
                 const def = ITEM_MAP[curT.type] || { name: 'Объект' };
                 const origM = tileMeshes[ownerKey];
-                touchDragMove = { isBorder: false, key: ownerKey, itemType: curT.type, sz, origX: origPos.x, origZ: origPos.z, origRot: curT.rot || 0, origRotY: origM && origM.group ? origM.group.rotation.y : 0, rotated: false, targetAnchor: { c: oc, r: or }, targetBorder: null, valid: true };
+                touchDragMove = { isBorder: false, key: ownerKey, itemType: curT.type, sz, origX: origPos.x, origZ: origPos.z, origRot: curT.rot || 0, dragRot: curT.rot || 0, origRotY: origM && origM.group ? origM.group.rotation.y : 0, rotated: false, targetAnchor: { c: oc, r: or }, targetBorder: null, valid: true };
                 isDragging = true;
                 closeAllPopups();
                 if (isPC) renderer.domElement.style.cursor = 'grabbing';
@@ -10753,7 +10920,7 @@
                 if (!bItem) return;
                 const origPos = borderSlotWorld(grabBorderKey);
                 const def = ITEM_MAP[bItem.type] || { name: 'Забор' };
-                touchDragMove = { isBorder: true, borderKey: grabBorderKey, key: null, itemType: bItem.type, sz: 1, origX: origPos.x, origZ: origPos.z, origRotY: origPos.rotY, rotated: false, targetAnchor: null, targetBorder: { bKey: grabBorderKey, ...origPos }, valid: true };
+                touchDragMove = { isBorder: true, borderKey: grabBorderKey, key: null, itemType: bItem.type, sz: 1, origX: origPos.x, origZ: origPos.z, origRotY: origPos.rotY, dragRot: origPos.rotY > 0.5 ? 1 : 0, rotated: false, targetAnchor: null, targetBorder: { bKey: grabBorderKey, ...origPos }, valid: true };
                 isDragging = true;
                 closeAllPopups();
                 if (isPC) renderer.domElement.style.cursor = 'grabbing';
@@ -10868,6 +11035,13 @@
           }
         }
         if (e.pointerType !== 'touch') {
+          if (!movingKey && !movingBorderKey && isPointOnFortuneWheel(e.clientX, e.clientY)) {
+            hoveredTileKey = null;
+            hoverMesh.visible = false;
+            renderer.domElement.style.cursor = 'pointer';
+            return;
+          }
+          if (renderer.domElement.style.cursor === 'pointer') renderer.domElement.style.cursor = '';
           const movingIsFenceOrGate = Boolean(movingBorderKey) || Boolean(movingKey && curTiles()[movingKey] && (curTiles()[movingKey].type === 'fence' || curTiles()[movingKey].type === 'gate'));
           if (movingIsFenceOrGate) {
             const bHit = hitBorderSlot(e.clientX, e.clientY, 0.85);
@@ -10961,7 +11135,7 @@
             hoverMesh.visible = false;
             hoverMesh.material.color.setHex(0x4ade80);
             document.getElementById('moveBanner').classList.add('hidden');
-            tiles[newKeyB] = { type: bSrc.type, lvl: 1, prog: 0, ready: 0, autoTimer: 0, rot: 0, gateOpen: Boolean(bSrc.gateOpen) };
+            tiles[newKeyB] = { type: bSrc.type, lvl: 1, prog: 0, ready: 0, autoTimer: 0, rot: td.dragRot || 0, gateOpen: Boolean(bSrc.gateOpen) };
             delete borders[td.borderKey];
             if (borderMeshes[td.borderKey]) { scene.remove(borderMeshes[td.borderKey].group); delete borderMeshes[td.borderKey]; }
             rebuildTile(newKeyB, true);
@@ -11072,7 +11246,10 @@
               const bHitExisting = hitBorderSlot(tapX, tapY, 0.58);
               const bHitEmpty = hitBorderSlot(tapX, tapY, 0.50);
               const innerOccupied = gRes ? Boolean(findTileOwner(gRes.tile.c, gRes.tile.r)) : false;
-              if (worldHits.length && (!gRes || worldHits[0].distance < gRes.dist - 0.15)) {
+              if (isPointOnFortuneWheel(tapX, tapY)) {
+                closeAllPopups();
+                SFX.wheelOpen(); openWheelModal();
+              } else if (worldHits.length && (!gRes || worldHits[0].distance < gRes.dist - 0.15)) {
                 const kind = worldHits[0].object.userData.landmark;
                 closeAllPopups();
                 if (kind === 'orders') { SFX.paperBoard(); renderOrdersModal(); document.getElementById('ordersModal').classList.remove('hidden'); }
@@ -11205,9 +11382,9 @@
         if (inStartMenu) return;
         e.preventDefault();
         if (touchDragMove || movingKey) {
-          const rk = touchDragMove ? touchDragMove.key : movingKey;
           const dir = e.deltaY > 0 ? 1 : -1;
-          if (rotateTileByKey(rk, dir, Boolean(touchDragMove)) && touchDragMove) touchDragMove.rotated = true;
+          if (touchDragMove) rotateActiveDrag(dir);
+          else if (movingKey) rotateTileByKey(movingKey, dir, false);
           return;
         }
         camZoom = Math.max(0.42, Math.min(1.55, camZoom * (e.deltaY > 0 ? 1.07 : 0.93)));
@@ -11220,7 +11397,7 @@
         const k = e.code;
         if (k === 'Escape') {
           if (touchDragMove) { revertTouchDragMove(false, true); toast('↩️ Перемещение отменено'); return; }
-          if (movingKey) { cancelMoveMode(); toast('↩️ Перемещение отменено'); return; }
+          if (movingKey || movingBorderKey) { cancelMoveMode(); toast('↩️ Перемещение отменено'); return; }
           const sm = document.getElementById('settingsModal');
           if (sm && !sm.classList.contains('hidden')) { resetArmed = false; sm.classList.add('hidden'); return; }
         }
@@ -11229,10 +11406,15 @@
           const blockingModals = ['settingsModal','wheelModal','levelUpModal','ordersModal','barnModal','houseModal','siloModal','barnBldgModal','prodModal','heroModal','dailyModal','achModal','zonesModal','gemsShopModal','tutModal','forestModal','boatModal','visitorModal','eventsModal','sellConfirmModal','renameFarmModal'];
           const anyModalOpen = blockingModals.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
           if (!anyModalOpen) {
-            const rk = touchDragMove ? touchDragMove.key : (movingKey || activePopKey || hoveredTileKey);
+            if (touchDragMove) {
+              e.preventDefault();
+              rotateActiveDrag(1);
+              return;
+            }
+            const rk = movingKey || activePopKey || hoveredTileKey;
             if (rk && curTiles()[rk]) {
               e.preventDefault();
-              if (rotateTileByKey(rk, 1, Boolean(touchDragMove)) && touchDragMove) touchDragMove.rotated = true;
+              rotateTileByKey(rk, 1, false);
               return;
             }
           }
