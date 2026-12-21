@@ -1060,18 +1060,12 @@
 
   <!-- QUICK FARM DOCK (BOTTOM-RIGHT: HARVEST BASKET + SEED PICKER + SWIPE-TO-PLANT) -->
   <div id="quickFarmDock" class="fixed z-25 flex-col items-end gap-2 select-none pointer-events-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); right: max(14px, calc(env(safe-area-inset-right) + 10px)); z-index: 26;">
-    <!-- Active hand-tool status pill (Harvest Basket or Seed in hand) -->
-    <div id="quickPlantBar" class="hidden pointer-events-auto pop-in items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-[#065f46] to-[#064e3b] border-2 border-emerald-300/80 shadow-[0_8px_22px_rgba(6,78,59,0.48)] text-white text-xs font-black max-w-[90vw]">
-      <span id="quickPlantBarText" class="truncate">🌱 В руках: 🌾 Пшеница — проведи по грядкам</span>
-      <button id="btnExitQuickPlant" type="button" class="w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-400 active:scale-90 text-white font-black text-xs flex items-center justify-center shrink-0 cursor-pointer" title="Убрать из рук" aria-label="Убрать из рук">✕</button>
-    </div>
-
     <!-- Floating Seed Picker Tray (manual selection only) -->
     <div id="quickSeedTray" class="hidden pointer-events-auto pop-in w-[290px] sm:w-[316px] max-w-[92vw] rounded-[22px] p-2.5 bg-gradient-to-b from-[#fffdf6] to-[#fae9c3] border-[3px] border-[#8a4b14] shadow-[0_14px_34px_rgba(35,18,6,0.45),0_4px_0_#6b3410,inset_0_2px_0_#ffffff]">
       <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#e2c288]">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-base">🌱</span>
-          <span class="text-xs sm:text-sm font-black text-[#4a260a] truncate">Взять саженец в руки</span>
+          <span class="text-xs sm:text-sm font-black text-[#4a260a] truncate">Выбрать саженец</span>
         </div>
         <button id="btnCloseQuickSeedTray" type="button" class="w-7 h-7 rounded-xl bg-[#f3dfb4] hover:bg-[#ebd09a] text-[#5c2d0c] font-black text-xs flex items-center justify-center cursor-pointer" aria-label="Закрыть">✕</button>
       </div>
@@ -9586,52 +9580,8 @@
         if (document.body.style.cursor === 'none') document.body.style.cursor = '';
       }
 
-      function setQuickToolMode(mode, showToast = false) {
-        quickToolMode = (mode === 'harvest' || mode === 'plant') ? mode : null;
-        if (!quickToolMode && !hayDayDrag) hideQuickToolCursor();
-        const bar = document.getElementById('quickPlantBar');
-        const txt = document.getElementById('quickPlantBarText');
-        const btnSeed = document.getElementById('btnQuickSeed');
-        const btnHarvest = document.getElementById('btnQuickHarvest');
-        const lblH = document.getElementById('quickHarvestLabel');
-        const lblS = document.getElementById('quickSeedLabel');
-        const crop = getSelectedQuickCrop();
-
-        if (quickToolMode === 'plant' && crop) {
-          S.lastCrop = crop.id;
-          if (bar) {
-            bar.className = 'pointer-events-auto pop-in flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-[#065f46] to-[#064e3b] border-2 border-emerald-300/80 shadow-[0_8px_22px_rgba(6,78,59,0.48)] text-white text-xs font-black max-w-[90vw]';
-          }
-          if (txt) txt.textContent = `🌱 ${crop.emoji} ${crop.name} (${getItemCost(crop)}$) — веди по грядкам`;
-          if (btnSeed) btnSeed.classList.add('quick-plant-active');
-          if (btnHarvest) btnHarvest.classList.remove('quick-harvest-active');
-          if (lblH) lblH.textContent = 'Сбор';
-          if (lblS) lblS.textContent = 'В руках';
-          if (showToast) toast(`🌱 ${crop.emoji} ${crop.name} в руках — веди пальцем по грядкам или тяни кнопку!`);
-        } else if (quickToolMode === 'harvest') {
-          if (bar) {
-            bar.className = 'pointer-events-auto pop-in flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-[#92400e] to-[#78350f] border-2 border-amber-300/85 shadow-[0_8px_22px_rgba(120,53,15,0.48)] text-amber-50 text-xs font-black max-w-[90vw]';
-          }
-          if (txt) txt.textContent = '🧺 Корзинка — веди по грядкам, курятникам и свинарникам';
-          if (btnHarvest) btnHarvest.classList.add('quick-harvest-active');
-          if (btnSeed) btnSeed.classList.remove('quick-plant-active');
-          if (lblH) lblH.textContent = 'В руках';
-          if (lblS) lblS.textContent = 'Саженец';
-          if (showToast) toast('🧺 Корзинка в руках — проводи по грядкам, курятникам и свинарникам!');
-        } else {
-          if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
-          if (btnSeed) btnSeed.classList.remove('quick-plant-active');
-          if (btnHarvest) btnHarvest.classList.remove('quick-harvest-active');
-          if (lblH) lblH.textContent = 'Сбор';
-          if (lblS) lblS.textContent = 'Саженец';
-          if (showToast) toast('✋ Инструмент убран');
-        }
-        updateQuickFarmDock();
-      }
-
-      function setQuickPlantMode(active, showToast = false) {
-        setQuickToolMode(active ? 'plant' : null, showToast);
-      }
+      function setQuickToolMode() { quickToolMode = null; if (!hayDayDrag) hideQuickToolCursor(); }
+      function setQuickPlantMode() { quickToolMode = null; if (!hayDayDrag) hideQuickToolCursor(); }
 
       function updateQuickFarmDock() {
         const dock = document.getElementById('quickFarmDock');
@@ -9658,10 +9608,7 @@
           const cEl = document.getElementById('quickSeedCost');
           if (eEl) eEl.textContent = crop.emoji;
           if (cEl) cEl.textContent = `${getItemCost(crop)}$`;
-          if (quickToolMode === 'plant') {
-            const txt = document.getElementById('quickPlantBarText');
-            if (txt) txt.textContent = `🌱 ${crop.emoji} ${crop.name} (${getItemCost(crop)}$) — веди по грядкам`;
-          }
+
         }
       }
 
@@ -9916,17 +9863,18 @@
             return;
           }
 
-          // It was a clean TAP (no drag)
+          // It was a clean TAP (no drag) — no persistent "в руках" mode
           SFX.ui();
           if (d.fromTray) {
             S.lastCrop = d.cropId;
             closeQuickSeedTray();
-            setQuickToolMode('plant', true);
+            updateQuickFarmDock();
+            const selCrop = ITEM_MAP[d.cropId];
+            if (selCrop) toast(`${selCrop.emoji} Выбран саженец «${selCrop.name}» — зажми и потяни на грядки!`);
           } else if (d.mode === 'harvest') {
             closeQuickSeedTray();
             closePopup(); closeBuildPopup();
-            if (quickToolMode === 'harvest') setQuickToolMode(null, true);
-            else setQuickToolMode('harvest', true);
+            toast('🧺 Зажми корзинку и потяни её на созревшие грядки или постройки!');
           } else if (d.mode === 'plant') {
             if (!tray) return;
             const wasHidden = tray.classList.contains('hidden');
@@ -11583,10 +11531,6 @@
             el.addEventListener('click', ev => {
               ev.stopPropagation();
               spawnTapRipple(ev.clientX, ev.clientY);
-              const curT = curTiles()[k];
-              if (curT && ITEM_MAP[curT.type] && ITEM_MAP[curT.type].cycleSec && (curT.ready || 0) > 0) {
-                if (collectTile(S.activeField, k, false)) return;
-              }
               onTileTap({ c, r, key: k }, ev.clientX, ev.clientY);
             });
             labelsLayer.appendChild(el); labelEls[k] = el;
@@ -11638,19 +11582,52 @@
             }
             continue;
           }
-          const cellarReady = tile.type === 'cellar' && Array.isArray(S.cellarCasks) && S.cellarCasks.some(c => Date.now() >= (c.startedAt || 0) + (c.durationMs || 240000));
-          const readyVal = tile.ready > 0 ? Math.round(tile.ready * mult) : 0;
           const prodInfo = BLDG_PRODUCT[tile.type] ? GOODS[BLDG_PRODUCT[tile.type]] : null;
-          const sig = cellarReady ? 'cellar:ready' : (cropReady ? ('cr:' + tile.type) : (readyVal > 0 ? ('r:' + tile.type + ':' + readyVal) : ('n:' + tile.type + ':' + tile.lvl)));
+          if (def.cycleSec) {
+            const pReady = (tile.ready || 0) > 0;
+            const pIcon = prodInfo ? prodInfo.emoji : (def.emoji || '📦');
+            const pRemSec = pReady ? 0 : Math.max(1, Math.ceil((1 - (tile.prog || 0)) * def.cycleSec));
+            const pPct = pReady ? 100 : Math.min(99, Math.max(4, Math.round((tile.prog || 0) * 100)));
+            const pSig = `pb:${tile.type}:${pReady ? 1 : 0}`;
+            if (el._sig !== pSig) {
+              el._sig = pSig;
+              if (pReady) {
+                el.innerHTML = `<div class="bg-[#14532d]/92 border border-emerald-300/90 px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[58px]">
+                  <div class="text-[9px] font-black text-emerald-100 leading-none whitespace-nowrap flex items-center gap-0.5">${pIcon} <span>Готово</span></div>
+                  <div class="w-12 h-1.5 rounded-full bg-emerald-950/90 overflow-hidden border border-emerald-300/60"><div class="h-full rounded-full bg-gradient-to-r from-emerald-300 via-lime-300 to-amber-300" style="width:100%"></div></div>
+                </div>`;
+                el._tSpan = null; el._bDiv = null;
+              } else {
+                el.innerHTML = `<div class="bg-[#291608]/88 border border-amber-300/70 px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[58px]">
+                  <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">${pIcon} <span data-lbl-time>${fmtGrowTime(pRemSec)}</span></div>
+                  <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div data-lbl-bar class="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-300" style="width:${pPct}%"></div></div>
+                </div>`;
+                el._tSpan = el.querySelector('[data-lbl-time]');
+                el._bDiv = el.querySelector('[data-lbl-bar]');
+                el._lastRem = pRemSec;
+                el._lastPct = pPct;
+              }
+            } else if (!pReady) {
+              if (el._lastRem !== pRemSec) {
+                el._lastRem = pRemSec;
+                if (el._tSpan) el._tSpan.textContent = fmtGrowTime(pRemSec);
+              }
+              if (el._lastPct !== pPct) {
+                el._lastPct = pPct;
+                if (el._bDiv) el._bDiv.style.width = `${pPct}%`;
+              }
+            }
+            continue;
+          }
+          const cellarReady = tile.type === 'cellar' && Array.isArray(S.cellarCasks) && S.cellarCasks.some(c => Date.now() >= (c.startedAt || 0) + (c.durationMs || 240000));
+          const sig = cellarReady ? 'cellar:ready' : ('n:' + tile.type + ':' + tile.lvl);
           if (el._sig !== sig) {
             el._sig = sig;
             if (cellarReady) {
-              el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">🛢️ Готово!</div>`;
-
-            } else if (readyVal > 0 && prodInfo) {
-              el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${prodInfo.emoji} Собрать</div>`;
-            } else if (readyVal > 0) {
-              el.innerHTML = `<div class="cartoon-box bg-[#291608] text-amber-300 px-2.5 py-1 rounded-2xl text-xs font-black animate-bounce">${coinSpan(readyVal, '+')}</div>`;
+              el.innerHTML = `<div class="bg-[#14532d]/92 border border-emerald-300/90 px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[58px]">
+                <div class="text-[9px] font-black text-emerald-100 leading-none whitespace-nowrap flex items-center gap-0.5">🛢️ <span>Готово</span></div>
+                <div class="w-12 h-1.5 rounded-full bg-emerald-950/90 overflow-hidden border border-emerald-300/60"><div class="h-full rounded-full bg-gradient-to-r from-emerald-300 via-lime-300 to-amber-300" style="width:100%"></div></div>
+              </div>`;
             } else {
               el.innerHTML = `<div class="bg-[#291608]/85 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-white">${def.name} ${'★'.repeat(tile.lvl)}</div>`;
             }
