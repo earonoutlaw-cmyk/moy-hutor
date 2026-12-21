@@ -435,6 +435,55 @@
       .hud-pill { padding-top: 3px; padding-bottom: 3px; }
     }
     #mobileCamControls { display: none; }
+    #quickFarmDock { display: none; }
+    #quickFarmDock.dock-visible { display: flex; }
+    .quick-dock-btn {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .quick-dock-btn:active { transform: scale(0.92); }
+    #btnQuickSeed.quick-plant-active {
+      box-shadow: 0 0 0 3px #34d399, 0 8px 20px rgba(16, 185, 129, 0.45), 0 4px 0 #065f46 !important;
+      border-color: #10b981 !important;
+    }
+    #btnQuickHarvest.quick-harvest-active {
+      box-shadow: 0 0 0 3px #fbbf24, 0 8px 22px rgba(245, 158, 11, 0.55), 0 4px 0 #78350f !important;
+      border-color: #f59e0b !important;
+      animation: none !important;
+    }
+    #quickToolCursor {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      background: radial-gradient(circle at 35% 30%, #fffef8, #fde68a);
+      border: 3px solid #8a4b14;
+      box-shadow: 0 12px 26px rgba(40, 18, 4, 0.42), inset 0 2px 0 rgba(255,255,255,0.9);
+      transform: translate(-50%, -115%) scale(1);
+      transition: transform 0.08s ease-out;
+      will-change: left, top, transform;
+    }
+    #quickToolCursor.tool-plant {
+      background: radial-gradient(circle at 35% 30%, #f0fdf4, #86efac);
+      border-color: #065f46;
+    }
+    #quickToolCursor.visible { display: flex; }
+    #quickToolCursor.tool-mouse { transform: translate(-50%, -50%) scale(1); }
+    #quickToolCursor.tool-pop { transform: translate(-50%, -122%) scale(1.22) rotate(-10deg); }
+    #quickToolCursor.tool-mouse.tool-pop { transform: translate(-50%, -50%) scale(1.22) rotate(-10deg); }
+    @keyframes quickHarvestPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    #btnQuickHarvest.has-ready {
+      animation: quickHarvestPulse 1.7s ease-in-out infinite;
+    }
     #pcControlsHint { display: none; }
     #pcControlsHint.pc-hints-visible { display: block; }
     #pcControlsHint kbd {
@@ -986,6 +1035,7 @@
   <div id="pcControlsHint" class="fixed z-20 pointer-events-none select-none rounded-2xl bg-[#291608]/80 backdrop-blur-sm border-2 border-[#b47228]/85 px-3 py-2.5 shadow-[0_6px_18px_rgba(30,12,2,0.42)] text-amber-50 text-[11px] leading-snug max-w-[265px]" style="bottom: 14px; left: 14px;">
     <div class="font-black text-[11px] text-amber-300 tracking-wide mb-1.5 flex items-center gap-1">⌨️ Управление на ПК</div>
     <div class="space-y-1 font-bold text-amber-100/92">
+      <div><kbd>Потянуть 🧺 / 🌱</kbd> — сбор и посадка (Hay Day)</div>
       <div><kbd>Зажать ЛКМ</kbd> — перетащить объект</div>
       <div><kbd>R</kbd> / <kbd>ПКМ</kbd> / <kbd>Колёсико</kbd> — повернуть 90°</div>
       <div><kbd>ЛКМ</kbd> или <kbd>WASD</kbd> — двигать камеру</div>
@@ -994,12 +1044,54 @@
     </div>
   </div>
 
-  <!-- MOBILE TOUCH CAMERA ROTATE PILL (one-handed smooth orbit + 45° tap snap) -->
-  <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); right: max(16px, calc(env(safe-area-inset-right) + 10px));">
+  <!-- MOBILE TOUCH CAMERA ROTATE PILL (bottom-left so bottom-right is free for quick farm dock) -->
+  <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); left: max(14px, calc(env(safe-area-inset-left) + 10px));">
     <button id="btnCamRotL" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру влево" aria-label="Повернуть камеру влево">↶</button>
     <button id="btnCamRotReset" type="button" class="w-8 h-10 rounded-xl bg-[#fffaf0] active:scale-95 border-2 border-[#e0c38e] text-[#7c3f14] font-black text-xs flex items-center justify-center cursor-pointer" title="Сбросить ракурс" aria-label="Сбросить ракурс">🧭</button>
     <button id="btnCamRotR" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру вправо" aria-label="Повернуть камеру вправо">↷</button>
   </div>
+
+  <!-- QUICK FARM DOCK (BOTTOM-RIGHT: HARVEST BASKET + SEED PICKER + SWIPE-TO-PLANT) -->
+  <div id="quickFarmDock" class="fixed z-25 flex-col items-end gap-2 select-none pointer-events-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); right: max(14px, calc(env(safe-area-inset-right) + 10px)); z-index: 26;">
+    <!-- Active hand-tool status pill (Harvest Basket or Seed in hand) -->
+    <div id="quickPlantBar" class="hidden pointer-events-auto pop-in items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-[#065f46] to-[#064e3b] border-2 border-emerald-300/80 shadow-[0_8px_22px_rgba(6,78,59,0.48)] text-white text-xs font-black max-w-[90vw]">
+      <span id="quickPlantBarText" class="truncate">🌱 В руках: 🌾 Пшеница — проведи по грядкам</span>
+      <button id="btnExitQuickPlant" type="button" class="w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-400 active:scale-90 text-white font-black text-xs flex items-center justify-center shrink-0 cursor-pointer" title="Убрать из рук" aria-label="Убрать из рук">✕</button>
+    </div>
+
+    <!-- Floating Seed Picker Tray (manual selection only) -->
+    <div id="quickSeedTray" class="hidden pointer-events-auto pop-in w-[290px] sm:w-[316px] max-w-[92vw] rounded-[22px] p-2.5 bg-gradient-to-b from-[#fffdf6] to-[#fae9c3] border-[3px] border-[#8a4b14] shadow-[0_14px_34px_rgba(35,18,6,0.45),0_4px_0_#6b3410,inset_0_2px_0_#ffffff]">
+      <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#e2c288]">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-base">🌱</span>
+          <span class="text-xs sm:text-sm font-black text-[#4a260a] truncate">Взять саженец в руки</span>
+        </div>
+        <button id="btnCloseQuickSeedTray" type="button" class="w-7 h-7 rounded-xl bg-[#f3dfb4] hover:bg-[#ebd09a] text-[#5c2d0c] font-black text-xs flex items-center justify-center cursor-pointer" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="quickSeedGrid" class="grid grid-cols-2 gap-1.5 max-h-[44dvh] overflow-y-auto pr-0.5"></div>
+      <div class="mt-2 pt-1.5 border-t border-[#e2c288] text-[10px] font-extrabold text-[#6b3410]/85 text-center">
+        👆 Потяни саженец прямо на грядки (как в Hay Day)
+      </div>
+    </div>
+
+    <!-- Bottom-Right Action Buttons Row -->
+    <div class="flex items-end gap-2.5 pointer-events-auto">
+      <!-- Harvest Basket Hand-Tool Button -->
+      <button id="btnQuickHarvest" type="button" class="quick-dock-btn relative w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] rounded-[20px] bg-gradient-to-b from-[#fff7dc] via-[#fde298] to-[#f4bd4f] border-[3px] border-[#8a4b14] shadow-[0_8px_18px_rgba(58,28,6,0.38),0_4px_0_#6b3410,inset_0_2px_0_rgba(255,255,255,0.85)] flex flex-col items-center justify-center cursor-pointer touch-none" title="Взять корзинку для сбора урожая и продукции" aria-label="Взять корзинку">
+        <span class="text-[26px] sm:text-[28px] leading-none drop-shadow-sm">🧺</span>
+        <span id="quickHarvestLabel" class="text-[10px] font-black text-[#4a260a] leading-tight mt-0.5">Сбор</span>
+        <span id="quickHarvestBadge" class="hidden absolute -top-2 -right-2 min-w-[24px] h-[24px] px-1.5 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 border-2 border-[#fff8e7] text-white text-[11px] font-black flex items-center justify-center shadow-md tabular-nums">0</span>
+      </button>
+
+      <!-- Seed Picker / Quick-Plant Hand-Tool Button -->
+      <button id="btnQuickSeed" type="button" class="quick-dock-btn relative w-[66px] h-[66px] sm:w-[70px] sm:h-[70px] rounded-[22px] bg-gradient-to-b from-[#ecfdf5] via-[#a7f3d0] to-[#34d399] border-[3px] border-[#065f46] shadow-[0_8px_18px_rgba(6,78,59,0.38),0_4px_0_#064e3b,inset_0_2px_0_rgba(255,255,255,0.85)] flex flex-col items-center justify-center cursor-pointer touch-none" title="Взять саженец для посадки" aria-label="Выбрать саженец">
+        <span id="quickSeedEmoji" class="text-[26px] sm:text-[28px] leading-none drop-shadow-sm">🌾</span>
+        <span id="quickSeedLabel" class="text-[10px] font-black text-[#064e3b] leading-tight mt-0.5">Саженец</span>
+        <span id="quickSeedCost" class="absolute -top-2 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#fff8e7] border-2 border-[#8a4b14] text-[#5c2d0c] text-[10px] font-black leading-none shadow-sm tabular-nums">2$</span>
+      </button>
+    </div>
+  </div>
+  <div id="quickToolCursor" aria-hidden="true">🧺</div>
 
   <!-- MOVE MODE FLOATING PILL -->
   <div id="moveBanner" class="hidden fixed left-1/2 -translate-x-1/2 z-30 pointer-events-auto" style="top: max(8px, env(safe-area-inset-top));">
@@ -1181,6 +1273,80 @@
             <span id="barnProdCountLbl" class="text-[11px] font-black text-[#5c2d0c]">0 шт.</span>
           </div>
           <div id="barnProdGrid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE CELLAR BUILDING MODAL (ПОГРЕБ И БОЧКИ ВЫДЕРЖКИ) -->
+  <div id="cellarModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[450px] max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="cellarModalIcon" class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🏛️</span>
+          <div class="min-w-0">
+            <h2 id="cellarTitle" class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">Погреб • Ур. 1</h2>
+            <div id="cellarSub" class="text-[11px] font-extrabold text-emerald-700 truncate">Бочки выдержки и прохладный склад</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnCellarManage" class="px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] cursor-pointer" title="Повернуть / Перенести / Продать">Меню</button>
+          <button id="btnCloseCellar" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
+        <button id="btnCellarUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+        <!-- Cold Storage Bonus Overview -->
+        <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5 grid grid-cols-2 gap-2.5">
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-black text-[#3b1b06] mb-1">
+              <span>🌾 Силос</span>
+              <span id="cellarSiloCapText" class="text-emerald-700 tabular-nums">0 / 35</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-amber-200/70 overflow-hidden border border-amber-400/50">
+              <div id="cellarSiloCapBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-600 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-black text-[#3b1b06] mb-1">
+              <span>📦 Амбар</span>
+              <span id="cellarBarnCapText" class="text-amber-700 tabular-nums">0 / 25</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-amber-200/70 overflow-hidden border border-amber-400/50">
+              <div id="cellarBarnCapBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free Cold Kvass Perk (every 12 min) -->
+        <button id="btnCellarKvass" class="w-full text-left cartoon-btn p-2.5 rounded-2xl bg-gradient-to-r from-sky-50 to-amber-50 border-2 border-amber-400/80 flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white border border-amber-300 flex items-center justify-center text-lg shrink-0">🍺</span>
+            <div class="min-w-0">
+              <div class="font-black text-xs text-[#3b1b06]">Холодный квас из погреба</div>
+              <div id="cellarKvassDesc" class="text-[10px] font-bold text-amber-950/75">Освежает: +18⚡ энергии и +5 XP раз в 12 мин</div>
+            </div>
+          </div>
+          <span id="cellarKvassBadge" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white">Выпить</span>
+        </button>
+
+        <!-- Active Aging Casks -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-black uppercase tracking-wide text-amber-900/80">🛢️ Бочки выдержки</span>
+            <span id="cellarSlotsBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-[#3b1b06]">0 / 1 бочек</span>
+          </div>
+          <div id="cellarCasksList" class="space-y-2"></div>
+        </div>
+
+        <!-- Cellar Aging Recipes (+65% value!) -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-black uppercase tracking-wide text-amber-900/80">🏺 Закладка на выдержку (+65% к киоску)</span>
+          </div>
+          <div id="cellarRecipesList" class="space-y-2"></div>
         </div>
       </div>
     </div>
@@ -1725,6 +1891,7 @@
                 this._flushCloud(d);
               }
               this.syncProfileUI();
+              if (typeof SB_SYNC !== 'undefined') SB_SYNC.push(true);
               return;
             }
           } catch (_) {
@@ -1732,6 +1899,7 @@
           }
           this.cloudChecked = true;
           this.syncProfileUI();
+          if (typeof SB_SYNC !== 'undefined') SB_SYNC.push(true);
         },
         _writeLocal(str) {
           const key = this.getLocalKey();
@@ -2695,7 +2863,7 @@
           activeField: 0, zones: [0], tutDone: false, tutBigV2Done: false, tutFullDone: false, tutIconStep: 0, tutSoldKiosk: false, tutShippedOrder: false, tutHouseRewarded: false,
           sfxVol: 80, bgmVol: 60, showPcHints: true,
           claimedAch: [], lastSeenAt: 0, lastWheelSpinAt: 0,
-          barnInspectAt: 0, barnPackAt: {}, eventState: null, visitorLastAt: 0,
+          barnInspectAt: 0, barnPackAt: {}, cellarKvasAt: 0, cellarCasks: [], eventState: null, visitorLastAt: 0,
           inv: {}, orders: [],
           stats: { cropsBuilt: 0, totalBuilt: 0, autoBuilt: 0, harvests: 0, upgrades: 0, totalEarned: 0, maxLvl: 1 }
         };
@@ -2712,6 +2880,8 @@
         s.gear = Object.assign({}, base.gear, raw.gear || {});
         s.inv = Object.assign({}, raw.inv || {});
         s.barnPackAt = (raw.barnPackAt && typeof raw.barnPackAt === 'object') ? Object.assign({}, raw.barnPackAt) : {};
+        if (typeof s.cellarKvasAt !== 'number' || !isFinite(s.cellarKvasAt)) s.cellarKvasAt = 0;
+        if (!Array.isArray(s.cellarCasks)) s.cellarCasks = [];
         s.fields = Object.assign({}, base.fields, raw.fields || {});
         [0, 1, 2, 3].forEach(id => {
           if (!s.fields[id] || typeof s.fields[id] !== 'object') s.fields[id] = {};
@@ -3026,6 +3196,8 @@
         const PLOT_SPEED_MULT = [1.0, 1.0, 1.20, 1.45, 1.75, 2.15];
         if (selfTile && selfTile.lvl > 1) mult *= (PLOT_SPEED_MULT[Math.min(5, selfTile.lvl)] || 2.15);
         if (selfTile && selfTile.watered) mult *= 1.60;
+        if (selfTile && (selfTile.soilCare === 'goldenSoil' || selfTile.goldenSoil)) mult *= 1.18;
+        else if (selfTile && (selfTile.soilCare === 'fertilize' || selfTile.fertilized)) mult *= 1.15;
         if (typeof getActiveEvent === 'function' && getActiveEvent().id === 'fast_grow') mult *= 1.2;
         if (activeHouseBuffId() === 'tea') mult *= 1.20;
         if (activeHouseBuffId() === 'soup') mult *= 1.15;
@@ -5126,14 +5298,37 @@
         const g = new THREE.Group();
         const meta = { group: g, popScale: 0.1, cropHolder: null, ring: null, soilMesh: null, stage: -1, rotor: null, spinY: null, droneObj: null, critters: [] };
         if (isCrop(type) || type === 'plot') {
-          // Reworked raised wooden garden bed with corner pegs and rich furrowed soil
-          const frame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.26, 2.06), woodMat)); frame.position.y = 0.13; frame.castShadow = true; g.add(frame);
+          // Reworked raised wooden garden bed with level trim + soil care visuals (compost, tilled, golden soil)
+          const _td = (tileKey && typeof curTiles === 'function') ? curTiles()[tileKey] : null;
+          const sc = _td ? (_td.soilCare || (_td.goldenSoil ? 'goldenSoil' : (_td.fertilized ? 'fertilize' : (_td.tilled ? 'till' : null)))) : null;
+          const isFert = sc === 'fertilize';
+          const isGoldSoil = sc === 'goldenSoil';
+          const isTilled = sc === 'till';
+          const frameMat = lvl >= 4 ? mat(0x9a5b1d) : (lvl >= 2 ? mat(0xb26d2a) : woodMat);
+          const frame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.26, 2.06), frameMat)); frame.position.y = 0.13; frame.castShadow = true; g.add(frame);
+          const capMat = lvl >= 4 ? mat(0xfbbf24) : (lvl >= 3 ? mat(0xd97706) : null);
           [[-0.98,-0.98],[0.98,-0.98],[-0.98,0.98],[0.98,0.98]].forEach(([px, pz]) => {
-            const peg = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.18), woodMat));
+            const peg = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.18), frameMat));
             peg.position.set(px, 0.18, pz); peg.castShadow = true; g.add(peg);
+            if (capMat) {
+              const cap = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.22), capMat);
+              cap.position.set(px, 0.37, pz); g.add(cap);
+            }
           });
-          const sMat = tmat(T2D.soil, watered ? 0x8f745e : 0xffffff).clone();
+          let soilTint = 0xffffff;
+          if (watered) soilTint = 0x8f745e;
+          else if (isGoldSoil) soilTint = 0xe8c98a;
+          else if (isFert) soilTint = 0xb99d7c;
+          else if (isTilled) soilTint = 0xdcc5a4;
+          const sMat = tmat(T2D.soil, soilTint).clone();
           const soil = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.28, 1.80), sMat); soil.position.y = 0.15; g.add(soil);
+          if (isFert || isGoldSoil) {
+            const fleckMat = new THREE.MeshBasicMaterial({ color: isGoldSoil ? 0xfde047 : 0x4ade80 });
+            [[-0.55,-0.45],[0.48,-0.52],[-0.15,0.12],[0.55,0.42],[-0.52,0.48],[0.12,-0.18]].forEach(([fx, fz]) => {
+              const fl = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.04, 0.11), fleckMat);
+              fl.position.set(fx, 0.30, fz); g.add(fl);
+            });
+          }
           const ring = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.07, 2.18), new THREE.MeshBasicMaterial({ color: 0xfde047 })); ring.position.y = 0.04; ring.visible = false; g.add(ring);
           const ch = new THREE.Group(); ch.position.y = 0.28; g.add(ch);
           meta.ring = ring; meta.cropHolder = ch; meta.soilMesh = soil;
@@ -8104,7 +8299,58 @@
         return n;
       }
 
-      function save() { VK.save(S); updateHUD(); updateMiniTutorial(); if (inStartMenu) updateStartMenuUI(); }
+      const SB_SYNC = {
+        url: 'https://hhxfqudbcyvwkqwjrjib.supabase.co/rest/v1/rpc/upsert_player',
+        key: 'sb_publishable_DzB6aZRUPvVBj3qSITlU5w_ihzN3PdU',
+        lastSentAt: 0,
+        lastKeySig: '',
+        inFlight: false,
+        getPlayerId() {
+          if (VK.userId) return String(VK.userId);
+          if (S && S.vkUserId) return String(S.vkUserId);
+          try {
+            let gid = localStorage.getItem('moy_hutor_guest_id');
+            if (!gid) {
+              gid = 'guest_' + Math.random().toString(36).slice(2, 10);
+              localStorage.setItem('moy_hutor_guest_id', gid);
+            }
+            return gid;
+          } catch (_) {
+            return 'guest_session';
+          }
+        },
+        push(force = false) {
+          if (typeof S === 'undefined' || !S || this.inFlight) return;
+          const now = Date.now();
+          const keySig = `${S.level || 1}|${S.farmName || ''}|${(S.zones && S.zones.length) || 1}`;
+          if (!force && keySig === this.lastKeySig && (now - this.lastSentAt) < 25000) return;
+          this.inFlight = true;
+          this.lastSentAt = now;
+          this.lastKeySig = keySig;
+          const payload = {
+            p_vk_id: this.getPlayerId(),
+            p_name: (VK.user && VK.user.name) || S.vkUserName || 'Гость',
+            p_farm_name: S.farmName || 'Мой Хутор',
+            p_level: Math.max(1, Math.round(S.level || 1)),
+            p_gold: Math.max(0, Math.round(S.gold || 0)),
+            p_gems: Math.max(0, Math.round(S.gems || 0)),
+            p_total_earned: Math.max(0, Math.round((S.stats && S.stats.totalEarned) || 0)),
+            p_harvests: Math.max(0, Math.round((S.stats && S.stats.harvests) || 0)),
+            p_zones_count: Math.max(1, (Array.isArray(S.zones) ? S.zones.length : 1))
+          };
+          fetch(this.url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': this.key
+            },
+            body: JSON.stringify(payload),
+            keepalive: true
+          }).catch(() => {}).finally(() => { this.inFlight = false; });
+        }
+      };
+
+      function save() { VK.save(S); SB_SYNC.push(false); updateHUD(); updateMiniTutorial(); if (inStartMenu) updateStartMenuUI(); }
 
       function updateHUD() {
         document.getElementById('hudGold').textContent = S.gold;
@@ -8141,6 +8387,7 @@
         if (bBadge) { if (bt > 0) { bBadge.textContent = bt; bBadge.classList.remove('hidden'); } else bBadge.classList.add('hidden'); }
         const siloLbl = document.getElementById('hudSiloCount');
         if (siloLbl) siloLbl.textContent = `${siloTotal()}/${siloCapacity()}`;
+        if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
       }
 
       function updateStartMenuUI() {
@@ -8160,10 +8407,13 @@
         document.getElementById('tutModal').classList.add('hidden');
         document.getElementById('miniTutBar').classList.add('hidden');
         document.getElementById('startMenu').classList.remove('hidden');
+        const _qfd = document.getElementById('quickFarmDock'); if (_qfd) _qfd.classList.remove('dock-visible');
+        if (typeof setQuickPlantMode === 'function') setQuickPlantMode(false, false);
+        if (typeof closeQuickSeedTray === 'function') closeQuickSeedTray();
         tutRing.visible = false;
       }
       function enterGameFromMenu() {
-        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _mcc = document.getElementById('mobileCamControls'); if (_mcc) _mcc.classList.add('cam-visible'); if (typeof syncPcHintsUI === 'function') syncPcHintsUI();
+        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _mcc = document.getElementById('mobileCamControls'); if (_mcc) _mcc.classList.add('cam-visible'); const _qfd = document.getElementById('quickFarmDock'); if (_qfd) _qfd.classList.add('dock-visible'); if (typeof syncPcHintsUI === 'function') syncPcHintsUI(); if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
         if (typeof syncDailyAndOffline === 'function') {
           const _res = syncDailyAndOffline(false);
           if ((_res && _res.elapsedSec >= 2) || _pendingOfflineRipened > 0) {
@@ -8253,7 +8503,7 @@
           clearIconTourHighlight();
           badge.textContent = 'Шаг 2 из 5';
           title.textContent = 'Посей новые культуры';
-          sub.textContent = 'Нажми на подсвеченную пустую грядку и выбери культуру. Соседние грядки можно засеять сразу кнопкой «Все ×N»!';
+          sub.textContent = 'Нажми на кнопку «🌱 Саженец» справа снизу и потяни выбранную культуру прямо на пустые грядки!';
           prog.textContent = `${cropsCount}/2`;
           if (emptyBedEntry) {
             const [ec, er] = emptyBedEntry[0].split(',').map(Number);
@@ -9030,97 +9280,150 @@
 
       function openPlantPopup(key, sx, sy) {
         closePopup(); activeBuildHit = null;
-        const cluster = getConnectedEmptyPlots(key, curTiles());
-        const clusterCount = cluster.length;
-        const _pTile = curTiles()[key];
-        const _pLvl = (_pTile && _pTile.lvl) ? _pTile.lvl : 1;
-        const _pBonus = [0, 0, 20, 45, 75, 115][Math.min(5, _pLvl)];
-        document.getElementById('buildPopupTitle').innerHTML = `🌱 Что посадить? <span class="text-[11px] text-emerald-700 font-extrabold">${_pBonus ? `Ур.${_pLvl} (+${_pBonus}%)` : `Ур.${_pLvl}`}${clusterCount >= 2 ? ` • рядом ${clusterCount}` : ''}</span>`;
-        document.getElementById('buildPopupTabs').classList.add('hidden');
-        const box = document.getElementById('buildChoices'); box.innerHTML = '';
-        let selectedPlantQty = 1;
-        const renderPlantCropRows = () => {
-          box.innerHTML = '';
-          if (clusterCount >= 2) {
-            const qtyBar = document.createElement('div');
-            qtyBar.className = 'w-full rounded-2xl bg-[#f5e7c4] border-2 border-[#d4af71] px-2.5 py-2 mb-1 flex flex-col gap-1.5';
-            const topRow = document.createElement('div');
-            topRow.className = 'flex items-center justify-between gap-2';
-            topRow.innerHTML = `<span class="text-[11px] font-black text-[#4a260a]">🌱 Сколько грядок засадить:</span>`;
-            const stepper = document.createElement('div');
-            stepper.className = 'inline-flex items-center gap-1';
-            const btnMinus = document.createElement('button');
-            btnMinus.className = 'w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#b47228] font-black text-sm text-[#3b1b06] cursor-pointer flex items-center justify-center';
-            btnMinus.textContent = '−';
-            btnMinus.disabled = selectedPlantQty <= 1;
-            btnMinus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty > 1) { selectedPlantQty--; SFX.ui(); renderPlantCropRows(); } });
-            const qtyBadge = document.createElement('span');
-            qtyBadge.className = 'min-w-[44px] text-center font-black text-xs px-2 py-1 rounded-xl bg-white border border-[#d4af71] text-[#291608] tabular-nums';
-            qtyBadge.textContent = `${selectedPlantQty} / ${clusterCount}`;
-            const btnPlus = document.createElement('button');
-            btnPlus.className = 'w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#b47228] font-black text-sm text-[#3b1b06] cursor-pointer flex items-center justify-center';
-            btnPlus.textContent = '+';
-            btnPlus.disabled = selectedPlantQty >= clusterCount;
-            btnPlus.addEventListener('click', ev => { ev.stopPropagation(); if (selectedPlantQty < clusterCount) { selectedPlantQty++; SFX.ui(); renderPlantCropRows(); } });
-            stepper.append(btnMinus, qtyBadge, btnPlus);
-            topRow.appendChild(stepper);
-            qtyBar.appendChild(topRow);
-
-            const presetsRow = document.createElement('div');
-            presetsRow.className = 'flex items-center gap-1 flex-wrap';
-            const presetVals = Array.from(new Set([1, 2, 4, 6, clusterCount].filter(v => v >= 1 && v <= clusterCount))).sort((a, b) => a - b);
-            presetVals.forEach(v => {
-              const pBtn = document.createElement('button');
-              const isAct = selectedPlantQty === v;
-              pBtn.className = `px-2.5 py-1 rounded-xl text-[11px] font-black border cursor-pointer transition ${isAct ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border-emerald-900/40 shadow-sm' : 'bg-white/90 hover:bg-amber-50 text-[#3b1b06] border-[#d4af71]'}`;
-              pBtn.textContent = v === clusterCount ? `Все (${v})` : `×${v}`;
-              pBtn.addEventListener('click', ev => { ev.stopPropagation(); selectedPlantQty = v; SFX.ui(); renderPlantCropRows(); });
-              presetsRow.appendChild(pBtn);
-            });
-            qtyBar.appendChild(presetsRow);
-            box.appendChild(qtyBar);
-          }
-
-          ITEMS.filter(it => it.cat === 'crops').forEach(it => {
-            const unitCost = getItemCost(it);
-            const totalCost = unitCost * selectedPlantQty;
-            const locked = S.level < it.reqLvl;
-            const can = !locked && S.gold >= totalCost && (!S.tutFullDone || S.energy >= selectedPlantQty);
-            const doPlant = () => {
-              if (selectedPlantQty <= 1) plantCropOnPlot(key, it.id);
-              else plantAllEmptyPlots(it.id, cluster.slice(0, selectedPlantQty));
-            };
-            const wrapRow = document.createElement('div');
-            wrapRow.className = `w-full cartoon-btn p-2 rounded-2xl flex items-center justify-between gap-1.5 border-2 transition ${can ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:from-[#ffffff] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]' : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75'}`;
-
-            const mainBtn = document.createElement('button');
-            mainBtn.className = 'flex-1 text-left flex items-center gap-2 min-w-0 cursor-pointer';
-            mainBtn.innerHTML = `
-              <span class="text-2xl leading-none shrink-0">${locked ? '🔒' : it.emoji}</span>
-              <div class="min-w-0">
-                <div class="font-black text-xs text-[#291608] leading-tight flex items-center flex-wrap">${it.name}${selectedPlantQty > 1 ? ` <span class="ml-1 text-emerald-700">×${selectedPlantQty}</span>` : ''} ${locked ? `<span class="ml-1 text-rose-600">(Ур.${it.reqLvl})</span>` : ''}</div>
-                <div class="text-[10px] font-bold text-amber-950/75 leading-snug line-clamp-1">${it.desc}</div>
-              </div>`;
-            mainBtn.addEventListener('click', ev => { ev.stopPropagation(); doPlant(); });
-
-            const actionsDiv = document.createElement('div');
-            actionsDiv.className = 'flex items-center gap-1 shrink-0';
-            const plantBtn = document.createElement('button');
-            plantBtn.className = 'font-black text-[11px] px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-[#6b3410] to-[#3b1b06] text-amber-200 border border-[#b47228] shadow-sm inline-flex items-center gap-1 cursor-pointer';
-            plantBtn.innerHTML = `${totalCost}<span class="coin-ico" style="width:11px;height:11px;font-size:7px;border-width:1.5px">$</span>${selectedPlantQty > 1 ? ` <span class="text-emerald-300 text-[10px]">• ${selectedPlantQty}⚡</span>` : ''}`;
-            plantBtn.addEventListener('click', ev => { ev.stopPropagation(); doPlant(); });
-            actionsDiv.appendChild(plantBtn);
-
-            wrapRow.appendChild(mainBtn);
-            wrapRow.appendChild(actionsDiv);
-            box.appendChild(wrapRow);
-          });
-        };
-        renderPlantCropRows();
         const plotTile = curTiles()[key];
-        const plotLvl = (plotTile && plotTile.lvl) ? plotTile.lvl : 1;
+        if (!plotTile || plotTile.type !== 'plot') { closeBuildPopup(); return; }
+        const plotLvl = plotTile.lvl || 1;
         const plotDef = ITEM_MAP.plot;
         const PLOT_BONUS_PCT = [0, 0, 20, 45, 75, 115];
+        const curBonus = PLOT_BONUS_PCT[Math.min(5, plotLvl)] || 0;
+        const activeCare = plotTile.soilCare || (plotTile.goldenSoil ? 'goldenSoil' : (plotTile.fertilized ? 'fertilize' : (plotTile.tilled ? 'till' : null)));
+
+        document.getElementById('buildPopupTitle').innerHTML = `🪴 Грядка <span class="text-[11px] text-emerald-700 font-extrabold">${curBonus ? `Ур.${plotLvl} (+${curBonus}% рост)` : `Ур.${plotLvl}`}</span>`;
+        document.getElementById('buildPopupTabs').classList.add('hidden');
+        const box = document.getElementById('buildChoices');
+        box.innerHTML = '';
+
+        // 1. Soil status strip (1 active treatment per sowing cycle)
+        const statusRow = document.createElement('div');
+        statusRow.className = 'w-full rounded-2xl bg-[#f5e7c4] border-2 border-[#d4af71] px-3 py-2 flex flex-wrap items-center gap-1.5';
+        const careBadges = {
+          till: '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">⛏️ Взрыхлена (+12% XP)</span>',
+          fertilize: '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">🌿 Перегной (+15% рост, +10% шанс доп. плода)</span>',
+          goldenSoil: '<span class="px-2 py-0.5 rounded-full bg-yellow-500 text-[#3b1b06] text-[10px] font-black">✨ Чернозём (+18% рост, +22% шанс доп. плода)</span>'
+        };
+        if (activeCare && careBadges[activeCare]) {
+          statusRow.innerHTML = `<div class="w-full text-[10px] font-black text-[#5c2d0c] mb-0.5">Активный уход на следующий посев (1 на цикл):</div>${careBadges[activeCare]}`;
+        } else if (plotLvl < 2) {
+          statusRow.innerHTML = `<div class="text-[11px] font-bold text-[#6b3410]/85 leading-snug">Улучшай грядку, чтобы открывать агроприёмы ухода за почвой. На один посев можно выбрать только один уход.</div>`;
+        } else {
+          statusRow.innerHTML = `<div class="text-[11px] font-bold text-[#6b3410]/85 leading-snug">Выбери один вид ухода перед посевом — он слегка усилит следующий урожай и сбросится после сбора.</div>`;
+        }
+        box.appendChild(statusRow);
+
+        // 2. Level-gated, mutually exclusive soil care helpers (auto-unlock at Plot Lv. 2, 3, 4)
+        const careActions = [
+          {
+            id: 'till',
+            reqPlotLvl: 2,
+            emoji: '⛏️',
+            name: 'Рыхление почвы',
+            desc: '+12% к опыту за сбор следующего урожая',
+            cost: 12,
+            energy: 2,
+            doneLabel: 'Активно',
+            apply: () => {
+              plotTile.soilCare = 'till';
+              plotTile.tilled = true; plotTile.fertilized = false; plotTile.goldenSoil = false;
+              const [pc, pr] = key.split(',').map(Number), pos = tileCenterWorld(pc, pr, 1);
+              rebuildTile(key, true);
+              SFX.dig();
+              spawnBurst(pos.x, 0.7, pos.z, 0xd97706, 8);
+              floatMsg(pos.x, 1.4, pos.z, '⛏️ Почва взрыхлена', '#fbbf24');
+            }
+          },
+          {
+            id: 'fertilize',
+            reqPlotLvl: 3,
+            emoji: '🌿',
+            name: 'Органический перегной',
+            desc: '+15% к скорости роста и 10% шанс на +1 плод',
+            cost: 35,
+            energy: 2,
+            doneLabel: 'Активно',
+            apply: () => {
+              plotTile.soilCare = 'fertilize';
+              plotTile.fertilized = true; plotTile.tilled = false; plotTile.goldenSoil = false;
+              const [pc, pr] = key.split(',').map(Number), pos = tileCenterWorld(pc, pr, 1);
+              rebuildTile(key, true);
+              SFX.plant();
+              spawnBurst(pos.x, 0.8, pos.z, 0x4ade80, 10);
+              floatMsg(pos.x, 1.45, pos.z, '🌿 Перегной внесён', '#4ade80');
+            }
+          },
+          {
+            id: 'goldenSoil',
+            reqPlotLvl: 4,
+            emoji: '✨',
+            name: 'Плодородный чернозём',
+            desc: '+18% к скорости роста и 22% шанс на +1 плод',
+            cost: 85,
+            energy: 3,
+            doneLabel: 'Активно',
+            apply: () => {
+              plotTile.soilCare = 'goldenSoil';
+              plotTile.goldenSoil = true; plotTile.fertilized = false; plotTile.tilled = false;
+              const [pc, pr] = key.split(',').map(Number), pos = tileCenterWorld(pc, pr, 1);
+              rebuildTile(key, true);
+              SFX.upgrade();
+              spawnBurst(pos.x, 0.9, pos.z, 0xfde047, 12);
+              floatMsg(pos.x, 1.5, pos.z, '✨ Чернозём готов', '#fde047');
+            }
+          }
+        ];
+
+        careActions.forEach(act => {
+          const locked = plotLvl < act.reqPlotLvl;
+          const isThisActive = activeCare === act.id;
+          const blockedByOther = Boolean(activeCare && activeCare !== act.id);
+          const canPay = !locked && !isThisActive && !blockedByOther && S.gold >= act.cost && (!S.tutFullDone || S.energy >= act.energy);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.disabled = locked || isThisActive || blockedByOther;
+          row.className = `w-full cartoon-btn p-2.5 rounded-2xl flex items-center justify-between gap-2 border-2 text-left transition ${
+            isThisActive
+              ? 'bg-emerald-50/95 border-emerald-500 cursor-default'
+              : (locked || blockedByOther)
+                ? 'bg-[#eadbc0]/75 border-[#cfb689] opacity-70 cursor-not-allowed'
+                : canPay
+                  ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] cursor-pointer shadow-[0_2px_0_rgba(138,75,20,0.22)]'
+                  : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75 cursor-pointer'
+          }`;
+          let rightHtml = '';
+          if (locked) {
+            rightHtml = `<span class="px-2.5 py-1 rounded-xl bg-amber-900/15 text-[#6b3410] text-[10px] font-black shrink-0 whitespace-nowrap">🔒 Ур.${act.reqPlotLvl} грядки</span>`;
+          } else if (isThisActive) {
+            rightHtml = `<span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-black shrink-0">✓ ${act.doneLabel}</span>`;
+          } else if (blockedByOther) {
+            rightHtml = `<span class="px-2 py-1 rounded-xl bg-amber-900/12 text-[#6b3410]/70 text-[10px] font-extrabold shrink-0">1 на посев</span>`;
+          } else {
+            rightHtml = `<span class="font-black text-[11px] px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-[#6b3410] to-[#3b1b06] text-amber-200 border border-[#b47228] shadow-sm inline-flex items-center gap-1 shrink-0">${act.cost}<span class="coin-ico" style="width:11px;height:11px;font-size:7px;border-width:1.5px">$</span> • <span class="text-emerald-300">${act.energy}⚡</span></span>`;
+          }
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-2xl leading-none shrink-0">${locked ? '🔒' : act.emoji}</span>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-[#291608] leading-tight">${act.name}</div>
+                <div class="text-[10px] font-bold text-amber-950/75 leading-snug">${act.desc}</div>
+              </div>
+            </div>
+            ${rightHtml}
+          `;
+          if (!locked && !isThisActive && !blockedByOther) {
+            row.addEventListener('click', ev => {
+              ev.stopPropagation();
+              if (S.gold < act.cost) { SFX.err(); toast(`Нужно ${act.cost}$!`); return; }
+              if (S.tutFullDone && !spendEnergy(act.energy)) return;
+              S.gold -= act.cost;
+              S.daily.actions++;
+              act.apply();
+              save();
+              openPlantPopup(key, sx, sy);
+            });
+          }
+          box.appendChild(row);
+        });
+
+        // Header upgrade + manage buttons
         const upgPlotBtn = document.getElementById('btnUpgradePlot');
         upgPlotBtn.classList.remove('hidden');
         if (plotLvl >= plotDef.maxLvl) {
@@ -9150,8 +9453,9 @@
             addXp(6 + nextLvl * 3);
             SFX.upgrade();
             spawnBurst(pos.x, 1.2, pos.z, 0xfde047, 14);
-            floatMsg(pos.x, 1.7, pos.z, `⭐ Грядка Ур.${nextLvl} (+${PLOT_BONUS_PCT[nextLvl]}% рост)!`, '#4ade80');
-            toast(`🌱 Грядка улучшена до Ур.${nextLvl} — саженцы растут на +${PLOT_BONUS_PCT[nextLvl]}% быстрее!`);
+            const unlockHint = nextLvl === 2 ? ' • Открыто рыхление!' : (nextLvl === 3 ? ' • Открыт перегной!' : (nextLvl === 4 ? ' • Открыт чернозём!' : ''));
+            floatMsg(pos.x, 1.7, pos.z, `⭐ Грядка Ур.${nextLvl}!`, '#4ade80');
+            toast(`🌱 Грядка улучшена до Ур.${nextLvl} (+${PLOT_BONUS_PCT[nextLvl]}% рост)${unlockHint}`);
             save();
             openPlantPopup(key, sx, sy);
           };
@@ -9173,7 +9477,402 @@
       document.getElementById('tabDecor').addEventListener('click', () => { activeBuildCat = 'decor'; SFX.ui(); renderBuildChoices(); });
       function closeBuildPopup() { activeBuildHit = null; document.getElementById('buildPopup').classList.add('hidden'); }
       function closePopup() { activePopKey = null; document.getElementById('upgradePopup').classList.add('hidden'); }
-      function closeAllPopups() { closePopup(); closeBuildPopup(); }
+      function closeAllPopups() { closePopup(); closeBuildPopup(); if (typeof closeQuickSeedTray === 'function') closeQuickSeedTray(); }
+
+      // --- QUICK FARM DOCK (HAY DAY STYLE: DRAG BASKET / SEED STRAIGHT ONTO FIELD + SWEEP) ---
+      let quickToolMode = null; // null | 'harvest' | 'plant'
+      let isQuickToolSwiping = false;
+      let quickToolSwipedCount = 0;
+      let quickToolSwipedKeys = new Set();
+      let quickToolStopToastShown = false;
+      let hayDayDrag = null; // { pointerId, mode: 'harvest'|'plant', cropId, startX, startY, dragging, fromTray, actedCount, swipedKeys, pointerType }
+      let quickToolPopTimer = null;
+
+      function getSelectedQuickCrop() {
+        const crops = ITEMS.filter(it => it.cat === 'crops');
+        const cur = ITEM_MAP[S.lastCrop];
+        if (cur && cur.cat === 'crops' && S.level >= cur.reqLvl) return cur;
+        const unlocked = crops.filter(it => S.level >= it.reqLvl);
+        return unlocked[0] || crops[0];
+      }
+
+      function isTileHarvestable(tile) {
+        if (!tile) return false;
+        if (isCrop(tile.type) && tile.prog >= 1) return true;
+        const def = ITEM_MAP[tile.type];
+        if (def && def.cycleSec && tile.ready > 0) return true;
+        return false;
+      }
+
+      function countReadyOnActiveField() {
+        const tiles = curTiles();
+        let ready = 0;
+        for (const k in tiles) {
+          if (isTileHarvestable(tiles[k])) ready++;
+        }
+        return ready;
+      }
+
+      function closeQuickSeedTray() {
+        const tray = document.getElementById('quickSeedTray');
+        if (tray) tray.classList.add('hidden');
+      }
+
+      function showQuickToolCursor(cx, cy, forceMode, forceCropId, isMouse = false) {
+        const cur = document.getElementById('quickToolCursor');
+        const mode = forceMode || quickToolMode;
+        if (!cur || !mode) return;
+        const crop = forceCropId ? ITEM_MAP[forceCropId] : getSelectedQuickCrop();
+        cur.textContent = mode === 'harvest' ? '🧺' : (crop ? crop.emoji : '🌱');
+        cur.classList.toggle('tool-plant', mode === 'plant');
+        cur.classList.toggle('tool-mouse', Boolean(isMouse));
+        cur.style.left = `${cx}px`;
+        cur.style.top = `${cy}px`;
+        cur.classList.add('visible');
+      }
+
+      function pulseQuickToolCursor() {
+        const cur = document.getElementById('quickToolCursor');
+        if (!cur) return;
+        cur.classList.add('tool-pop');
+        if (quickToolPopTimer) clearTimeout(quickToolPopTimer);
+        quickToolPopTimer = setTimeout(() => { cur.classList.remove('tool-pop'); }, 110);
+        if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+      }
+
+      function hideQuickToolCursor() {
+        const cur = document.getElementById('quickToolCursor');
+        if (cur) cur.classList.remove('visible', 'tool-pop', 'tool-mouse');
+        if (document.body.style.cursor === 'none') document.body.style.cursor = '';
+      }
+
+      function setQuickToolMode(mode, showToast = false) {
+        quickToolMode = (mode === 'harvest' || mode === 'plant') ? mode : null;
+        if (!quickToolMode && !hayDayDrag) hideQuickToolCursor();
+        const bar = document.getElementById('quickPlantBar');
+        const txt = document.getElementById('quickPlantBarText');
+        const btnSeed = document.getElementById('btnQuickSeed');
+        const btnHarvest = document.getElementById('btnQuickHarvest');
+        const lblH = document.getElementById('quickHarvestLabel');
+        const lblS = document.getElementById('quickSeedLabel');
+        const crop = getSelectedQuickCrop();
+
+        if (quickToolMode === 'plant' && crop) {
+          S.lastCrop = crop.id;
+          if (bar) {
+            bar.className = 'pointer-events-auto pop-in flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-[#065f46] to-[#064e3b] border-2 border-emerald-300/80 shadow-[0_8px_22px_rgba(6,78,59,0.48)] text-white text-xs font-black max-w-[90vw]';
+          }
+          if (txt) txt.textContent = `🌱 ${crop.emoji} ${crop.name} (${getItemCost(crop)}$) — веди по грядкам`;
+          if (btnSeed) btnSeed.classList.add('quick-plant-active');
+          if (btnHarvest) btnHarvest.classList.remove('quick-harvest-active');
+          if (lblH) lblH.textContent = 'Сбор';
+          if (lblS) lblS.textContent = 'В руках';
+          if (showToast) toast(`🌱 ${crop.emoji} ${crop.name} в руках — веди пальцем по грядкам или тяни кнопку!`);
+        } else if (quickToolMode === 'harvest') {
+          if (bar) {
+            bar.className = 'pointer-events-auto pop-in flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-b from-[#92400e] to-[#78350f] border-2 border-amber-300/85 shadow-[0_8px_22px_rgba(120,53,15,0.48)] text-amber-50 text-xs font-black max-w-[90vw]';
+          }
+          if (txt) txt.textContent = '🧺 Корзинка — веди по грядкам, курятникам и свинарникам';
+          if (btnHarvest) btnHarvest.classList.add('quick-harvest-active');
+          if (btnSeed) btnSeed.classList.remove('quick-plant-active');
+          if (lblH) lblH.textContent = 'В руках';
+          if (lblS) lblS.textContent = 'Саженец';
+          if (showToast) toast('🧺 Корзинка в руках — проводи по грядкам, курятникам и свинарникам!');
+        } else {
+          if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+          if (btnSeed) btnSeed.classList.remove('quick-plant-active');
+          if (btnHarvest) btnHarvest.classList.remove('quick-harvest-active');
+          if (lblH) lblH.textContent = 'Сбор';
+          if (lblS) lblS.textContent = 'Саженец';
+          if (showToast) toast('✋ Инструмент убран');
+        }
+        updateQuickFarmDock();
+      }
+
+      function setQuickPlantMode(active, showToast = false) {
+        setQuickToolMode(active ? 'plant' : null, showToast);
+      }
+
+      function updateQuickFarmDock() {
+        const dock = document.getElementById('quickFarmDock');
+        if (!dock) return;
+        if (inStartMenu) { dock.classList.remove('dock-visible'); return; }
+        dock.classList.add('dock-visible');
+
+        const readyCnt = countReadyOnActiveField();
+        const hBadge = document.getElementById('quickHarvestBadge');
+        const hBtn = document.getElementById('btnQuickHarvest');
+        if (hBadge) {
+          if (readyCnt > 0) {
+            hBadge.textContent = readyCnt > 99 ? '99+' : String(readyCnt);
+            hBadge.classList.remove('hidden');
+          } else {
+            hBadge.classList.add('hidden');
+          }
+        }
+        if (hBtn) hBtn.classList.toggle('has-ready', readyCnt > 0 && quickToolMode !== 'harvest' && !hayDayDrag);
+
+        const crop = getSelectedQuickCrop();
+        if (crop) {
+          const eEl = document.getElementById('quickSeedEmoji');
+          const cEl = document.getElementById('quickSeedCost');
+          if (eEl) eEl.textContent = crop.emoji;
+          if (cEl) cEl.textContent = `${getItemCost(crop)}$`;
+          if (quickToolMode === 'plant') {
+            const txt = document.getElementById('quickPlantBarText');
+            if (txt) txt.textContent = `🌱 ${crop.emoji} ${crop.name} (${getItemCost(crop)}$) — веди по грядкам`;
+          }
+        }
+      }
+
+      function quickPlantAtKey(key, deferSave = false, explicitCropId = null) {
+        const tiles = curTiles(), tile = tiles[key];
+        if (!tile || tile.type !== 'plot') return false;
+        const def = (explicitCropId && ITEM_MAP[explicitCropId]) ? ITEM_MAP[explicitCropId] : getSelectedQuickCrop();
+        if (!def) return false;
+        if (S.level < def.reqLvl) {
+          if (!quickToolStopToastShown) { SFX.err(); toast(`Откроется на ${def.reqLvl} уровне героя!`); quickToolStopToastShown = true; }
+          return false;
+        }
+        const actualCost = getItemCost(def);
+        if (S.gold < actualCost) {
+          if (!quickToolStopToastShown) { SFX.err(); toast(`Нужно ${actualCost}$ на семена «${def.name}»`); quickToolStopToastShown = true; }
+          return false;
+        }
+        const freeEnergy = !S.tutFullDone;
+        if (!freeEnergy && S.energy < 1) {
+          if (!quickToolStopToastShown) {
+            SFX.err();
+            toast('⚡ Не хватает энергии! Отдохни в доме или выпей квас в погребе.');
+            quickToolStopToastShown = true;
+          }
+          return false;
+        }
+        if (!freeEnergy) S.energy = Math.max(0, S.energy - 1);
+        S.gold -= actualCost;
+        S.lastCrop = def.id;
+        tile.type = def.id;
+        tile.prog = 0;
+        tile.ready = 0;
+        tile.watered = false;
+        S.stats.cropsBuilt++;
+        S.daily.actions++;
+        if (labelEls[key]) { labelEls[key].remove(); delete labelEls[key]; }
+        const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, 1);
+        rebuildTile(key, true);
+        updateLabels();
+        addXp(2 + Math.floor((def.reqLvl || 1) * 0.4));
+        SFX.plant();
+        floatMsg(pos.x, 1.4, pos.z, `${def.emoji} Посажено!`, '#4ade80');
+        tutRing.visible = false;
+        if (!deferSave) save();
+        else updateHUD();
+        return true;
+      }
+
+      function quickHarvestAtKey(key, deferSave = false) {
+        const tiles = curTiles(), tile = tiles[key];
+        if (!isTileHarvestable(tile)) return false;
+        const ok = collectTile(S.activeField, key, false);
+        if (ok) {
+          updateLabels();
+          if (!deferSave) updateQuickFarmDock();
+        } else {
+          quickToolStopToastShown = true;
+        }
+        return ok;
+      }
+
+      // Sweep helper used by Hay Day drag-from-button / drag-from-tray: checks fingertip + slightly above fingertip (where floating tool hovers)
+      function applyHayDayToolAtPoint(cx, cy, mode, cropId, swipedSet, isTouch) {
+        const probePts = isTouch ? [[cx, cy], [cx, cy - 30]] : [[cx, cy]];
+        const tiles = curTiles();
+        for (let i = 0; i < probePts.length; i++) {
+          const [px, py] = probePts[i];
+          const hit = hitGrid(px, py);
+          if (!hit) continue;
+          const ownerKey = findTileOwner(hit.c, hit.r, tiles);
+          if (!ownerKey || swipedSet.has(ownerKey)) continue;
+          const tile = tiles[ownerKey];
+          if (!tile) continue;
+          if (mode === 'harvest' && isTileHarvestable(tile)) {
+            swipedSet.add(ownerKey);
+            if (quickHarvestAtKey(ownerKey, true)) {
+              pulseQuickToolCursor();
+              return true;
+            }
+          } else if (mode === 'plant' && tile.type === 'plot') {
+            swipedSet.add(ownerKey);
+            if (quickPlantAtKey(ownerKey, true, cropId)) {
+              pulseQuickToolCursor();
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function startHayDayButtonDrag(ev, mode, cropId, fromTray) {
+        if (inStartMenu) return;
+        if (ev.pointerType !== 'touch' && ev.button !== 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        SFX.unlock();
+        if (!BGM.muted && !BGM.timer) BGM.start();
+        refreshCanvasRect();
+        quickToolStopToastShown = false;
+        hayDayDrag = {
+          pointerId: ev.pointerId,
+          mode,
+          cropId: cropId || (getSelectedQuickCrop() ? getSelectedQuickCrop().id : 'wheat'),
+          startX: ev.clientX,
+          startY: ev.clientY,
+          dragging: false,
+          fromTray: Boolean(fromTray),
+          actedCount: 0,
+          swipedKeys: new Set(),
+          pointerType: ev.pointerType
+        };
+      }
+
+      function renderQuickSeedTray() {
+        const grid = document.getElementById('quickSeedGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const selected = getSelectedQuickCrop();
+        const crops = ITEMS.filter(it => it.cat === 'crops');
+        crops.forEach(it => {
+          const locked = S.level < it.reqLvl;
+          const unitCost = getItemCost(it);
+          const isSel = selected && selected.id === it.id;
+          const canAfford = !locked && S.gold >= unitCost;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-2 rounded-2xl border-2 text-left flex items-center gap-2 transition active:scale-95 cursor-pointer touch-none select-none ${
+            isSel
+              ? 'bg-gradient-to-b from-emerald-100 to-emerald-200 border-emerald-600 shadow-[0_2px_0_#065f46]'
+              : locked
+                ? 'bg-[#efe3c6]/70 border-[#d5be94] opacity-65'
+                : 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:to-[#fce7b8] border-[#dfbc82]'
+          }`;
+          const growStr = it.growSec >= 60 ? `${Math.round(it.growSec / 60)}м` : `${it.growSec}с`;
+          btn.innerHTML = `
+            <span class="text-2xl leading-none shrink-0 pointer-events-none">${it.emoji}</span>
+            <div class="min-w-0 flex-1 pointer-events-none">
+              <div class="text-[11px] font-black text-[#3b1b06] truncate">${it.name}</div>
+              <div class="text-[10px] font-extrabold ${locked ? 'text-rose-700' : (canAfford ? 'text-emerald-700' : 'text-amber-700')}">
+                ${locked ? `🔒 Ур.${it.reqLvl}` : `${unitCost}$ • ⏱${growStr}`}
+              </div>
+            </div>
+          `;
+          btn.addEventListener('pointerdown', ev => {
+            if (locked) {
+              ev.stopPropagation();
+              SFX.err();
+              toast(`🔒 «${it.name}» откроется на ${it.reqLvl} уровне!`);
+              return;
+            }
+            S.lastCrop = it.id;
+            updateQuickFarmDock();
+            startHayDayButtonDrag(ev, 'plant', it.id, true);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      // Bind Hay Day drag & tap events on dock buttons and window
+      (function bindQuickFarmDockEvents() {
+        const btnH = document.getElementById('btnQuickHarvest');
+        const btnS = document.getElementById('btnQuickSeed');
+        const btnCloseTray = document.getElementById('btnCloseQuickSeedTray');
+        const btnExitMode = document.getElementById('btnExitQuickPlant');
+        const tray = document.getElementById('quickSeedTray');
+
+        if (btnH) {
+          btnH.addEventListener('pointerdown', ev => {
+            startHayDayButtonDrag(ev, 'harvest', null, false);
+          });
+        }
+        if (btnS) {
+          btnS.addEventListener('pointerdown', ev => {
+            const crop = getSelectedQuickCrop();
+            startHayDayButtonDrag(ev, 'plant', crop ? crop.id : 'wheat', false);
+          });
+        }
+
+        window.addEventListener('pointermove', ev => {
+          if (!hayDayDrag || ev.pointerId !== hayDayDrag.pointerId) return;
+          ev.preventDefault();
+          const dist = Math.hypot(ev.clientX - hayDayDrag.startX, ev.clientY - hayDayDrag.startY);
+          if (!hayDayDrag.dragging && dist > 10) {
+            hayDayDrag.dragging = true;
+            closeQuickSeedTray();
+            closePopup(); closeBuildPopup();
+            SFX.ui();
+          }
+          if (hayDayDrag.dragging) {
+            const isMousePtr = ev.pointerType !== 'touch';
+            if (isMousePtr) document.body.style.cursor = 'none';
+            showQuickToolCursor(ev.clientX, ev.clientY, hayDayDrag.mode, hayDayDrag.cropId, isMousePtr);
+            if (applyHayDayToolAtPoint(ev.clientX, ev.clientY, hayDayDrag.mode, hayDayDrag.cropId, hayDayDrag.swipedKeys, ev.pointerType === 'touch')) {
+              hayDayDrag.actedCount++;
+            }
+          }
+        }, { passive: false });
+
+        function endHayDayDrag(ev) {
+          if (!hayDayDrag || ev.pointerId !== hayDayDrag.pointerId) return;
+          const d = hayDayDrag;
+          hayDayDrag = null;
+          hideQuickToolCursor();
+
+          if (d.dragging) {
+            // Finished Hay Day drag-sweep!
+            if (d.actedCount > 0) {
+              save();
+              updateQuickFarmDock();
+            }
+            return;
+          }
+
+          // It was a clean TAP (no drag)
+          SFX.ui();
+          if (d.fromTray) {
+            S.lastCrop = d.cropId;
+            closeQuickSeedTray();
+            setQuickToolMode('plant', true);
+          } else if (d.mode === 'harvest') {
+            closeQuickSeedTray();
+            closePopup(); closeBuildPopup();
+            if (quickToolMode === 'harvest') setQuickToolMode(null, true);
+            else setQuickToolMode('harvest', true);
+          } else if (d.mode === 'plant') {
+            if (!tray) return;
+            const wasHidden = tray.classList.contains('hidden');
+            closePopup(); closeBuildPopup();
+            if (wasHidden) {
+              renderQuickSeedTray();
+              tray.classList.remove('hidden');
+            } else {
+              tray.classList.add('hidden');
+            }
+          }
+        }
+
+        window.addEventListener('pointerup', endHayDayDrag);
+        window.addEventListener('pointercancel', endHayDayDrag);
+
+        if (btnCloseTray) btnCloseTray.addEventListener('click', ev => {
+          ev.stopPropagation();
+          SFX.ui();
+          closeQuickSeedTray();
+        });
+        if (btnExitMode) btnExitMode.addEventListener('click', ev => {
+          ev.stopPropagation();
+          SFX.ui();
+          setQuickToolMode(null, false);
+        });
+      })();
       document.getElementById('btnCloseBuild').addEventListener('click', closeBuildPopup);
       document.getElementById('btnClosePop').addEventListener('click', closePopup);
       // --- INTERACTIVE HOUSE MODAL (УСАДЬБА) ---
@@ -9643,6 +10342,207 @@
         renderBarnBldgModal();
       });
 
+      // --- INTERACTIVE CELLAR MODAL (БОЧКИ ВЫДЕРЖКИ И ПРОХЛАДНЫЙ ЗАПАС) ---
+      const CELLAR_KVASS_CD_MS = 12 * 60 * 1000;
+      const CELLAR_RECIPES = [
+        { id: 'pickles',   reqLvl: 5,  emoji: '🥒', name: 'Бочковые соленья',   mins: 4, xp: 14, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
+        { id: 'mead',      reqLvl: 5,  emoji: '🍯', name: 'Хуторская медовуха', mins: 5, xp: 18, recipe: [{ id: 'honey', qty: 2 }, { id: 'wheat', qty: 3 }] },
+        { id: 'liqueur',   reqLvl: 5,  emoji: '🍷', name: 'Ягодная наливка',    mins: 5, xp: 20, recipe: [{ id: 'berry', qty: 3 }, { id: 'honey', qty: 1 }] },
+        { id: 'truf_jar',  reqLvl: 5,  emoji: '🍄', name: 'Трюфельный маринад', mins: 6, xp: 24, recipe: [{ id: 'truffle', qty: 2 }, { id: 'corn', qty: 2 }] },
+        { id: 'aged_chz',  reqLvl: 8,  emoji: '🧀', name: 'Выдержанный сыр',    mins: 7, xp: 32, recipe: [{ id: 'cheese_wheel', qty: 2 }, { id: 'milk', qty: 2 }] },
+        { id: 'vintage',   reqLvl: 12, emoji: '🍾', name: 'Коллекционное вино', mins: 8, xp: 44, recipe: [{ id: 'wine', qty: 2 }, { id: 'grape', qty: 2 }] }
+      ];
+      let activeCellarKey = null, activeCellarSx = 0, activeCellarSy = 0, cellarModalTickTimer = null;
+      function cellarMaxCasks() {
+        let bestLvl = 1;
+        S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t && t.type === 'cellar') bestLvl = Math.max(bestLvl, t.lvl || 1); }));
+        return Math.min(4, bestLvl);
+      }
+      function closeCellarModal() {
+        document.getElementById('cellarModal').classList.add('hidden');
+        if (cellarModalTickTimer) { clearInterval(cellarModalTickTimer); cellarModalTickTimer = null; }
+      }
+      function renderCellarModal() {
+        const tile = activeCellarKey ? curTiles()[activeCellarKey] : null;
+        const lvl = tile ? (tile.lvl || 1) : 1;
+        const maxSlots = Math.max(lvl, cellarMaxCasks());
+        const iconEl = document.getElementById('cellarModalIcon');
+        if (iconEl) iconEl.innerHTML = getItemIconHtml(ITEM_MAP.cellar, 'w-7 h-7');
+        document.getElementById('cellarTitle').textContent = `Погреб • Ур. ${lvl}`;
+        document.getElementById('cellarSub').textContent = `+${30 * lvl} к Силосу и Амбару • ${maxSlots} ${maxSlots === 1 ? 'бочка' : 'бочки'} выдержки`;
+        syncModalUpgradeBtn('btnCellarUpgrade', activeCellarKey);
+
+        const sTot = siloTotal(), sCap = siloCapacity();
+        document.getElementById('cellarSiloCapText').textContent = `${sTot} / ${sCap}`;
+        document.getElementById('cellarSiloCapBar').style.width = `${Math.min(100, Math.round((sTot / Math.max(1, sCap)) * 100))}%`;
+        const bTot = barnProdTotal(), bCap = barnProdCapacity();
+        document.getElementById('cellarBarnCapText').textContent = `${bTot} / ${bCap}`;
+        document.getElementById('cellarBarnCapBar').style.width = `${Math.min(100, Math.round((bTot / Math.max(1, bCap)) * 100))}%`;
+
+        // Cold Kvass cooldown
+        const now = Date.now();
+        const remKvass = Math.max(0, (S.cellarKvasAt || 0) + CELLAR_KVASS_CD_MS - now);
+        const kBadge = document.getElementById('cellarKvassBadge');
+        const kDesc = document.getElementById('cellarKvassDesc');
+        if (remKvass > 0) {
+          const ts = Math.ceil(remKvass / 1000);
+          kBadge.textContent = `${Math.floor(ts / 60)}:${String(ts % 60).padStart(2, '0')}`;
+          kBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-amber-900/20 text-amber-950/60 tabular-nums';
+          kDesc.textContent = 'Свежая партия кваса охлаждается в погребе';
+        } else {
+          kBadge.textContent = '+18⚡';
+          kBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white';
+          kDesc.textContent = 'Освежает: +18⚡ энергии и +5 XP раз в 12 мин';
+        }
+
+        // Active aging casks
+        if (!Array.isArray(S.cellarCasks)) S.cellarCasks = [];
+        document.getElementById('cellarSlotsBadge').textContent = `${S.cellarCasks.length} / ${maxSlots} бочек`;
+        const casksBox = document.getElementById('cellarCasksList');
+        casksBox.innerHTML = '';
+        if (!S.cellarCasks.length) {
+          casksBox.innerHTML = `<div class="rounded-2xl bg-[#f7edd6]/75 border-2 border-dashed border-[#d4b074] p-3 text-center text-[11px] font-bold text-amber-950/70">Бочки пустуют — выбери рецепт ниже, чтобы заложить продукты на выдержку (+65% к цене)!</div>`;
+        } else {
+          S.cellarCasks.forEach((cask, ci) => {
+            const rec = CELLAR_RECIPES.find(r => r.id === cask.recipeId) || { emoji: '🛢️', name: 'Припас' };
+            const elapsed = Math.max(0, now - (cask.startedAt || 0));
+            const dur = Math.max(1000, cask.durationMs || 240000);
+            const pct = Math.min(100, Math.round((elapsed / dur) * 100));
+            const remMs = Math.max(0, dur - elapsed);
+            const ready = remMs <= 0;
+            const rs = Math.ceil(remMs / 1000);
+            const row = document.createElement('div');
+            row.className = `rounded-2xl p-2.5 border-2 flex items-center justify-between gap-2.5 ${ready ? 'bg-emerald-50 border-emerald-500 shadow-sm' : 'bg-[#fffdf8] border-[#e2c289]'}`;
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="w-9 h-9 rounded-xl ${ready ? 'bg-emerald-100 border-emerald-400' : 'bg-amber-100 border-amber-300'} border flex items-center justify-center text-xl shrink-0">${rec.emoji}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-black text-xs text-[#3b1b06] truncate">${rec.name}</div>
+                  <div class="w-full h-2 rounded-full bg-amber-200/70 overflow-hidden border border-amber-400/40 mt-1">
+                    <div class="h-full rounded-full ${ready ? 'bg-emerald-500' : 'bg-gradient-to-r from-amber-400 to-orange-500'}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+              ${ready
+                ? `<button data-claim-cask="${ci}" class="cartoon-btn shrink-0 font-black text-[11px] px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 text-white border border-emerald-200 shadow-sm cursor-pointer">💰 +${cask.pay}$ • ★${cask.xp}</button>`
+                : `<span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-amber-900/15 text-amber-950/70 tabular-nums">⏳ ${Math.floor(rs / 60)}:${String(rs % 60).padStart(2, '0')}</span>`
+              }`;
+            const claimBtn = row.querySelector(`[data-claim-cask="${ci}"]`);
+            if (claimBtn) {
+              claimBtn.addEventListener('click', () => {
+                const cObj = S.cellarCasks[ci];
+                if (!cObj) return;
+                S.cellarCasks.splice(ci, 1);
+                S.gold += cObj.pay; S.stats.totalEarned += cObj.pay; S.daily.earned += cObj.pay;
+                addXp(cObj.xp);
+                SFX.fanfare();
+                toast(`🛢️ Выдержка «${rec.name}» готова! +${cObj.pay}$ и +${cObj.xp} XP`);
+                save();
+                updateLabels();
+                renderCellarModal();
+              });
+            }
+            casksBox.appendChild(row);
+          });
+        }
+
+        // Recipes list
+        const recBox = document.getElementById('cellarRecipesList');
+        recBox.innerHTML = '';
+        const mult = incomeMult(S.activeField, false);
+        const hasFreeSlot = S.cellarCasks.length < maxSlots;
+        const visibleRecs = CELLAR_RECIPES.filter(r => S.level >= r.reqLvl);
+        const nextLockedRec = CELLAR_RECIPES.find(r => S.level < r.reqLvl);
+        if (nextLockedRec) visibleRecs.push(nextLockedRec);
+
+        visibleRecs.forEach(rec => {
+          const locked = S.level < rec.reqLvl;
+          const baseVal = rec.recipe.reduce((sum, r) => sum + ((GOODS[r.id] && GOODS[r.id].price) ? GOODS[r.id].price : 20) * r.qty, 0);
+          const pay = Math.round(baseVal * 1.65 * mult);
+          const hasIngs = !locked && rec.recipe.every(r => (S.inv[r.id] || 0) >= r.qty);
+          const canStart = hasFreeSlot && hasIngs;
+          const ingHtml = rec.recipe.map(r => {
+            const g = GOODS[r.id] || { emoji: '📦', name: r.id };
+            const have = S.inv[r.id] || 0;
+            const ok = have >= r.qty;
+            return `<span title="${g.name}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-[10px] font-black border ${ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-50 text-rose-700 border-rose-200'}">${g.emoji} ${have}/${r.qty}</span>`;
+          }).join(' ');
+          const card = document.createElement('div');
+          card.className = `w-full p-2.5 rounded-2xl border-2 transition ${locked ? 'bg-[#f1e5ca]/65 border-[#dcc69c] opacity-75' : (canStart ? 'bg-[#fffdf8] border-emerald-400/80 shadow-[0_2px_0_rgba(22,163,74,0.16)]' : 'bg-[#f7edd6]/85 border-[#dfbc82]')}`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300 flex items-center justify-center text-xl shrink-0">${locked ? '🔒' : rec.emoji}</span>
+                <div class="min-w-0">
+                  <div class="font-black text-xs text-[#3b1b06] flex items-center flex-wrap gap-1">
+                    <span>${rec.name}</span>
+                    ${locked ? `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-900/15 text-amber-950/75">Ур.${rec.reqLvl}</span>` : ''}
+                  </div>
+                  <div class="text-[10px] font-bold text-amber-900/70 mt-0.5">⏱️ ${rec.mins} мин → <span class="text-emerald-700 font-black">+${pay}$ (+65%)</span> • ★${rec.xp}</div>
+                  <div class="flex flex-wrap items-center gap-1 mt-1.5">${ingHtml}</div>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${locked
+                  ? `<span class="font-black text-[10px] px-2.5 py-1 rounded-xl bg-amber-900/15 text-amber-950/60">Ур. ${rec.reqLvl}</span>`
+                  : `<button data-start-cask="${rec.id}" class="cartoon-btn font-black text-[11px] px-2.5 py-1.5 rounded-xl cursor-pointer ${canStart ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border border-emerald-200 shadow-sm' : 'bg-amber-900/15 text-amber-950/55'}">${!hasFreeSlot ? 'Занято' : (hasIngs ? '🛢️ Заложить' : 'Мало')}</button>`
+                }
+              </div>
+            </div>`;
+          const startBtn = card.querySelector(`[data-start-cask="${rec.id}"]`);
+          if (startBtn) {
+            startBtn.addEventListener('click', () => {
+              if (!hasFreeSlot) { SFX.err(); toast(`Все бочки заняты (${maxSlots}/${maxSlots})! Улучши Погреб для новых бочек.`); return; }
+              if (!hasIngs) { SFX.err(); toast('Не хватает продуктов для закладки в бочку!'); return; }
+              rec.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty); });
+              S.cellarCasks.push({
+                recipeId: rec.id,
+                startedAt: Date.now(),
+                durationMs: rec.mins * 60 * 1000,
+                pay,
+                xp: rec.xp
+              });
+              SFX.stoneTap();
+              toast(`🛢️ «${rec.name}» заложено в бочку на ${rec.mins} мин!`);
+              save();
+              renderCellarModal();
+            });
+          }
+          recBox.appendChild(card);
+        });
+      }
+      function openCellarModal(key, sx, sy) {
+        closeAllPopups();
+        activeCellarKey = key; activeCellarSx = sx; activeCellarSy = sy;
+        renderCellarModal();
+        document.getElementById('cellarModal').classList.remove('hidden');
+        if (cellarModalTickTimer) clearInterval(cellarModalTickTimer);
+        cellarModalTickTimer = setInterval(() => {
+          const m = document.getElementById('cellarModal');
+          if (!m || m.classList.contains('hidden')) { clearInterval(cellarModalTickTimer); cellarModalTickTimer = null; return; }
+          renderCellarModal();
+        }, 1000);
+      }
+      document.getElementById('btnCloseCellar').addEventListener('click', closeCellarModal);
+      document.getElementById('cellarModal').addEventListener('click', e => { if (e.target.id === 'cellarModal') closeCellarModal(); });
+      document.getElementById('btnCellarUpgrade').addEventListener('click', () => upgradeBuildingByKey(activeCellarKey, renderCellarModal));
+      document.getElementById('btnCellarManage').addEventListener('click', () => {
+        const k = activeCellarKey, x = activeCellarSx, y = activeCellarSy;
+        closeCellarModal();
+        if (k && curTiles()[k]) openUpgradePopup(k, x, y);
+      });
+      document.getElementById('btnCellarKvass').addEventListener('click', () => {
+        const now = Date.now();
+        if ((S.cellarKvasAt || 0) + CELLAR_KVASS_CD_MS > now) { SFX.err(); toast('Холодный квас ещё настаивается — загляни позже!'); return; }
+        S.cellarKvasAt = now;
+        S.energy = Math.min(maxEnergy() + 25, S.energy + 18);
+        addXp(5);
+        SFX.splash();
+        toast('🍺 Вкусный холодный квас! +18⚡ энергии и +5 XP');
+        save();
+        renderCellarModal();
+      });
+
       // --- INTERACTIVE PRODUCTION BUILDING MODAL (COOP, APIARY, COWBARN, BAKERY, CHEESE, MILL) ---
       const PROD_ACTIONS = {
         coop:    { feedTitle: 'Покормить пшеницей',   feedItem: 'wheat', feedQty: 1, careTitle: 'Погладить курочек' },
@@ -9811,12 +10711,15 @@
           if (!isAuto && !spendEnergy(2)) return false;
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
-          const cropRoll = Math.random();
-          const dropMult = cropRoll < 0.0625 ? 3 : (cropRoll < 0.1875 ? 2 : 1);
-          const qty = Math.max(1, Math.round(cropYieldMult(tile.lvl)) * dropMult + (isCrit ? 1 : 0) + evBonus);
+          const activeSoil = tile.soilCare || (tile.goldenSoil ? 'goldenSoil' : (tile.fertilized ? 'fertilize' : (tile.tilled ? 'till' : null)));
+          const fertBonus = (activeSoil === 'fertilize' && Math.random() < 0.10) ? 1 : 0;
+          const goldSoilBonus = (activeSoil === 'goldenSoil' && Math.random() < 0.22) ? 1 : 0;
+          const wasTilled = activeSoil === 'till';
+          const qty = Math.max(1, Math.round(cropYieldMult(tile.lvl)) + (isCrit ? 1 : 0) + evBonus + fertBonus + goldSoilBonus);
           const harvestedType = tile.type;
           const added = addGood(harvestedType, qty);
-          tile.prog = 0; tile.watered = false; S.stats.harvests++; S.daily.harvests++;
+          tile.prog = 0; tile.watered = false; tile.soilCare = null; tile.fertilized = false; tile.tilled = false; tile.goldenSoil = false;
+          S.stats.harvests++; S.daily.harvests++;
           if (!isAuto) {
             tile.type = 'plot';
             if (isVis) {
@@ -9827,12 +10730,13 @@
             tileMeshes[key].soilMesh.material.color.setHex(0xffffff);
           }
           const gInfo = GOODS[harvestedType] || { emoji: '🌾', name: def.name };
-          const bonusTag = dropMult === 3 ? ' ТРОЙНОЙ!' : (dropMult === 2 ? ' ×2!' : '');
-          if (isVis) floatMsg(pos.x, 1.3, pos.z, `+${added} ${gInfo.emoji}${bonusTag}`, dropMult >= 3 ? '#4ade80' : (dropMult === 2 ? '#fde047' : '#fef08a'));
+          const hasSoilBonus = (fertBonus + goldSoilBonus) > 0;
+          if (isVis) floatMsg(pos.x, 1.3, pos.z, `+${added} ${gInfo.emoji}${hasSoilBonus ? ' ✨' : ''}`, hasSoilBonus ? '#4ade80' : '#fef08a');
           if (!isAuto && isVis) SFX.harvest();
           if (typeof bumpEventProgress === 'function') { bumpEventProgress('harvest_x2', 1); bumpEventProgress('fast_grow', 1); }
           const cropXpBase = Math.max(2, Math.round(2 + (def.reqLvl || 1) * 0.8));
-          const cropXp = isAuto ? Math.max(2, Math.round(cropXpBase * 0.65)) : cropXpBase;
+          let cropXp = isAuto ? Math.max(2, Math.round(cropXpBase * 0.65)) : cropXpBase;
+          if (wasTilled) cropXp = Math.max(cropXp + 1, Math.round(cropXp * 1.12));
           addXp(isCrit ? Math.round(cropXp * 1.5) : cropXp);
           save(); return true;
         }
@@ -9947,10 +10851,21 @@
         const ownerKey = findTileOwner(hit.c, hit.r, tiles);
         if (!ownerKey) { SFX.leafRustle(); openBuildPopup(hit, sx, sy); return; }
         const tappedTile = tiles[ownerKey];
-        if (tappedTile && tappedTile.type === 'plot') { SFX.dig(); openPlantPopup(ownerKey, sx, sy); return; }
+        if (typeof quickToolMode !== 'undefined' && quickToolMode === 'harvest' && tappedTile && isTileHarvestable(tappedTile)) {
+          quickHarvestAtKey(ownerKey, false);
+          return;
+        }
+        if (tappedTile && tappedTile.type === 'plot') {
+          if (typeof quickToolMode !== 'undefined' && quickToolMode === 'plant' && typeof quickPlantAtKey === 'function') {
+            quickPlantAtKey(ownerKey, false);
+            return;
+          }
+          SFX.dig(); openPlantPopup(ownerKey, sx, sy); return;
+        }
         if (tappedTile && tappedTile.type === 'house') { SFX.woodDoor(); openHouseModal(ownerKey, sx, sy); return; }
         if (tappedTile && tappedTile.type === 'silo') { SFX.siloGrain(); openSiloModal(ownerKey, sx, sy); return; }
         if (tappedTile && tappedTile.type === 'barn') { SFX.woodDoor(); openBarnBldgModal(ownerKey, sx, sy); return; }
+        if (tappedTile && tappedTile.type === 'cellar') { SFX.stoneTap(); openCellarModal(ownerKey, sx, sy); return; }
         if (tappedTile && ITEM_MAP[tappedTile.type] && ITEM_MAP[tappedTile.type].cycleSec) { SFX.playForTile(tappedTile.type); openProdModal(ownerKey, sx, sy); return; }
         closeBuildPopup();
         if (collectTile(S.activeField, ownerKey, false)) return;
@@ -10640,12 +11555,15 @@
             }
             continue;
           }
+          const cellarReady = tile.type === 'cellar' && Array.isArray(S.cellarCasks) && S.cellarCasks.some(c => Date.now() >= (c.startedAt || 0) + (c.durationMs || 240000));
           const readyVal = tile.ready > 0 ? Math.round(tile.ready * mult) : 0;
           const prodInfo = BLDG_PRODUCT[tile.type] ? GOODS[BLDG_PRODUCT[tile.type]] : null;
-          const sig = cropReady ? ('cr:' + tile.type) : (readyVal > 0 ? ('r:' + tile.type + ':' + readyVal) : ('n:' + tile.type + ':' + tile.lvl));
+          const sig = cellarReady ? 'cellar:ready' : (cropReady ? ('cr:' + tile.type) : (readyVal > 0 ? ('r:' + tile.type + ':' + readyVal) : ('n:' + tile.type + ':' + tile.lvl)));
           if (el._sig !== sig) {
             el._sig = sig;
-            if (cropReady) {
+            if (cellarReady) {
+              el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">🛢️ Готово!</div>`;
+            } else if (cropReady) {
               el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${def.emoji} Собрать</div>`;
             } else if (readyVal > 0 && prodInfo) {
               el.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-[#7c3d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">${prodInfo.emoji} Собрать</div>`;
@@ -10873,6 +11791,32 @@
           isDragging = false;
           isRotating = (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey));
           lastMoveTs = performance.now();
+          // Hand-Tool Swipe Mode (Basket or Seed in hand): starting on a valid tile sweeps across plots, coops, pigpens!
+          const canQuickSwipe = Boolean(quickToolMode) && !movingKey && !movingBorderKey && (e.pointerType === 'touch' || (e.button === 0 && !e.shiftKey));
+          if (canQuickSwipe && !isPointOnFortuneWheel(e.clientX, e.clientY)) {
+            const qHit = hitGrid(e.clientX, e.clientY);
+            const qTiles = curTiles();
+            const qOwner = qHit ? findTileOwner(qHit.c, qHit.r, qTiles) : null;
+            const qTile = qOwner ? qTiles[qOwner] : null;
+            const matchPlant = quickToolMode === 'plant' && qTile && qTile.type === 'plot';
+            const matchHarvest = quickToolMode === 'harvest' && isTileHarvestable(qTile);
+            if (matchPlant || matchHarvest) {
+              isQuickToolSwiping = true;
+              quickToolSwipedCount = 0;
+              quickToolSwipedKeys = new Set();
+              quickToolStopToastShown = false;
+              closeQuickSeedTray();
+              closeAllPopups();
+              showQuickToolCursor(e.clientX, e.clientY);
+              if (matchPlant) {
+                if (quickPlantAtKey(qOwner, true)) quickToolSwipedCount++;
+              } else {
+                if (quickHarvestAtKey(qOwner, true)) quickToolSwipedCount++;
+              }
+              quickToolSwipedKeys.add(qOwner);
+              return;
+            }
+          }
           // Hold-and-drag to move any placed object (Touch: 380ms, PC LMB: 240ms)
           const canHoldDrag = !movingKey && !movingBorderKey && (e.pointerType === 'touch' || (e.button === 0 && !e.shiftKey));
           if (canHoldDrag) {
@@ -10941,6 +11885,13 @@
           }
         } else if (activePtrs.size === 2) {
           cancelLongPressTimer();
+          if (isQuickToolSwiping) {
+            isQuickToolSwiping = false;
+            hideQuickToolCursor();
+            if (quickToolSwipedCount > 0) save();
+            quickToolSwipedCount = 0;
+            quickToolSwipedKeys.clear();
+          }
           if (touchDragMove) revertTouchDragMove(false);
           isDragging = true; isRotating = false;
           hoverMesh.visible = false; closeAllPopups();
@@ -10996,6 +11947,25 @@
             return;
           }
           if (activePtrs.size === 1 && ptrDownPos) {
+            if (isQuickToolSwiping) {
+              showQuickToolCursor(e.clientX, e.clientY);
+              const qHit = hitGrid(e.clientX, e.clientY);
+              if (qHit) {
+                const qTiles = curTiles();
+                const qOwner = findTileOwner(qHit.c, qHit.r, qTiles);
+                const qTile = qOwner ? qTiles[qOwner] : null;
+                if (qOwner && !quickToolSwipedKeys.has(qOwner) && qTile) {
+                  if (quickToolMode === 'plant' && qTile.type === 'plot') {
+                    quickToolSwipedKeys.add(qOwner);
+                    if (quickPlantAtKey(qOwner, true)) { quickToolSwipedCount++; pulseQuickToolCursor(); }
+                  } else if (quickToolMode === 'harvest' && isTileHarvestable(qTile)) {
+                    quickToolSwipedKeys.add(qOwner);
+                    if (quickHarvestAtKey(qOwner, true)) { quickToolSwipedCount++; pulseQuickToolCursor(); }
+                  }
+                }
+              }
+              return;
+            }
             if (touchDragMove) {
               pendingTouchDragPos = { x: e.clientX, y: e.clientY };
               return;
@@ -11083,6 +12053,21 @@
       function onPointerEnd(e) {
         cancelLongPressTimer();
         if (!activePtrs.has(e.pointerId)) return;
+        if (isQuickToolSwiping) {
+          activePtrs.delete(e.pointerId);
+          try { if (renderer.domElement.hasPointerCapture(e.pointerId)) renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
+          const actedNow = quickToolSwipedCount;
+          isQuickToolSwiping = false;
+          hideQuickToolCursor();
+          quickToolSwipedCount = 0;
+          quickToolSwipedKeys.clear();
+          ptrDownPos = null; isDragging = false; isRotating = false;
+          if (actedNow > 0) {
+            save();
+            updateQuickFarmDock();
+          }
+          return;
+        }
         if (touchDragMove) {
           const td = touchDragMove;
           activePtrs.delete(e.pointerId);
@@ -11379,7 +12364,7 @@
         });
       })();
       window.addEventListener('blur', resetTouchPointers);
-      document.addEventListener('visibilitychange', () => { if (document.hidden) resetTouchPointers(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { resetTouchPointers(); if (typeof SB_SYNC !== 'undefined') SB_SYNC.push(true); } });
       renderer.domElement.addEventListener('wheel', e => {
         if (inStartMenu) return;
         e.preventDefault();
@@ -11400,12 +12385,15 @@
         if (k === 'Escape') {
           if (touchDragMove) { revertTouchDragMove(false, true); toast('↩️ Перемещение отменено'); return; }
           if (movingKey || movingBorderKey) { cancelMoveMode(); toast('↩️ Перемещение отменено'); return; }
+          const _qst = document.getElementById('quickSeedTray');
+          if (_qst && !_qst.classList.contains('hidden')) { closeQuickSeedTray(); return; }
+          if (quickToolMode) { setQuickToolMode(null, true); return; }
           const sm = document.getElementById('settingsModal');
           if (sm && !sm.classList.contains('hidden')) { resetArmed = false; sm.classList.add('hidden'); return; }
         }
         if (inStartMenu) return;
         if (k === 'KeyR') {
-          const blockingModals = ['settingsModal','wheelModal','levelUpModal','ordersModal','barnModal','houseModal','siloModal','barnBldgModal','prodModal','heroModal','dailyModal','achModal','zonesModal','gemsShopModal','tutModal','forestModal','boatModal','visitorModal','eventsModal','sellConfirmModal','renameFarmModal'];
+          const blockingModals = ['settingsModal','wheelModal','levelUpModal','ordersModal','barnModal','houseModal','siloModal','barnBldgModal','cellarModal','prodModal','heroModal','dailyModal','achModal','zonesModal','gemsShopModal','tutModal','forestModal','boatModal','visitorModal','eventsModal','sellConfirmModal','renameFarmModal'];
           const anyModalOpen = blockingModals.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
           if (!anyModalOpen) {
             if (touchDragMove) {
@@ -12640,6 +13628,15 @@
           } else {
             truckAnimPhase = 0;
             truckSpr.position.set(truckBaseX, -0.26, truckBaseZ);
+          }
+        }
+
+        // Periodic Quick Farm Dock badge sync (every ~0.6s)
+        if (!inStartMenu) {
+          animate._quickDockAcc = (animate._quickDockAcc || 0) + dt;
+          if (animate._quickDockAcc >= 0.6) {
+            animate._quickDockAcc = 0;
+            if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
           }
         }
 
