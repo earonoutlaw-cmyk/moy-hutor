@@ -2862,19 +2862,20 @@
         if (roll < 0.30) {
           // Невыгодный заказ (ниже цены киоска: 75%-90%, но даёт опыт)
           mult = 0.75 + Math.random() * 0.15;
-          xpMult = 0.15;
+          xpMult = 0.13;
           tier = 'bad';
         } else if (roll < 0.70) {
           // Стандартный заказ (приятный бонус +8%-18% к киоску)
           mult = 1.08 + Math.random() * 0.10;
-          xpMult = 0.14;
+          xpMult = 0.12;
           tier = 'good';
         } else {
           // 30% шанс: ОЧЕНЬ ВЫГОДНЫЙ заказ (+45%..+80% к цене киоска и повышенный опыт!)
           mult = 1.45 + Math.random() * 0.35;
-          xpMult = 0.24;
+          xpMult = 0.18;
           tier = 'super';
         }
+        const ordXpCap = Math.max(24, Math.round(xpNeedFor(S.level || 1) * 0.15));
         return {
           id: 'ord_' + Math.random().toString(36).slice(2, 8),
           customer: ORDER_CUSTOMERS[Math.floor(Math.random() * ORDER_CUSTOMERS.length)],
@@ -2882,7 +2883,7 @@
           baseVal,
           tier,
           gold: Math.max(4, Math.round(baseVal * mult)),
-          xp: Math.max(5, Math.round(baseVal * xpMult))
+          xp: Math.max(5, Math.min(ordXpCap, Math.round(baseVal * xpMult)))
         };
       }
       function ensureOrders() {
@@ -8807,7 +8808,7 @@
           S.gold += 20;
           toast('🏡 Алёна: «Главный Дом (4 клетки) готов! Держи +20$ — теперь покажу все значки сверху!»');
         }
-        rebuildTile(placeKey, true); if (def.id === 'fence' || def.id === 'gate') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 25 : (def.cat === 'decor' ? 4 : Math.max(8, 6 + (def.reqLvl || 1) * 3)));
+        rebuildTile(placeKey, true); if (def.id === 'fence' || def.id === 'gate') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 20 : (def.cat === 'decor' ? 2 : Math.min(28, Math.max(6, 5 + (def.reqLvl || 1) * 2))));
         if (def.cat === 'crops' || def.id === 'plot') SFX.dig();
         else if (def.id === 'sprinkler' || def.id === 'well' || def.id === 'fountain') SFX.splash();
         else if (def.cat === 'decor') SFX.gem();
@@ -8887,7 +8888,7 @@
         S.stats.totalBuilt++;
         S.daily.actions++;
         rebuildBorderSlot(bHit.bKey, true);
-        addXp(4);
+        addXp(2);
         SFX.build();
         floatMsg(bHit.x, 1.3, bHit.z, `${def.emoji} На разметке!`, '#4ade80');
         closeAllPopups();
@@ -8948,7 +8949,7 @@
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, 1);
         rebuildTile(key, true);
         updateLabels();
-        addXp(3 + Math.floor((def.reqLvl || 1) * 0.75));
+        addXp(2 + Math.floor((def.reqLvl || 1) * 0.4));
         SFX.plant();
         floatMsg(pos.x, 1.4, pos.z, `${def.emoji} Посажено!`, '#4ade80');
         tutRing.visible = false;
@@ -9011,7 +9012,7 @@
         }
         if (planted > 0) {
           S.lastCrop = def.id;
-          addXp(planted * (3 + Math.floor((def.reqLvl || 1) * 0.75)));
+          addXp(planted * (2 + Math.floor((def.reqLvl || 1) * 0.4)));
           SFX.plant();
           updateLabels();
           const suffix = stopReason === 'gold'
@@ -9146,7 +9147,7 @@
             if (plotTile.lvl > S.stats.maxLvl) S.stats.maxLvl = plotTile.lvl;
             const [pc, pr] = key.split(',').map(Number), pos = tileCenterWorld(pc, pr, 1);
             rebuildTile(key, true);
-            addXp(8 + nextLvl * 4);
+            addXp(6 + nextLvl * 3);
             SFX.upgrade();
             spawnBurst(pos.x, 1.2, pos.z, 0xfde047, 14);
             floatMsg(pos.x, 1.7, pos.z, `⭐ Грядка Ур.${nextLvl} (+${PLOT_BONUS_PCT[nextLvl]}% рост)!`, '#4ade80');
@@ -9226,7 +9227,7 @@
         S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
         if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        rebuildTile(key, true); addXp(12 + tile.lvl * 6 + (def.reqLvl || 1) * 2); SFX.upgrade();
+        rebuildTile(key, true); addXp(Math.min(38, 8 + tile.lvl * 4 + (def.reqLvl || 1))); SFX.upgrade();
         spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
         floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
         toast(`⭐ «${def.name}» улучшено до Ур.${tile.lvl}!`);
@@ -9446,12 +9447,12 @@
         royal_hamper: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-rose-300 bg-gradient-to-b from-rose-50 to-amber-100 p-1 shadow-sm" aria-hidden="true"><rect x="7" y="16" width="26" height="17" rx="3.5" fill="#92400e" stroke="#451a03" stroke-width="1.8"/><rect x="17.5" y="16" width="5" height="17" fill="#f59e0b"/><rect x="7" y="22.5" width="26" height="4" fill="#f59e0b"/><path d="M14 16l6-8 6 8z" fill="#facc15" stroke="#92400e" stroke-width="1.5"/><path d="M20 16c-2.5-3.5-6-3-5.2-.6.6 1.8 3.2 1.8 5.2.6zm0 0c2.5-3.5 6-3 5.2-.6-.6 1.8-3.2 1.8-5.2.6z" fill="#e11d48" stroke="#9f1239" stroke-width="1"/></svg>`
       };
       const BARN_PACKS = [
-        { id: 'breakfast',    reqLvl: 1,  emoji: '🍳', name: 'Завтрак фермера',       xp: 10, recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
-        { id: 'village',      reqLvl: 2,  emoji: '🧺', name: 'Деревенская корзина',   xp: 14, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
-        { id: 'honey_gift',   reqLvl: 4,  emoji: '🍯', name: 'Медовый гостинец',      xp: 20, recipe: [{ id: 'honey', qty: 2 }, { id: 'truffle', qty: 2 }, { id: 'wheat', qty: 2 }] },
-        { id: 'dairy_lux',    reqLvl: 6,  emoji: '🥛', name: 'Фермерский завтрак Люкс', xp: 26, recipe: [{ id: 'milk', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'corn', qty: 2 }] },
-        { id: 'cheese_feast', reqLvl: 8,  emoji: '🧀', name: 'Сырный пир',            xp: 35, recipe: [{ id: 'cheese_wheel', qty: 2 }, { id: 'bread', qty: 2 }, { id: 'pumpkin', qty: 2 }] },
-        { id: 'royal_hamper', reqLvl: 11, emoji: '🎁', name: 'Царский набор хутора',  xp: 50, recipe: [{ id: 'wine', qty: 1 }, { id: 'jam', qty: 1 }, { id: 'cheese_wheel', qty: 2 }] }
+        { id: 'breakfast',    reqLvl: 1,  emoji: '🍳', name: 'Завтрак фермера',       xp: 8,  recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
+        { id: 'village',      reqLvl: 2,  emoji: '🧺', name: 'Деревенская корзина',   xp: 11, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
+        { id: 'honey_gift',   reqLvl: 4,  emoji: '🍯', name: 'Медовый гостинец',      xp: 16, recipe: [{ id: 'honey', qty: 2 }, { id: 'truffle', qty: 2 }, { id: 'wheat', qty: 2 }] },
+        { id: 'dairy_lux',    reqLvl: 6,  emoji: '🥛', name: 'Фермерский завтрак Люкс', xp: 22, recipe: [{ id: 'milk', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'corn', qty: 2 }] },
+        { id: 'cheese_feast', reqLvl: 8,  emoji: '🧀', name: 'Сырный пир',            xp: 30, recipe: [{ id: 'cheese_wheel', qty: 2 }, { id: 'bread', qty: 2 }, { id: 'pumpkin', qty: 2 }] },
+        { id: 'royal_hamper', reqLvl: 11, emoji: '🎁', name: 'Царский набор хутора',  xp: 42, recipe: [{ id: 'wine', qty: 1 }, { id: 'jam', qty: 1 }, { id: 'cheese_wheel', qty: 2 }] }
       ];
       const BARN_INSPECT_CD_MS = 10 * 60 * 1000;
       const BARN_PACK_CD_MS = 5 * 60 * 1000;
@@ -9558,7 +9559,7 @@
             if (count <= 0) { SFX.err(); toast('Не хватает продуктов для упаковки набора!'); return; }
             pk.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty * count); });
             const pay = Math.round(baseVal * 1.35 * incomeMult(S.activeField, false)) * count;
-            const xpGain = pk.xp * count;
+            const xpGain = Math.round(pk.xp * (1 + (count - 1) * 0.55));
             S.gold += pay; S.stats.totalEarned += pay; S.daily.earned += pay;
             if (!S.barnPackAt || typeof S.barnPackAt !== 'object') S.barnPackAt = {};
             S.barnPackAt[pk.id] = Date.now();
@@ -9830,8 +9831,9 @@
           if (isVis) floatMsg(pos.x, 1.3, pos.z, `+${added} ${gInfo.emoji}${bonusTag}`, dropMult >= 3 ? '#4ade80' : (dropMult === 2 ? '#fde047' : '#fef08a'));
           if (!isAuto && isVis) SFX.harvest();
           if (typeof bumpEventProgress === 'function') { bumpEventProgress('harvest_x2', 1); bumpEventProgress('fast_grow', 1); }
-          const cropXpBase = Math.max(3, Math.round(3 + (def.reqLvl || 1) * 1.1));
-          addXp((isAuto ? Math.max(2, Math.round(cropXpBase * 0.65)) : cropXpBase) * (isCrit ? 2 : 1));
+          const cropXpBase = Math.max(2, Math.round(2 + (def.reqLvl || 1) * 0.8));
+          const cropXp = isAuto ? Math.max(2, Math.round(cropXpBase * 0.65)) : cropXpBase;
+          addXp(isCrit ? Math.round(cropXp * 1.5) : cropXp);
           save(); return true;
         }
         if (def.cycleSec && tile.ready > 0) {
@@ -9867,8 +9869,9 @@
             }
           }
           if (!isAuto && isVis) { SFX.playForTile(tile.type); SFX.coin(0.12); }
-          const prodXpBase = Math.max(5, Math.round(5 + (def.reqLvl || 1) * 1.6));
-          addXp((isAuto ? Math.max(3, Math.round(prodXpBase * 0.65)) : prodXpBase) * (isCrit ? 2 : 1));
+          const prodXpBase = Math.max(4, Math.round(4 + (def.reqLvl || 1) * 1.1));
+          const prodXp = isAuto ? Math.max(3, Math.round(prodXpBase * 0.65)) : prodXpBase;
+          addXp(isCrit ? Math.round(prodXp * 1.5) : prodXp);
           save(); return true;
         }
         return false;
@@ -10218,7 +10221,7 @@
         S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
         if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
         const [c, r] = activePopKey.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        rebuildTile(activePopKey, true); addXp(12 + tile.lvl * 6 + (def.reqLvl || 1) * 2); SFX.upgrade();
+        rebuildTile(activePopKey, true); addXp(Math.min(38, 8 + tile.lvl * 4 + (def.reqLvl || 1))); SFX.upgrade();
         spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
         floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
         closePopup(); save();
@@ -10708,12 +10711,11 @@
 
       function isPointOnFortuneWheel(cx, cy) {
         if (typeof wheelSpr === 'undefined' || !wheelSpr) return false;
-        const rect = canvasRect || renderer.domElement.getBoundingClientRect();
-        const lx = cx - rect.left, ly = cy - rect.top;
         const pCenter = project(wheelSpr.position.x, wheelSpr.position.y + 1.65, wheelSpr.position.z);
+        if (_projVec.z > 1) return false;
         const pBase = project(wheelSpr.position.x, wheelSpr.position.y + 0.35, wheelSpr.position.z);
         const rad = Math.max(54, Math.min(125, 84 / Math.max(0.45, camZoom)));
-        return Math.hypot(lx - pCenter.x, ly - pCenter.y) <= rad || Math.hypot(lx - pBase.x, ly - pBase.y) <= rad * 0.88;
+        return Math.hypot(cx - pCenter.x, cy - pCenter.y) <= rad || Math.hypot(cx - pBase.x, cy - pBase.y) <= rad * 0.88;
       }
 
       function setHoverForBorder(bHit, hexColor) {
@@ -11593,7 +11595,8 @@
         const v = VISITORS[Math.floor(Math.random() * VISITORS.length)];
         const qty = Math.min(S.inv[g.id], Math.max(2, Math.min(5, Math.ceil(S.inv[g.id] * 0.5))));
         const offer = Math.round(g.price * qty * 1.02);
-        const xpOffer = Math.max(offer + 12, Math.round(offer * 1.35));
+        const visXpCap = Math.max(30, Math.round(xpNeedFor(S.level || 1) * 0.14));
+        const xpOffer = Math.max(16, Math.min(visXpCap, Math.round(Math.min(offer * 1.15, 24 + Math.sqrt(offer) * 4.5))));
         activeVisitor = { ...v, gid: g.id, qty, offer, xpOffer };
         document.getElementById('visitorAvatar').textContent = v.avatar;
         document.getElementById('visitorNamePill').textContent = `${v.name} у ворот!`;
@@ -11635,7 +11638,7 @@
         if (have < activeVisitor.qty) { SFX.err(); toast('Не хватает товара в амбаре!'); return; }
         S.inv[activeVisitor.gid] -= activeVisitor.qty;
         S.gold += activeVisitor.offer; S.stats.totalEarned += activeVisitor.offer; S.daily.earned += activeVisitor.offer;
-        const visXp = activeVisitor.xpOffer || Math.max(activeVisitor.offer + 12, Math.round(activeVisitor.offer * 1.35));
+        const visXp = activeVisitor.xpOffer || Math.max(16, Math.min(Math.round(xpNeedFor(S.level || 1) * 0.14), Math.round(24 + Math.sqrt(activeVisitor.offer || 10) * 4.5)));
         addXp(visXp); SFX.coin();
         toast(`🤝 Продано гостю (${activeVisitor.name}): +${activeVisitor.offer}$ и ⭐ +${visXp} XP!`);
         activeVisitor = null;
@@ -11725,7 +11728,7 @@
           grant: () => { S.energy = Math.min(maxEnergy() + 25, S.energy + 25); return '+25⚡ энергии для работ на ферме!'; } },
         { id: 'xp_boost',  emoji: '⭐', short: 'Опыт',     color: '#10b981', weight: 18,
           label: () => `+${90 + (S.level || 1) * 25} XP`,
-          grant: () => { const x = 90 + (S.level || 1) * 25; addXp(x); return `+${x} XP к уровню фермера!`; } },
+          grant: () => { const x = 45 + (S.level || 1) * 14; addXp(x); return `+${x} XP к уровню фермера!`; } },
         { id: 'crop_pack', emoji: '🧺', short: 'Урожай×6', color: '#84cc16', weight: 14,
           label: () => '+6 шт. урожая',
           grant: () => {
@@ -12156,7 +12159,7 @@
           const payGold = Math.round(ord.gold * m * fm), payXp = Math.round(ord.xp * m);
           Object.entries(ord.req).forEach(([gid, need]) => { S.inv[gid] = Math.max(0, (S.inv[gid] || 0) - need); });
           S.gold += payGold; S.stats.totalEarned += payGold; S.daily.earned += payGold;
-          addXp(Math.round(payXp * 1.35)); SFX.fanfare();
+          addXp(payXp); SFX.fanfare();
           S.tutShippedOrder = true; bumpEventProgress('truck_x2', 1);
           triggerTruckDelivery();
           toast(`🚚 Грузовик уехал с заказом «${ord.customer}»! +${payGold}$ и +${payXp} XP`);
