@@ -2609,7 +2609,7 @@
         { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 8200, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,19000,48000,120000], cycleSec: 810,  reward: 228, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 228$).' },
         // --- NEW FARM INFRASTRUCTURE BUILDINGS ---
         { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 950,   reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,2600,6800,17500],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
-        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🪨', size: 1, cost: 1600,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,4200,10500,26000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
+        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 1600,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,4200,10500,26000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
         { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 6200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,15000,38000,95000],   bonus: 0.12,      desc: 'Нарядный торговый павильон (2×2): повышает доход всей фермы на +12% за ур.' },
         // --- NEW HIGH-LEVEL PRODUCTION (LVL 10-15) ---
         { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 10500, reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,24000,60000,145000],  cycleSec: 900,  reward: 275, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 275$).' },
@@ -2626,8 +2626,8 @@
 
         // --- DECOR SHOP (All for Gold, Zero Energy, No Level Locks!) ---
         { id: 'stone_tile', cat: 'decor', name: 'Садовая плитка',     emoji: '🪨', cost: 18,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Каменная тротуарная плитка для уютных дорожек и дворика (+1% к доходу).' },
-        { id: 'fence',      cat: 'decor', name: 'Деревянный забор',   emoji: '🪵', cost: 25,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Уютный деревенский забор из брёвен, сам стыкуется с углами и калиткой (+1% к доходу).' },
-        { id: 'gate',       cat: 'decor', name: 'Деревянная калитка', emoji: '🚪', cost: 40,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Резная калитка с аркой — стыкуется с забором и открывается по клику (+1% к доходу).' },
+        { id: 'fence',      cat: 'decor', name: 'Деревянный забор',   emoji: '🪵', cost: 25,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Уютный деревенский забор — ставится на поле или прямо на разметку без занятия клетки (+1% к доходу).' },
+        { id: 'gate',       cat: 'decor', name: 'Деревянная калитка', emoji: '🚪', cost: 40,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Резная калитка с аркой — ставится на поле или прямо на разметку и открывается по клику (+1% к доходу).' },
         { id: 'haystack',   cat: 'decor', name: 'Стог сена',          emoji: '🌾', cost: 35,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Золотой стог душистого сена с вилами (+1% к доходу).' },
         { id: 'bench',      cat: 'decor', name: 'Садовая скамейка',   emoji: '🪑', cost: 45,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Резная деревянная лавочка с цветком для отдыха (+1% к доходу).' },
         { id: 'flowerbed',  cat: 'decor', name: 'Клумба',             emoji: '🌻', cost: 55,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Уютная цветочная клумба. Украшает хутор и даёт +2% к доходу.' },
@@ -2642,6 +2642,19 @@
       ];
       const ITEM_MAP = Object.fromEntries(ITEMS.map(x => [x.id, x]));
       const isCrop = id => ITEM_MAP[id] && ITEM_MAP[id].cat === 'crops';
+      function getItemIconHtml(it, sizeCls = 'w-7 h-7') {
+        if (!it) return '✨';
+        if (it.id === 'cellar') {
+          return `<svg viewBox="0 0 28 28" class="${sizeCls}" fill="none"><path d="M2.5 23.5h23v-2.2c0-7.2-5.1-13.3-11.5-13.3S2.5 14.1 2.5 21.3v2.2z" fill="#65a30d" stroke="#365314" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.2 23.5h17.6v-2c0-5.4-3.9-9.8-8.8-9.8s-8.8 4.4-8.8 9.8v2z" fill="#a8a29e" stroke="#44403c" stroke-width="1.5"/><path d="M9.5 23.5v-5.8a4.5 4.5 0 0 1 9 0v5.8h-9z" fill="#92400e" stroke="#451a03" stroke-width="1.5"/><path d="M14 13.4v10.1M9.8 18.2h8.4" stroke="#451a03" stroke-width="1.15"/><circle cx="16.2" cy="19.6" r="1.05" fill="#facc15"/><path d="M6.8 15.2l1.8-1.4M21.2 15.2l-1.8-1.4M12.5 11.7h3" stroke="#57534e" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+        }
+        if (it.id === 'stone_tile') {
+          return `<svg viewBox="0 0 28 28" class="${sizeCls}" fill="none"><rect x="2" y="2" width="11" height="11" rx="2" fill="#d6d3d1" stroke="#57534e" stroke-width="1.6"/><rect x="15" y="2" width="11" height="11" rx="2" fill="#a8a29e" stroke="#57534e" stroke-width="1.6"/><rect x="2" y="15" width="11" height="11" rx="2" fill="#c7c2bc" stroke="#57534e" stroke-width="1.6"/><rect x="15" y="15" width="11" height="11" rx="2" fill="#e7e5e4" stroke="#57534e" stroke-width="1.6"/></svg>`;
+        }
+        if (it.id === 'silo') {
+          return `<svg viewBox="0 0 28 28" class="${sizeCls}" fill="none"><path d="M7 11a7 7 0 0 1 14 0v14H7V11z" fill="#fef3c7" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 11a7 7 0 0 1 14 0H7z" fill="#dc2626" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15.5h14M7 19.5h14M11.5 19.5V25h5v-5.5" stroke="#92400e" stroke-width="1.5"/><circle cx="14" cy="4.2" r="1.4" fill="#facc15" stroke="#78350f" stroke-width="1.2"/></svg>`;
+        }
+        return it.emoji;
+      }
 
       const ACHIEVEMENTS = [
         { id: 'first_crop', icon: '🌱', title: 'Первый росток',      desc: 'Посадите первую грядку на лугу',         target: 1,     reward: 10,  val: s => s.stats.cropsBuilt },
@@ -2677,6 +2690,7 @@
             },
             1: {}, 2: {}, 3: {}
           },
+          borders: { 0: {}, 1: {}, 2: {}, 3: {} },
           fieldSizes: { 0: 0, 1: 0, 2: 0, 3: 0 },
           activeField: 0, zones: [0], tutDone: false, tutBigV2Done: false, tutFullDone: false, tutIconStep: 0, tutSoldKiosk: false, tutShippedOrder: false, tutHouseRewarded: false,
           sfxVol: 80, bgmVol: 60, showPcHints: true,
@@ -2711,6 +2725,8 @@
             }
           }
         });
+        s.borders = Object.assign({}, base.borders, raw.borders || {});
+        [0, 1, 2, 3].forEach(id => { if (!s.borders[id] || typeof s.borders[id] !== 'object') s.borders[id] = {}; });
         s.fieldSizes = Object.assign({}, base.fieldSizes, raw.fieldSizes || {});
         [0, 1, 2, 3].forEach(id => { if (typeof s.fieldSizes[id] !== 'number') s.fieldSizes[id] = 0; });
         if (!Array.isArray(s.zones) || !s.zones.length) s.zones = [0];
@@ -2751,7 +2767,10 @@
       BGM.volume = S.bgmVol / 100; BGM.muted = S.bgmVol === 0;
       if (!S.fieldSizes || typeof S.fieldSizes !== 'object') S.fieldSizes = { 0: 0, 1: 0, 2: 0, 3: 0 };
       [0, 1, 2, 3].forEach(id => { if (typeof S.fieldSizes[id] !== 'number') S.fieldSizes[id] = 0; });
+      if (!S.borders || typeof S.borders !== 'object') S.borders = { 0: {}, 1: {}, 2: {}, 3: {} };
+      [0, 1, 2, 3].forEach(id => { if (!S.borders[id] || typeof S.borders[id] !== 'object') S.borders[id] = {}; });
       const curTiles = () => S.fields[S.activeField];
+      const curBorders = () => S.borders[S.activeField];
       const fieldTierOf = fid => FIELD_TIERS[Math.min(FIELD_TIERS.length - 1, S.fieldSizes[fid] || 0)];
       const curCols = () => fieldTierOf(S.activeField).cols;
       const curRows = () => fieldTierOf(S.activeField).rows;
@@ -2979,6 +2998,10 @@
             if (t.type === 'drone') m += 0.06 * t.lvl;
             if (forCrop && t.type === 'barn') m += 0.05 * t.lvl;
             if (d && d.decorBonus) m += d.decorBonus;
+          });
+          Object.values((S.borders && S.borders[zid]) || {}).forEach(bt => {
+            const bd = bt && ITEM_MAP[bt.type];
+            if (bd && bd.decorBonus) m += bd.decorBonus;
           });
         });
         if (activeHouseBuffId() === 'pie') m *= 1.15;
@@ -7071,9 +7094,151 @@
         });
       }
 
+      const borderMeshes = {};
+      function borderSlotWorld(bKey) {
+        const [side, rawIdx] = bKey.split(':');
+        const idx = Number(rawIdx);
+        const w = curGridW(), h = curGridH(), cols = curCols(), rows = curRows();
+        const bx = w / 2 + 0.08, bz = h / 2 + 0.08;
+        if (side === 'N') return { x: (idx - cols / 2 + 0.5) * TILE, z: -bz, rotY: 0, side, idx };
+        if (side === 'S') return { x: (idx - cols / 2 + 0.5) * TILE, z: bz, rotY: 0, side, idx };
+        if (side === 'W') return { x: -bx, z: (idx - rows / 2 + 0.5) * TILE, rotY: Math.PI / 2, side, idx };
+        return { x: bx, z: (idx - rows / 2 + 0.5) * TILE, rotY: Math.PI / 2, side, idx };
+      }
+
+      function buildBorderMesh(bKey, data) {
+        const pos = borderSlotWorld(bKey);
+        const g = new THREE.Group();
+        g.position.set(pos.x, -0.335, pos.z);
+        g.rotation.y = pos.rotY;
+        const inner = new THREE.Group();
+        g.add(inner);
+        const meta = { group: g, inner, popScale: 1, gateLeaf: null, borderKey: bKey };
+        const postMat = tmat(H_TEX.oakWood, 0xdfc2a4);
+        const railMat = tmat(H_TEX.oakWood, 0xffffff);
+        const doorMat = tmat(H_TEX.oakWood, 0xf3dec0);
+        const ironMat = smat(0x334155);
+        const capMat = smat(0x5c3317);
+        const footMat = tmat(H_TEX.stone, 0xd6d3d1);
+
+        if (data.type === 'fence') {
+          const half = TILE / 2;
+          const addPost = (px, sc = 0.96) => {
+            const foot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.125 * sc, 0.155 * sc, 0.13, 8), footMat));
+            foot.position.set(px, 0.065, 0); inner.add(foot);
+            const post = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10 * sc, 0.12 * sc, 0.96, 8), postMat));
+            post.position.set(px, 0.51, 0); post.castShadow = true; inner.add(post);
+            const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.135 * sc, 0.14, 6), capMat));
+            cap.position.set(px, 1.05, 0); inner.add(cap);
+          };
+          [-half, 0, half].forEach((px, i) => addPost(px, i === 1 ? 0.92 : 1.0));
+          [0.34, 0.74].forEach(ry => {
+            const rail = addOutline(new THREE.Mesh(new THREE.BoxGeometry(TILE + 0.08, 0.12, 0.09), railMat));
+            rail.position.set(0, ry, 0); rail.castShadow = true; inner.add(rail);
+            [-half, 0, half].forEach(nx => {
+              const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.12, 6), ironMat);
+              bolt.rotation.x = Math.PI / 2; bolt.position.set(nx, ry, 0); inner.add(bolt);
+            });
+          });
+          [-half * 0.5, half * 0.5].forEach((bx, i) => {
+            const diag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.072, 0.06), postMat));
+            diag.position.set(bx, 0.54, 0); diag.rotation.z = i === 0 ? 0.38 : -0.38; inner.add(diag);
+          });
+        } else if (data.type === 'gate') {
+          const warmGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+          const thresh = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.05, 0.52), footMat);
+          thresh.position.set(0, 0.025, 0); thresh.receiveShadow = true; inner.add(thresh);
+          [-0.82, 0.82].forEach(px => {
+            const foot = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.15, 8), footMat));
+            foot.position.set(px, 0.075, 0); inner.add(foot);
+            const post = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 1.54, 8), postMat));
+            post.position.set(px, 0.83, 0); post.castShadow = true; inner.add(post);
+            const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.155, 0.17, 6), capMat));
+            cap.position.set(px, 1.67, 0); inner.add(cap);
+          });
+          const lintel = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.14, 0.16), capMat));
+          lintel.position.set(0, 1.56, 0); lintel.castShadow = true; inner.add(lintel);
+          const topTrim = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.08, 0.22), railMat));
+          topTrim.position.set(0, 1.66, 0); inner.add(topTrim);
+          [-0.58, 0.58].forEach(bx => {
+            const brace = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.09), postMat));
+            brace.position.set(bx, 1.40, 0); brace.rotation.z = bx < 0 ? 0.62 : -0.62; inner.add(brace);
+          });
+          const lChain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 6), ironMat);
+          lChain.position.set(0, 1.44, 0); inner.add(lChain);
+          const lBody = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.13), warmGlow));
+          lBody.position.set(0, 1.31, 0); inner.add(lBody);
+          const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.08, 4), ironMat);
+          lCap.position.set(0, 1.41, 0); lCap.rotation.y = Math.PI / 4; inner.add(lCap);
+          [-1, 1].forEach(dir => {
+            [0.34, 0.74].forEach(ry => {
+              const stub = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.09), railMat));
+              stub.position.set(dir * 1.02, ry, 0); stub.castShadow = true; inner.add(stub);
+            });
+          });
+          const gateLeaf = new THREE.Group();
+          gateLeaf.position.set(-0.70, 0, 0);
+          const slatXs = [0.12, 0.36, 0.60, 0.84, 1.08, 1.28];
+          slatXs.forEach((sx, si) => {
+            const h = 0.88 + Math.sin((si / (slatXs.length - 1)) * Math.PI) * 0.16;
+            const slat = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, h, 0.065), doorMat));
+            slat.position.set(sx, 0.12 + h / 2, 0); slat.castShadow = true; gateLeaf.add(slat);
+          });
+          [0.32, 0.78].forEach(ry => {
+            const bar = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.10, 0.09), railMat));
+            bar.position.set(0.70, ry, 0); gateLeaf.add(bar);
+            const strap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.11), ironMat);
+            strap.position.set(0.12, ry, 0); gateLeaf.add(strap);
+          });
+          const gDiag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.075), postMat));
+          gDiag.position.set(0.70, 0.55, 0); gDiag.rotation.z = 0.34; gateLeaf.add(gDiag);
+          const latch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.11), ironMat);
+          latch.position.set(1.30, 0.66, 0); gateLeaf.add(latch);
+          const ringH = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 10), ironMat);
+          ringH.position.set(1.30, 0.60, 0.065); gateLeaf.add(ringH);
+          gateLeaf.rotation.y = data.gateOpen ? Math.PI * 0.48 : 0;
+          inner.add(gateLeaf);
+          meta.gateLeaf = gateLeaf;
+        }
+        return meta;
+      }
+
+      function rebuildBorderSlot(bKey, popAnim = false) {
+        if (borderMeshes[bKey]) {
+          scene.remove(borderMeshes[bKey].group);
+          delete borderMeshes[bKey];
+        }
+        const data = curBorders()[bKey];
+        if (!data) return;
+        const meta = buildBorderMesh(bKey, data);
+        if (popAnim) { meta.popScale = 0.08; meta.group.scale.setScalar(0.08); }
+        scene.add(meta.group);
+        borderMeshes[bKey] = meta;
+        renderer.shadowMap.needsUpdate = true;
+      }
+
+      function rebuildAllBorders() {
+        Object.keys(borderMeshes).forEach(k => { scene.remove(borderMeshes[k].group); delete borderMeshes[k]; });
+        const b = curBorders();
+        Object.keys(b).forEach(k => rebuildBorderSlot(k, false));
+      }
+
+      function shiftBordersOnExpand(zoneId, dc, dr) {
+        if (!S.borders || !S.borders[zoneId] || (dc === 0 && dr === 0)) return;
+        const oldB = S.borders[zoneId], nextB = {};
+        Object.entries(oldB).forEach(([bk, val]) => {
+          const [side, rawIdx] = bk.split(':');
+          const idx = Number(rawIdx);
+          const nIdx = (side === 'N' || side === 'S') ? (idx + dc) : (idx + dr);
+          nextB[`${side}:${nIdx}`] = val;
+        });
+        S.borders[zoneId] = nextB;
+      }
+
       function loadActiveField() {
         if (typeof touchDragMove !== 'undefined' && touchDragMove) { touchDragMove = null; }
         if (typeof movingKey !== 'undefined' && movingKey) { movingKey = null; }
+        if (typeof movingBorderKey !== 'undefined' && movingBorderKey) { movingBorderKey = null; }
         if (typeof hoveredTileKey !== 'undefined') hoveredTileKey = null;
         if (typeof hoverMesh !== 'undefined' && hoverMesh) hoverMesh.visible = false;
         if (typeof renderer !== 'undefined' && renderer && renderer.domElement) renderer.domElement.style.cursor = '';
@@ -7084,6 +7249,7 @@
         meadowMat.color.setHex(z.tint);
         rebuildFieldBoard();
         Object.keys(curTiles()).forEach(k => rebuildTile(k, false));
+        rebuildAllBorders();
         renderer.shadowMap.needsUpdate = true;
       }
 
@@ -8470,6 +8636,7 @@
             shifted[`${c + dc},${r + dr}`] = val;
           });
           S.fields[zoneId] = shifted;
+          shiftBordersOnExpand(zoneId, dc, dr);
         }
         S.fieldSizes[zoneId] = curTierIdx + 1;
         S.activeField = zoneId;
@@ -8581,13 +8748,7 @@
           row.className = `w-full text-left cartoon-btn p-2.5 rounded-2xl flex items-center justify-between gap-2 border-2 transition ${can ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:from-[#ffffff] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]' : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75'}`;
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 flex items-center justify-center text-2xl leading-none shrink-0">${locked ? '🔒' : (
-                it.id === 'stone_tile'
-                  ? `<svg viewBox="0 0 28 28" class="w-7 h-7" fill="none"><rect x="2" y="2" width="11" height="11" rx="2" fill="#d6d3d1" stroke="#57534e" stroke-width="1.6"/><rect x="15" y="2" width="11" height="11" rx="2" fill="#a8a29e" stroke="#57534e" stroke-width="1.6"/><rect x="2" y="15" width="11" height="11" rx="2" fill="#c7c2bc" stroke="#57534e" stroke-width="1.6"/><rect x="15" y="15" width="11" height="11" rx="2" fill="#e7e5e4" stroke="#57534e" stroke-width="1.6"/></svg>`
-                  : (it.id === 'silo'
-                    ? `<svg viewBox="0 0 28 28" class="w-7 h-7" fill="none"><path d="M7 11a7 7 0 0 1 14 0v14H7V11z" fill="#fef3c7" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 11a7 7 0 0 1 14 0H7z" fill="#dc2626" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15.5h14M7 19.5h14M11.5 19.5V25h5v-5.5" stroke="#92400e" stroke-width="1.5"/><circle cx="14" cy="4.2" r="1.4" fill="#facc15" stroke="#78350f" stroke-width="1.2"/></svg>`
-                    : it.emoji)
-              )}</span>
+              <span class="w-8 h-8 flex items-center justify-center text-2xl leading-none shrink-0">${locked ? '🔒' : getItemIconHtml(it, 'w-7 h-7')}</span>
               <div class="min-w-0">
                 <div class="font-black text-xs text-[#291608] leading-tight flex items-center flex-wrap">${it.name}${sizeBadge}${limitBadge} ${tutBlocked ? `<span class="ml-1 text-amber-700">(После обучения)</span>` : (S.level < it.reqLvl ? `<span class="ml-1 text-rose-600">(Ур.${it.reqLvl})</span>` : '')}</div>
                 <div class="text-[10px] font-bold text-amber-950/75 leading-snug line-clamp-2">${it.desc}</div>
@@ -8605,6 +8766,58 @@
         pop.style.maxHeight = 'calc(100dvh - 80px)';
         const pw = Math.min(pop.offsetWidth || 355, window.innerWidth - 20);
         const ph = Math.min(pop.offsetHeight || 285, window.innerHeight - 80);
+        pop.style.left = Math.max(10, Math.min(window.innerWidth - pw - 10, sx - pw/2)) + 'px';
+        pop.style.top = Math.max(64, Math.min(Math.max(64, window.innerHeight - ph - 12), sy - ph/2)) + 'px';
+      }
+
+      function buildBorderItemAt(bHit, itemId) {
+        if (!bHit || (itemId !== 'fence' && itemId !== 'gate')) return;
+        const borders = curBorders();
+        if (borders[bHit.bKey]) { closeAllPopups(); return; }
+        const def = ITEM_MAP[itemId];
+        const actualCost = getItemCost(def);
+        if (S.gold < actualCost) { SFX.err(); toast(`Нужно ${actualCost}$!`); return; }
+        S.gold -= actualCost;
+        borders[bHit.bKey] = { type: itemId, gateOpen: false };
+        S.stats.totalBuilt++;
+        S.daily.actions++;
+        rebuildBorderSlot(bHit.bKey, true);
+        addXp(4);
+        SFX.build();
+        floatMsg(bHit.x, 1.3, bHit.z, `${def.emoji} На разметке!`, '#4ade80');
+        closeAllPopups();
+        save();
+      }
+
+      function openBorderBuildPopup(bHit, sx, sy) {
+        closePopup(); activeBuildHit = null;
+        document.getElementById('btnManagePlot').classList.add('hidden');
+        document.getElementById('btnUpgradePlot').classList.add('hidden');
+        document.getElementById('buildPopupTabs').classList.add('hidden');
+        document.getElementById('buildPopupTitle').innerHTML = '🪵 Поставить на разметку <span class="text-[11px] text-emerald-700 font-extrabold">(не занимает клетку)</span>';
+        const box = document.getElementById('buildChoices'); box.innerHTML = '';
+        ['fence', 'gate'].forEach(id => {
+          const it = ITEM_MAP[id];
+          const actualCost = getItemCost(it);
+          const can = S.gold >= actualCost;
+          const row = document.createElement('button');
+          row.className = `w-full text-left cartoon-btn p-2.5 rounded-2xl flex items-center justify-between gap-2 border-2 transition ${can ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:from-[#ffffff] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]' : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75'}`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 flex items-center justify-center text-2xl leading-none shrink-0">${getItemIconHtml(it, 'w-7 h-7')}</span>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-[#291608] leading-tight">${it.name}</div>
+                <div class="text-[10px] font-bold text-amber-950/75 leading-snug">Ставится прямо на линию разметки • +1% к доходу</div>
+              </div>
+            </div>
+            <div class="px-2.5 py-1 rounded-xl font-black text-xs shrink-0 ${can ? 'bg-gradient-to-b from-amber-300 to-amber-400 text-[#3b1b06] border border-amber-700/40' : 'bg-slate-200 text-slate-500'}">${actualCost}$</div>`;
+          row.addEventListener('click', ev => { ev.stopPropagation(); buildBorderItemAt(bHit, id); });
+          box.appendChild(row);
+        });
+        const pop = document.getElementById('buildPopup'); pop.classList.remove('hidden');
+        pop.style.maxHeight = 'calc(100dvh - 80px)';
+        const pw = Math.min(pop.offsetWidth || 355, window.innerWidth - 20);
+        const ph = Math.min(pop.offsetHeight || 200, window.innerHeight - 80);
         pop.style.left = Math.max(10, Math.min(window.innerWidth - pw - 10, sx - pw/2)) + 'px';
         pop.style.top = Math.max(64, Math.min(Math.max(64, window.innerHeight - ph - 12), sy - ph/2)) + 'px';
       }
@@ -9531,10 +9744,14 @@
       }
 
       var movingKey = null;
+      var movingBorderKey = null;
       function cancelMoveMode() {
         movingKey = null;
+        movingBorderKey = null;
         document.getElementById('moveBanner').classList.add('hidden');
+        hoverMesh.scale.set(1, 1, 1);
         hoverMesh.material.color.setHex(0x4ade80);
+        hoverMesh.visible = false;
       }
       document.getElementById('btnCancelMove').addEventListener('click', cancelMoveMode);
 
@@ -9548,6 +9765,25 @@
 
       function onTileTap(hit, sx, sy) {
         const tiles = curTiles();
+        if (movingBorderKey) {
+          const borders = curBorders(), bItem = borders[movingBorderKey];
+          if (!bItem) { cancelMoveMode(); return; }
+          const anchor = resolveAnchorForSize(hit.c, hit.r, 1, null, tiles);
+          if (!anchor) { SFX.err(); toast('Эта клетка занята — выберите пустую или свободную разметку!'); return; }
+          const newKey = `${anchor.c},${anchor.r}`;
+          tiles[newKey] = { type: bItem.type, lvl: 1, prog: 0, ready: 0, autoTimer: 0, rot: 0, gateOpen: Boolean(bItem.gateOpen) };
+          delete borders[movingBorderKey];
+          if (borderMeshes[movingBorderKey]) { scene.remove(borderMeshes[movingBorderKey].group); delete borderMeshes[movingBorderKey]; }
+          rebuildTile(newKey, true);
+          refreshAdjacentFences(newKey);
+          const pos = tileCenterWorld(anchor.c, anchor.r, 1);
+          spawnBurst(pos.x, 0.9, pos.z, 0x38bdf8, 10);
+          SFX.move();
+          toast('↔️ Перемещено на поле!');
+          cancelMoveMode();
+          save();
+          return;
+        }
         if (movingKey) {
           const movingTile = tiles[movingKey];
           if (!movingTile) { cancelMoveMode(); return; }
@@ -9589,11 +9825,43 @@
       }
 
       let activePopKey = null;
+      let activeBorderPopKey = null;
+      function openBorderManagePopup(bKey, sx, sy) {
+        closeBuildPopup(); activePopKey = null; activeBorderPopKey = bKey;
+        const bItem = curBorders()[bKey];
+        if (!bItem) return;
+        const def = ITEM_MAP[bItem.type];
+        const pop = document.getElementById('upgradePopup');
+        document.getElementById('popIcon').innerHTML = getItemIconHtml(def, 'w-7 h-7');
+        document.getElementById('popTitle').textContent = def.name;
+        document.getElementById('popLvl').textContent = '🪵 На разметке • не занимает клетку';
+        document.getElementById('popDesc').textContent = def.desc;
+        const rotBtn = document.getElementById('btnRotateTile');
+        if (rotBtn) rotBtn.classList.add('hidden');
+        const btn = document.getElementById('btnDoUpgrade');
+        if (bItem.type === 'gate') {
+          btn.classList.remove('hidden');
+          btn.disabled = false;
+          btn.className = 'w-full cartoon-btn py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white text-outline cursor-pointer';
+          btn.textContent = bItem.gateOpen ? '🚪 Закрыть калитку' : '🚪 Открыть калитку';
+        } else {
+          btn.classList.add('hidden');
+        }
+        const refund = getSellRefund({ type: bItem.type, lvl: 1 });
+        document.getElementById('btnSellTile').innerHTML = `💰 Продать (+${refund.amount}$)`;
+        pop.classList.remove('hidden');
+        const pw = pop.offsetWidth || 288, ph = pop.offsetHeight || 205;
+        pop.style.left = Math.max(10, Math.min(window.innerWidth - pw - 10, sx - pw/2)) + 'px';
+        pop.style.top = Math.max(66, Math.min(window.innerHeight - ph - 92, sy - ph/2)) + 'px';
+      }
+
       function openUpgradePopup(key, sx, sy) {
-        closeBuildPopup(); activePopKey = key;
+        closeBuildPopup(); activePopKey = key; activeBorderPopKey = null;
+        const rotBtn = document.getElementById('btnRotateTile');
+        if (rotBtn) rotBtn.classList.remove('hidden');
         const tile = curTiles()[key], def = ITEM_MAP[tile.type];
         const pop = document.getElementById('upgradePopup');
-        document.getElementById('popIcon').textContent = def.emoji;
+        document.getElementById('popIcon').innerHTML = getItemIconHtml(def, 'w-7 h-7');
         document.getElementById('popTitle').textContent = def.name;
         document.getElementById('popLvl').textContent = def.cat === 'decor' ? '🌸 Декор хутора' : `Уровень ${tile.lvl} / ${def.maxLvl}  ${'★'.repeat(tile.lvl)}`;
         if (isCrop(tile.type)) {
@@ -9680,6 +9948,18 @@
         if (activePopKey) rotateTileByKey(activePopKey, 1, false);
       });
       document.getElementById('btnMoveTile').addEventListener('click', () => {
+        if (activeBorderPopKey && curBorders()[activeBorderPopKey]) {
+          const def = ITEM_MAP[curBorders()[activeBorderPopKey].type];
+          movingBorderKey = activeBorderPopKey;
+          movingKey = null;
+          activeBorderPopKey = null;
+          closePopup();
+          document.getElementById('moveBannerText').textContent = `↔️ Перемещение «${def.name}»: выберите разметку или свободную клетку`;
+          document.getElementById('moveBanner').classList.remove('hidden');
+          hoverMesh.material.color.setHex(0x38bdf8);
+          SFX.move();
+          return;
+        }
         if (!activePopKey || !curTiles()[activePopKey]) return;
         const def = ITEM_MAP[curTiles()[activePopKey].type];
         movingKey = activePopKey;
@@ -9691,21 +9971,39 @@
       });
 
       let pendingSellKey = null;
+      let pendingSellBorderKey = null;
       function closeSellConfirm() {
         pendingSellKey = null;
+        pendingSellBorderKey = null;
         document.getElementById('sellConfirmModal').classList.add('hidden');
       }
       document.getElementById('btnCloseSellConf').addEventListener('click', closeSellConfirm);
       document.getElementById('btnCancelSell').addEventListener('click', closeSellConfirm);
 
       document.getElementById('btnSellTile').addEventListener('click', () => {
+        if (activeBorderPopKey && curBorders()[activeBorderPopKey]) {
+          const bItem = curBorders()[activeBorderPopKey], def = ITEM_MAP[bItem.type];
+          const refund = getSellRefund({ type: bItem.type, lvl: 1 });
+          pendingSellBorderKey = activeBorderPopKey;
+          pendingSellKey = null;
+          activeBorderPopKey = null;
+          closePopup();
+          document.getElementById('sellConfIcon').innerHTML = getItemIconHtml(def, 'w-8 h-8');
+          document.getElementById('sellConfTitle').textContent = `${def.name} • На разметке`;
+          document.getElementById('sellConfDesc').innerHTML = `Вы действительно хотите продать <b>«${def.name}»</b>? На ваш баланс вернётся <b class="text-emerald-700">+${refund.amount}$</b>.`;
+          document.getElementById('btnConfirmSell').textContent = `💰 Продать (+${refund.amount}$)`;
+          document.getElementById('sellConfirmModal').classList.remove('hidden');
+          SFX.ui();
+          return;
+        }
         const tiles = curTiles();
         if (!activePopKey || !tiles[activePopKey]) return;
         const tile = tiles[activePopKey], def = ITEM_MAP[tile.type];
         const refund = getSellRefund(tile);
         pendingSellKey = activePopKey;
+        pendingSellBorderKey = null;
         closePopup();
-        document.getElementById('sellConfIcon').textContent = def.emoji;
+        document.getElementById('sellConfIcon').innerHTML = getItemIconHtml(def, 'w-8 h-8');
         document.getElementById('sellConfTitle').textContent = def.cat === 'decor' ? `${def.name} • Декор` : `${def.name} • Ур. ${tile.lvl}`;
         document.getElementById('sellConfDesc').innerHTML = refund.isGem
           ? `Вы действительно хотите продать <b>«${def.name}»</b>? На ваш баланс вернётся <b class="text-cyan-700">+${refund.amount} 💎</b>.`
@@ -9716,6 +10014,21 @@
       });
 
       document.getElementById('btnConfirmSell').addEventListener('click', () => {
+        if (pendingSellBorderKey && curBorders()[pendingSellBorderKey]) {
+          const bKey = pendingSellBorderKey, bItem = curBorders()[bKey], def = ITEM_MAP[bItem.type];
+          const refund = getSellRefund({ type: bItem.type, lvl: 1 });
+          const pos = borderSlotWorld(bKey);
+          delete curBorders()[bKey];
+          if (borderMeshes[bKey]) { scene.remove(borderMeshes[bKey].group); delete borderMeshes[bKey]; }
+          S.gold += refund.amount;
+          SFX.coin();
+          spawnBurst(pos.x, 0.9, pos.z, 0xfde047, 12);
+          floatMsg(pos.x, 1.4, pos.z, coinSpan(refund.amount, '+'));
+          toast(`💰 Продано «${def.name}» за ${refund.amount}$`);
+          closeSellConfirm();
+          save();
+          return;
+        }
         const tiles = curTiles();
         if (!pendingSellKey || !tiles[pendingSellKey]) { closeSellConfirm(); return; }
         const key = pendingSellKey, tile = tiles[key], def = ITEM_MAP[tile.type];
@@ -9743,6 +10056,18 @@
       });
 
       document.getElementById('btnDoUpgrade').addEventListener('click', () => {
+        if (activeBorderPopKey && curBorders()[activeBorderPopKey]) {
+          const bItem = curBorders()[activeBorderPopKey];
+          if (bItem.type === 'gate') {
+            bItem.gateOpen = !bItem.gateOpen;
+            SFX.gateCreak(bItem.gateOpen);
+            const btn = document.getElementById('btnDoUpgrade');
+            if (btn) btn.textContent = bItem.gateOpen ? '🚪 Закрыть калитку' : '🚪 Открыть калитку';
+            toast(bItem.gateOpen ? '🚪 Калитка открыта!' : '🚪 Калитка закрыта!');
+            save();
+          }
+          return;
+        }
         const tiles = curTiles();
         if (!activePopKey || !tiles[activePopKey]) return;
         const tile = tiles[activePopKey], def = ITEM_MAP[tile.type];
@@ -10216,6 +10541,48 @@
         return res ? res.tile : null;
       }
 
+      function hitBorderSlot(cx, cy, maxDist = 0.72) {
+        clientToNDC(cx, cy, pointer);
+        raycaster.setFromCamera(pointer, camera);
+        const dirY = raycaster.ray.direction.y;
+        if (Math.abs(dirY) < 0.0001) return null;
+        const tPlane = (-0.335 - raycaster.ray.origin.y) / dirY;
+        if (tPlane <= 0) return null;
+        const wx = raycaster.ray.origin.x + raycaster.ray.direction.x * tPlane;
+        const wz = raycaster.ray.origin.z + raycaster.ray.direction.z * tPlane;
+        const w = curGridW(), h = curGridH(), cols = curCols(), rows = curRows();
+        const bx = w / 2 + 0.08, bz = h / 2 + 0.08;
+        const pad = 0.55;
+        let best = null;
+        const consider = (side, dist, idx, maxIdx) => {
+          if (dist > maxDist || idx < 0 || idx >= maxIdx) return;
+          if (!best || dist < best.dist) {
+            const bKey = `${side}:${idx}`;
+            const wp = borderSlotWorld(bKey);
+            best = { bKey, side, idx, x: wp.x, z: wp.z, rotY: wp.rotY, dist };
+          }
+        };
+        if (wx >= -bx - pad && wx <= bx + pad) {
+          const ci = Math.max(0, Math.min(cols - 1, Math.floor((wx + w / 2) / TILE)));
+          consider('N', Math.abs(wz + bz), ci, cols);
+          consider('S', Math.abs(wz - bz), ci, cols);
+        }
+        if (wz >= -bz - pad && wz <= bz + pad) {
+          const ri = Math.max(0, Math.min(rows - 1, Math.floor((wz + h / 2) / TILE)));
+          consider('W', Math.abs(wx + bx), ri, rows);
+          consider('E', Math.abs(wx - bx), ri, rows);
+        }
+        return best;
+      }
+
+      function setHoverForBorder(bHit, hexColor) {
+        const isHoriz = bHit.side === 'N' || bHit.side === 'S';
+        hoverMesh.scale.set(isHoriz ? 1.0 : 0.24, 1, isHoriz ? 0.24 : 1.0);
+        hoverMesh.position.set(bHit.x, -0.27, bHit.z);
+        hoverMesh.material.color.setHex(hexColor);
+        hoverMesh.visible = true;
+      }
+
       const activePtrs = new Map();
       let ptrDownPos = null, isDragging = false, isRotating = false;
       let lastPinchDist = 0, lastPinchMid = null, lastPinchAngle = null, twistAccum = 0, twistUnlocked = false, pinchCooldownUntil = 0;
@@ -10230,16 +10597,19 @@
         const td = touchDragMove;
         touchDragMove = null;
         renderer.domElement.style.cursor = '';
-        const t = curTiles()[td.key];
-        const m = tileMeshes[td.key];
-        if (restoreRot && t && td.origRot !== undefined) {
+        const t = td.isBorder ? curBorders()[td.borderKey] : curTiles()[td.key];
+        const m = td.isBorder ? borderMeshes[td.borderKey] : tileMeshes[td.key];
+        if (restoreRot && !td.isBorder && t && td.origRot !== undefined) {
           t.rot = td.origRot;
           if (m && m.group) m.group.rotation.y = td.origRot * (Math.PI / 2);
         }
         if (m && m.group) {
           m.group.position.set(td.origX, -0.335, td.origZ);
+          if (td.isBorder && td.origRotY !== undefined) m.group.rotation.y = td.origRotY;
+          else if (!td.isBorder && td.origRotY !== undefined) m.group.rotation.y = td.origRotY;
           m.group.scale.setScalar(1);
         }
+        hoverMesh.scale.set(1, 1, 1);
         hoverMesh.visible = false;
         hoverMesh.material.color.setHex(0x4ade80);
         document.getElementById('moveBanner').classList.add('hidden');
@@ -10252,20 +10622,41 @@
         if (!touchDragMove) return;
         const td = touchDragMove;
         const tiles = curTiles();
+        const borders = curBorders();
+        const m = td.isBorder ? borderMeshes[td.borderKey] : tileMeshes[td.key];
+        const canBorderSnap = td.itemType === 'fence' || td.itemType === 'gate';
+        if (canBorderSnap) {
+          const bHit = hitBorderSlot(clientX, clientY - 18, 0.92);
+          if (bHit) {
+            const occupied = Boolean(borders[bHit.bKey] && (!td.isBorder || bHit.bKey !== td.borderKey));
+            td.targetBorder = occupied ? null : bHit;
+            td.targetAnchor = null;
+            td.valid = !occupied;
+            if (m && m.group) {
+              m.group.position.set(bHit.x, 0.14, bHit.z);
+              m.group.rotation.y = bHit.rotY;
+            }
+            setHoverForBorder(bHit, occupied ? 0xf87171 : 0x4ade80);
+            return;
+          }
+        }
+        td.targetBorder = null;
         // Slight upward offset so finger doesn't cover the destination tile
         const hit = hitGrid(clientX, clientY - 18);
-        const m = tileMeshes[td.key];
         if (!hit) {
           td.valid = false; td.targetAnchor = null;
           hoverMesh.visible = false;
           return;
         }
-        const anchor = resolveAnchorForSize(hit.c, hit.r, td.sz, td.key, tiles);
+        const anchor = resolveAnchorForSize(hit.c, hit.r, td.sz, td.isBorder ? null : td.key, tiles);
         if (anchor) {
           const pos = tileCenterWorld(anchor.c, anchor.r, td.sz);
           td.targetAnchor = anchor;
           td.valid = true;
-          if (m && m.group) m.group.position.set(pos.x, 0.36, pos.z);
+          if (m && m.group) {
+            m.group.position.set(pos.x, 0.36, pos.z);
+            if (!td.isBorder && td.origRotY !== undefined) m.group.rotation.y = (curTiles()[td.key] ? ((curTiles()[td.key].rot || 0) * Math.PI / 2) : td.origRotY);
+          }
           hoverMesh.scale.set(td.sz, td.sz, 1);
           hoverMesh.position.set(pos.x, -0.27, pos.z);
           hoverMesh.material.color.setHex(0x4ade80);
@@ -10315,12 +10706,14 @@
           isRotating = (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey));
           lastMoveTs = performance.now();
           // Hold-and-drag to move any placed object (Touch: 380ms, PC LMB: 240ms)
-          const canHoldDrag = !movingKey && (e.pointerType === 'touch' || (e.button === 0 && !e.shiftKey));
+          const canHoldDrag = !movingKey && !movingBorderKey && (e.pointerType === 'touch' || (e.button === 0 && !e.shiftKey));
           if (canHoldDrag) {
             const startX = e.clientX, startY = e.clientY, pid = e.pointerId, isPC = e.pointerType !== 'touch';
             const hit = hitGrid(startX, startY);
             const tiles = curTiles();
             const ownerKey = hit ? findTileOwner(hit.c, hit.r, tiles) : null;
+            const bHitGrab = !ownerKey ? hitBorderSlot(startX, startY, 0.72) : null;
+            const grabBorderKey = (bHitGrab && curBorders()[bHitGrab.bKey]) ? bHitGrab.bKey : null;
             if (ownerKey && tiles[ownerKey]) {
               longPressTimer = setTimeout(() => {
                 longPressTimer = null;
@@ -10331,7 +10724,8 @@
                 const [oc, or] = ownerKey.split(',').map(Number);
                 const origPos = tileCenterWorld(oc, or, sz);
                 const def = ITEM_MAP[curT.type] || { name: 'Объект' };
-                touchDragMove = { key: ownerKey, sz, origX: origPos.x, origZ: origPos.z, origRot: curT.rot || 0, rotated: false, targetAnchor: { c: oc, r: or }, valid: true };
+                const origM = tileMeshes[ownerKey];
+                touchDragMove = { isBorder: false, key: ownerKey, itemType: curT.type, sz, origX: origPos.x, origZ: origPos.z, origRot: curT.rot || 0, origRotY: origM && origM.group ? origM.group.rotation.y : 0, rotated: false, targetAnchor: { c: oc, r: or }, targetBorder: null, valid: true };
                 isDragging = true;
                 closeAllPopups();
                 if (isPC) renderer.domElement.style.cursor = 'grabbing';
@@ -10350,6 +10744,29 @@
                 hoverMesh.position.set(origPos.x, -0.27, origPos.z);
                 hoverMesh.material.color.setHex(0x4ade80);
                 hoverMesh.visible = true;
+              }, isPC ? 240 : 380);
+            } else if (grabBorderKey) {
+              longPressTimer = setTimeout(() => {
+                longPressTimer = null;
+                if (!activePtrs.has(pid) || activePtrs.size !== 1 || isDragging || inStartMenu) return;
+                const bItem = curBorders()[grabBorderKey];
+                if (!bItem) return;
+                const origPos = borderSlotWorld(grabBorderKey);
+                const def = ITEM_MAP[bItem.type] || { name: 'Забор' };
+                touchDragMove = { isBorder: true, borderKey: grabBorderKey, key: null, itemType: bItem.type, sz: 1, origX: origPos.x, origZ: origPos.z, origRotY: origPos.rotY, rotated: false, targetAnchor: null, targetBorder: { bKey: grabBorderKey, ...origPos }, valid: true };
+                isDragging = true;
+                closeAllPopups();
+                if (isPC) renderer.domElement.style.cursor = 'grabbing';
+                if (navigator.vibrate) { try { navigator.vibrate(24); } catch (_) {} }
+                SFX.move();
+                const m = borderMeshes[grabBorderKey];
+                if (m && m.group) {
+                  m.group.position.set(origPos.x, 0.14, origPos.z);
+                  m.group.scale.setScalar(1.06);
+                }
+                document.getElementById('moveBannerText').textContent = `↔️ Перетащите «${def.name}» по разметке или на свободную клетку`;
+                document.getElementById('moveBanner').classList.remove('hidden');
+                setHoverForBorder(origPos, 0x4ade80);
               }, isPC ? 240 : 380);
             }
           }
@@ -10451,21 +10868,37 @@
           }
         }
         if (e.pointerType !== 'touch') {
+          const movingIsFenceOrGate = Boolean(movingBorderKey) || Boolean(movingKey && curTiles()[movingKey] && (curTiles()[movingKey].type === 'fence' || curTiles()[movingKey].type === 'gate'));
+          if (movingIsFenceOrGate) {
+            const bHit = hitBorderSlot(e.clientX, e.clientY, 0.85);
+            if (bHit) {
+              const occ = Boolean(curBorders()[bHit.bKey] && bHit.bKey !== movingBorderKey);
+              setHoverForBorder(bHit, occ ? 0xf87171 : 0x38bdf8);
+              return;
+            }
+          }
           const hit = hitGrid(e.clientX, e.clientY);
-          if (!hit) { hoveredTileKey = null; hoverMesh.visible = false; return; }
+          if (!hit) {
+            hoveredTileKey = null;
+            const bHover = hitBorderSlot(e.clientX, e.clientY, 0.56);
+            if (bHover) { setHoverForBorder(bHover, curBorders()[bHover.bKey] ? 0xfbbf24 : 0x4ade80); return; }
+            hoverMesh.visible = false; return;
+          }
           const hovOwner = findTileOwner(hit.c, hit.r);
           hoveredTileKey = hovOwner || null;
-          if (movingKey && curTiles()[movingKey]) {
-            const sz = tileSizeOf(curTiles()[movingKey].type);
-            const anchor = resolveAnchorForSize(hit.c, hit.r, sz, movingKey);
+          if ((movingKey && curTiles()[movingKey]) || movingBorderKey) {
+            const sz = movingBorderKey ? 1 : tileSizeOf(curTiles()[movingKey].type);
+            const anchor = resolveAnchorForSize(hit.c, hit.r, sz, movingBorderKey ? null : movingKey);
             if (!anchor) { hoverMesh.visible = false; return; }
             const pos = tileCenterWorld(anchor.c, anchor.r, sz);
             hoverMesh.scale.set(sz, sz, 1);
+            hoverMesh.material.color.setHex(0x38bdf8);
             hoverMesh.position.set(pos.x, -0.27, pos.z); hoverMesh.visible = true;
           } else {
             if (hovOwner) { hoverMesh.visible = false; return; }
             const pos = tileToWorld(hit.c, hit.r);
             hoverMesh.scale.set(1, 1, 1);
+            hoverMesh.material.color.setHex(0x4ade80);
             hoverMesh.position.set(pos.x, -0.27, pos.z); hoverMesh.visible = true;
           }
         }
@@ -10481,6 +10914,65 @@
           ptrDownPos = null; isDragging = false; isRotating = false;
           pinchCooldownUntil = performance.now() + 200;
           const tiles = curTiles();
+          const borders = curBorders();
+          // Case A: Dropping onto a perimeter border slot (from interior tile OR from another border slot)
+          if (td.valid && td.targetBorder) {
+            const tb = td.targetBorder;
+            if (td.isBorder && tb.bKey === td.borderKey) {
+              revertTouchDragMove(false, false);
+              return;
+            }
+            const srcData = td.isBorder ? borders[td.borderKey] : tiles[td.key];
+            if (!srcData) { revertTouchDragMove(false, false); return; }
+            touchDragMove = null;
+            renderer.domElement.style.cursor = '';
+            hoverMesh.scale.set(1, 1, 1);
+            hoverMesh.visible = false;
+            hoverMesh.material.color.setHex(0x4ade80);
+            document.getElementById('moveBanner').classList.add('hidden');
+            borders[tb.bKey] = { type: srcData.type, gateOpen: Boolean(srcData.gateOpen) };
+            if (td.isBorder) {
+              delete borders[td.borderKey];
+              if (borderMeshes[td.borderKey]) { scene.remove(borderMeshes[td.borderKey].group); delete borderMeshes[td.borderKey]; }
+            } else {
+              delete tiles[td.key];
+              if (tileMeshes[td.key]) { scene.remove(tileMeshes[td.key].group); delete tileMeshes[td.key]; }
+              if (labelEls[td.key]) { labelEls[td.key].remove(); delete labelEls[td.key]; }
+              refreshAdjacentFences(td.key);
+            }
+            rebuildBorderSlot(tb.bKey, true);
+            spawnBurst(tb.x, 0.9, tb.z, 0x38bdf8, 10);
+            SFX.move();
+            toast(td.isBorder ? '↔️ Перемещено по разметке!' : '🪵 Поставлено на разметку (клетка свободна)!');
+            save();
+            return;
+          }
+          // Case B: Dropping a border fence/gate onto a free interior grid tile
+          if (td.isBorder) {
+            const bSrc = borders[td.borderKey];
+            const newKeyB = (td.valid && td.targetAnchor) ? `${td.targetAnchor.c},${td.targetAnchor.r}` : null;
+            if (!bSrc || !newKeyB) {
+              revertTouchDragMove(Boolean(bSrc && !td.valid), false);
+              return;
+            }
+            touchDragMove = null;
+            renderer.domElement.style.cursor = '';
+            hoverMesh.scale.set(1, 1, 1);
+            hoverMesh.visible = false;
+            hoverMesh.material.color.setHex(0x4ade80);
+            document.getElementById('moveBanner').classList.add('hidden');
+            tiles[newKeyB] = { type: bSrc.type, lvl: 1, prog: 0, ready: 0, autoTimer: 0, rot: 0, gateOpen: Boolean(bSrc.gateOpen) };
+            delete borders[td.borderKey];
+            if (borderMeshes[td.borderKey]) { scene.remove(borderMeshes[td.borderKey].group); delete borderMeshes[td.borderKey]; }
+            rebuildTile(newKeyB, true);
+            refreshAdjacentFences(newKeyB);
+            const posB = tileCenterWorld(td.targetAnchor.c, td.targetAnchor.r, 1);
+            spawnBurst(posB.x, 0.9, posB.z, 0x38bdf8, 10);
+            SFX.move();
+            toast('↔️ Перемещено на поле!');
+            save();
+            return;
+          }
           const movingTile = tiles[td.key];
           const newKey = (td.valid && td.targetAnchor) ? `${td.targetAnchor.c},${td.targetAnchor.r}` : null;
           if (!movingTile || !newKey || newKey === td.key) {
@@ -10537,12 +11029,49 @@
             panVelX = 0; panVelZ = 0;
             if (e.pointerType === 'touch') spawnTapRipple(tapX, tapY);
             const gRes = hitGridWithDist(tapX, tapY);
-            if (movingKey && gRes) {
+            const movingIsBorderCapable = Boolean(movingBorderKey) || Boolean(movingKey && curTiles()[movingKey] && (curTiles()[movingKey].type === 'fence' || curTiles()[movingKey].type === 'gate'));
+            if (movingIsBorderCapable) {
+              const bTap = hitBorderSlot(tapX, tapY, 0.85);
+              if (bTap) {
+                const borders = curBorders();
+                if (borders[bTap.bKey] && bTap.bKey !== movingBorderKey) {
+                  SFX.err(); toast('Этот участок разметки уже занят!');
+                } else if (movingBorderKey && bTap.bKey === movingBorderKey) {
+                  cancelMoveMode();
+                } else if (movingBorderKey) {
+                  const srcB = borders[movingBorderKey];
+                  borders[bTap.bKey] = { type: srcB.type, gateOpen: Boolean(srcB.gateOpen) };
+                  delete borders[movingBorderKey];
+                  if (borderMeshes[movingBorderKey]) { scene.remove(borderMeshes[movingBorderKey].group); delete borderMeshes[movingBorderKey]; }
+                  rebuildBorderSlot(bTap.bKey, true);
+                  spawnBurst(bTap.x, 0.9, bTap.z, 0x38bdf8, 10);
+                  SFX.move(); toast('↔️ Перемещено по разметке!');
+                  cancelMoveMode(); save();
+                } else if (movingKey && curTiles()[movingKey]) {
+                  const srcT = curTiles()[movingKey];
+                  borders[bTap.bKey] = { type: srcT.type, gateOpen: Boolean(srcT.gateOpen) };
+                  delete curTiles()[movingKey];
+                  if (tileMeshes[movingKey]) { scene.remove(tileMeshes[movingKey].group); delete tileMeshes[movingKey]; }
+                  if (labelEls[movingKey]) { labelEls[movingKey].remove(); delete labelEls[movingKey]; }
+                  refreshAdjacentFences(movingKey);
+                  rebuildBorderSlot(bTap.bKey, true);
+                  spawnBurst(bTap.x, 0.9, bTap.z, 0x38bdf8, 10);
+                  SFX.move(); toast('🪵 Поставлено на разметку (клетка свободна)!');
+                  cancelMoveMode(); save();
+                }
+                ptrDownPos = null; isDragging = false; isRotating = false;
+                return;
+              }
+            }
+            if ((movingKey || movingBorderKey) && gRes) {
               onTileTap(gRes.tile, tapX, tapY);
             } else {
               clientToNDC(tapX, tapY, pointer);
               raycaster.setFromCamera(pointer, camera);
               const worldHits = raycaster.intersectObjects(worldClickables, false);
+              const bHitExisting = hitBorderSlot(tapX, tapY, 0.58);
+              const bHitEmpty = hitBorderSlot(tapX, tapY, 0.50);
+              const innerOccupied = gRes ? Boolean(findTileOwner(gRes.tile.c, gRes.tile.r)) : false;
               if (worldHits.length && (!gRes || worldHits[0].distance < gRes.dist - 0.15)) {
                 const kind = worldHits[0].object.userData.landmark;
                 closeAllPopups();
@@ -10552,6 +11081,13 @@
                 else if (kind === 'boat') { SFX.waterLap(); document.getElementById('boatModal').classList.remove('hidden'); }
                 else if (kind === 'wheel') { SFX.wheelOpen(); openWheelModal(); }
                 else { SFX.ui(); }
+              } else if (bHitExisting && curBorders()[bHitExisting.bKey]) {
+                const bObj = curBorders()[bHitExisting.bKey];
+                SFX.playForTile(bObj.type);
+                openBorderManagePopup(bHitExisting.bKey, tapX, tapY);
+              } else if (bHitEmpty && !curBorders()[bHitEmpty.bKey] && (!gRes || (!innerOccupied && bHitEmpty.dist <= 0.40))) {
+                SFX.leafRustle();
+                openBorderBuildPopup(bHitEmpty, tapX, tapY);
               } else if (gRes) {
                 onTileTap(gRes.tile, tapX, tapY);
               } else {
@@ -10976,6 +11512,7 @@
             shifted[`${c + dc},${r + dr}`] = val;
           });
           S.fields[S.activeField] = shifted;
+          shiftBordersOnExpand(S.activeField, dc, dr);
           S.fieldSizes[S.activeField] = curIdx + 1;
           cancelMoveMode();
           loadActiveField();
@@ -11256,7 +11793,7 @@
             const shortDesc = (it.desc || '').split('.')[0];
             return `
               <div class="flex items-center gap-2.5 bg-[#fffdf8] border-2 border-[#e2c289] rounded-2xl p-2.5 shadow-sm">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-b from-amber-100 to-amber-200/80 border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0">${it.emoji}</div>
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-b from-amber-100 to-amber-200/80 border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0">${getItemIconHtml(it, 'w-8 h-8')}</div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-1">
                     <span class="font-black text-xs sm:text-sm text-[#3b1b06] truncate">${it.name}</span>
@@ -11277,7 +11814,7 @@
               <div class="text-2xl mb-1">🏆</div>
               <div class="font-black text-xs sm:text-sm text-[#3b1b06]">Хутор стал ещё сильнее!</div>
               <div class="text-[11px] font-bold text-[#78350f]/80 mt-1">Увеличились награды Колеса фортуны и открыто новое очко навыка героя.</div>
-              ${nextItem ? `<div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-[11px] font-black text-amber-950">Скоро на ур. ${nextItem.reqLvl}: ${nextItem.emoji} ${nextItem.name}</div>` : ''}
+              ${nextItem ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-[11px] font-black text-amber-950">Скоро на ур. ${nextItem.reqLvl}: <span class="inline-flex items-center">${getItemIconHtml(nextItem, 'w-4 h-4')}</span> ${nextItem.name}</div>` : ''}
             </div>`;
         }
         // Retrigger pop-in animation cleanly
@@ -11993,6 +12530,17 @@
         }
         if (tutRing.visible) tutRing.material.opacity = 0.32 + Math.abs(Math.sin(t * 3.5)) * 0.42;
 
+        const activeB = curBorders();
+        for (const bk in borderMeshes) {
+          const bm = borderMeshes[bk];
+          const bData = activeB[bk];
+          if (!bm || !bData) continue;
+          if (bm.popScale < 1) { bm.popScale = Math.min(1, bm.popScale + dt * 5.5); bm.group.scale.setScalar(bm.popScale); }
+          if (bm.gateLeaf) {
+            const targetRot = bData.gateOpen ? Math.PI * 0.48 : 0;
+            bm.gateLeaf.rotation.y += (targetRot - bm.gateLeaf.rotation.y) * Math.min(1, dt * 8);
+          }
+        }
         for (let zi = 0; zi < S.zones.length; zi++) {
           const fid = S.zones[zi];
           const fTiles = S.fields[fid];
