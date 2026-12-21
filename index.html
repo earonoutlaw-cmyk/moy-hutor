@@ -717,11 +717,8 @@
         </button>
 
         <!-- Event Icon-Only Button (Right Edge) -->
-        <button id="btnEvents" class="relative hud-min-btn w-10 h-10 rounded-2xl flex items-center justify-center" title="Событие на ферме" aria-label="Событие на ферме">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none">
-            <circle cx="12" cy="12" r="4.5" fill="#facc15" stroke="#92400e" stroke-width="1.7"/>
-            <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" stroke="#d97706" stroke-width="1.9" stroke-linecap="round"/>
-          </svg>
+        <button id="btnEvents" class="relative hud-min-btn w-10 h-10 rounded-2xl flex items-center justify-center" title="События на ферме" aria-label="События на ферме">
+          <span class="text-xl leading-none drop-shadow-sm select-none" aria-hidden="true">🎪</span>
           <span id="hudEventShort" class="hidden">Событие</span>
           <span id="eventDot" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-[18px] px-1 rounded-full bg-rose-500 border-2 border-white text-[9px] font-black text-white flex items-center justify-center shadow">+20%</span>
         </button>
@@ -735,11 +732,11 @@
   </div>
 
   <!-- FLOATING FARM VISITOR BUBBLE (HAY DAY STYLE) -->
-  <button id="visitorBubble" class="hidden fixed left-3 sm:left-5 bottom-24 sm:bottom-28 z-20 cartoon-btn hd-hud-btn rounded-2xl px-3 py-2 flex items-center gap-2.5 shadow-xl animate-bounce" style="animation-duration: 2.6s">
+  <button id="visitorBubble" class="hidden fixed left-3 sm:left-4 bottom-24 md:bottom-[192px] z-30 cartoon-btn hd-hud-btn rounded-2xl px-3 py-2 flex items-center gap-2.5 shadow-xl animate-bounce cursor-pointer" style="animation-duration: 2.6s">
     <span id="visitorAvatar" class="w-9 h-9 rounded-full bg-amber-200 border-2 border-amber-700 flex items-center justify-center text-xl shadow-inner">🧑‍🍳</span>
     <div class="text-left">
       <div id="visitorNamePill" class="font-black text-xs text-amber-950 leading-tight">Гость у ворот!</div>
-      <div class="text-[10px] font-extrabold text-emerald-700 leading-tight">Хочет купить урожай</div>
+      <div class="text-[10px] font-extrabold text-emerald-700 leading-tight">Платит монеты и ⭐ опыт</div>
     </div>
   </button>
 
@@ -845,16 +842,20 @@
     </div>
   </div>
 
-  <!-- HAY DAY FARM EVENTS MODAL -->
-  <div id="eventsModal" class="scroll-touch hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/35 backdrop-blur-sm overflow-y-auto">
-    <div class="pop-in hd-wood-board rounded-[28px] w-full max-w-[480px] overflow-hidden my-auto">
-      <div class="hd-awning px-5 py-3.5 flex items-center justify-between gap-2">
-        <div class="bg-amber-950/80 border-2 border-amber-300 rounded-2xl px-3 py-1">
-          <h2 class="text-base font-black text-amber-100 leading-tight">События на ферме</h2>
+  <!-- COZY FARM EVENTS MODAL -->
+  <div id="eventsModal" class="scroll-touch hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-stone-950/55 backdrop-blur-sm overflow-y-auto">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[440px] max-h-[88dvh] flex flex-col overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🎪</span>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">События на ферме</h2>
+            <div class="text-[11px] font-extrabold text-emerald-700 truncate">Бонусы и награды каждые 12 часов</div>
+          </div>
         </div>
-        <button id="btnCloseEvents" class="w-9 h-9 rounded-full bg-white hover:bg-rose-500 hover:text-white text-amber-950 font-black text-sm border-2 border-amber-900 transition shrink-0">✕</button>
+        <button id="btnCloseEvents" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer shrink-0">✕</button>
       </div>
-      <div id="eventsBody" class="p-4 bg-amber-50/95 space-y-3"></div>
+      <div id="eventsBody" class="scroll-touch overflow-y-auto p-3.5 space-y-3"></div>
     </div>
   </div>
 
@@ -1083,8 +1084,10 @@
           <button id="btnCloseSilo" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
-      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
         <button id="btnSiloUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
         <!-- Storage Capacity Bars -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
@@ -1135,8 +1138,10 @@
           <button id="btnCloseBarnBldg" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
-      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
+      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
         <button id="btnBarnBldgUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-3">
         <!-- Barn Storage Capacity -->
         <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-2.5">
           <div class="flex items-center justify-between text-xs font-black text-[#3b1b06] mb-1">
@@ -1154,7 +1159,7 @@
             <span class="w-9 h-9 rounded-xl bg-white border border-amber-300 flex items-center justify-center text-lg shrink-0">🔍</span>
             <div class="min-w-0">
               <div class="font-black text-xs text-[#3b1b06]">Проверить закрома</div>
-              <div id="barnInspectDesc" class="text-[10px] font-bold text-amber-950/75">Найди забытый мешок (+25$ и +4 XP раз в 10 мин)</div>
+              <div id="barnInspectDesc" class="text-[10px] font-bold text-amber-950/75">Найди забытый мешок (+25$ и +8 XP раз в 10 мин)</div>
             </div>
           </div>
           <span id="barnInspectBadge" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white">Искать</span>
@@ -1162,8 +1167,11 @@
 
         <!-- Farm Gift Baskets Packing (+35% profit!) -->
         <div>
-          <div class="text-[11px] font-black uppercase tracking-wide text-amber-900/75 mb-1.5">🧺 Фасовка наборов (+35% к цене киоска)</div>
-          <div id="barnPacksList" class="space-y-1.5"></div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-black uppercase tracking-wide text-amber-900/80">🧺 Фасовка наборов (+35% к киоску)</span>
+            <span id="barnPacksReadyBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white"></span>
+          </div>
+          <div id="barnPacksList" class="space-y-2"></div>
         </div>
 
         <!-- Stored Products Quick View -->
@@ -1194,8 +1202,10 @@
           <button id="btnCloseProd" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
-      <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
+      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
         <button id="btnProdUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
         <!-- Live Production Status -->
         <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
           <div class="flex items-center justify-between text-xs font-black text-[#3b1b06]">
@@ -1231,7 +1241,7 @@
               <span class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-lg shrink-0">❤️</span>
               <div class="min-w-0">
                 <div id="prodCareTitle" class="font-black text-xs text-[#3b1b06]">Погладить и поухаживать</div>
-                <div id="prodCareDesc" class="text-[10px] font-bold text-amber-950/75">Бесплатно раз в 5 мин: +25% прогресса и +2 опыта</div>
+                <div id="prodCareDesc" class="text-[10px] font-bold text-amber-950/75">Бесплатно раз в 5 мин: +25% прогресса и +6 опыта</div>
               </div>
             </div>
             <span id="prodCareBadge" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-rose-500 text-white">+25%</span>
@@ -1397,8 +1407,10 @@
         </div>
       </div>
 
-      <div class="scroll-touch overflow-y-auto p-4 space-y-3.5 text-[#3b1f0a]">
+      <div class="shrink-0 px-4 pt-2.5 pb-1.5 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
         <button id="btnHouseUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-4 space-y-3.5 text-[#3b1f0a]">
         <!-- Cozy Rest Card -->
         <div class="rounded-2xl bg-gradient-to-r from-emerald-50 to-lime-50 border-2 border-emerald-300/80 p-3 flex items-center justify-between gap-2.5">
           <div class="min-w-0">
@@ -1415,12 +1427,6 @@
             <span id="houseActiveBuffBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white"></span>
           </div>
           <div id="houseBuffList" class="grid grid-cols-1 gap-1.5"></div>
-        </div>
-
-        <!-- 3D Farmhouse Appearance Styles -->
-        <div>
-          <div class="font-black text-xs uppercase tracking-wide text-amber-900/90 mb-1.5">🎨 Стиль крыши и фасада</div>
-          <div id="houseStyleGrid" class="grid grid-cols-2 gap-1.5"></div>
         </div>
 
         <!-- Farm Stats Summary -->
@@ -2534,7 +2540,7 @@
       const todayKey = () => new Date().toISOString().slice(0, 10);
 
       // Deep Multi-Week Daily-Session XP Curve (true daily login progression!)
-      const xpNeedFor = lvl => Math.round(350 * Math.pow(1.65, lvl - 1));
+      const xpNeedFor = lvl => Math.round(240 * Math.pow(1.38, lvl - 1));
       const heroRankTitle = lvl => lvl >= 20 ? 'Агро-Барон' : (lvl >= 15 ? 'Хозяин долины' : (lvl >= 10 ? 'Агроном' : (lvl >= 6 ? 'Фермер' : (lvl >= 3 ? 'Земледелец' : 'Новичок'))));
 
       const RPG_SKILLS = [
@@ -6226,16 +6232,213 @@
               });
             }
           } else if (type === 'apiary') {
-            // Wooden painted beehives with pitched shingled lids & wildflower patch
+            // Wooden painted beehives with pitched shingled lids, landing ledges & wildflower tufts
+            const ledgeMat = smat(0x7c4a1d);
+            const holeMat = smat(0x23140b);
             [-0.48, 0.44].forEach((hx, i) => {
+              const hz = i === 0 ? -0.14 : 0.14;
               const legs = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.24, 0.58), smat(0x6e3d1c)));
-              legs.position.set(hx, 0.32, i === 0 ? -0.14 : 0.14); inner.add(legs);
+              legs.position.set(hx, 0.32, hz); inner.add(legs);
               const hive = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.78, 0.72), tmat(H_TEX.oakWood, i === 0 ? 0xffeb85 : 0x93c5fd)));
-              hive.position.set(hx, 0.78, i === 0 ? -0.14 : 0.14); hive.castShadow = true; inner.add(hive);
+              hive.position.set(hx, 0.78, hz); hive.castShadow = true; inner.add(hive);
+              // Hive entrance slot & wooden landing ledge
+              const slot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.04), holeMat);
+              slot.position.set(hx, 0.62, hz + 0.355); inner.add(slot);
+              const ledge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.11), ledgeMat);
+              ledge.position.set(hx, 0.56, hz + 0.39); inner.add(ledge);
               const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.38, 4), tmat(H_TEX.shingleOrange, 0xffffff)));
-              cap.position.set(hx, 1.36, i === 0 ? -0.14 : 0.14); cap.rotation.y = Math.PI / 4; inner.add(cap);
+              cap.position.set(hx, 1.36, hz); cap.rotation.y = Math.PI / 4; inner.add(cap);
             });
-            for (let i = 0; i < 3; i++) { const b = new THREE.Sprite(beeSprMat); b.scale.set(0.45,0.45,1); b.position.set(-0.3+i*0.35, 1.62, 0.2); inner.add(b); meta.critters.push({ mesh: b, baseY: 1.62, phase: i*2.1 }); }
+
+            // Wildflower tufts around the hives for bees to visit
+            if (!window._BEE_GEO) {
+              window._BEE_GEO = {
+                body: new THREE.SphereGeometry(0.112, 14, 10),
+                collar: new THREE.TorusGeometry(0.084, 0.022, 8, 14),
+                stripe1: new THREE.TorusGeometry(0.105, 0.019, 8, 16),
+                stripe2: new THREE.TorusGeometry(0.097, 0.018, 8, 16),
+                stripe3: new THREE.TorusGeometry(0.072, 0.015, 8, 14),
+                head: new THREE.SphereGeometry(0.074, 12, 10),
+                eye: new THREE.SphereGeometry(0.021, 8, 8),
+                glint: new THREE.SphereGeometry(0.008, 6, 6),
+                antStem: new THREE.CylinderGeometry(0.006, 0.008, 0.068, 5),
+                antTip: new THREE.SphereGeometry(0.015, 6, 6),
+                stinger: new THREE.ConeGeometry(0.021, 0.062, 6),
+                wingBig: new THREE.SphereGeometry(0.088, 10, 8),
+                wingSmall: new THREE.SphereGeometry(0.056, 8, 6),
+                pollen: new THREE.SphereGeometry(0.022, 6, 6),
+                stem: new THREE.CylinderGeometry(0.012, 0.016, 0.16, 5),
+                petal: new THREE.SphereGeometry(0.044, 7, 6)
+              };
+              window._BEE_MAT = {
+                gold: smat(0xfacc15),
+                collar: smat(0xfef08a),
+                dark: smat(0x2b180e),
+                eye: smat(0x0f172a),
+                white: smat(0xffffff),
+                pollen: smat(0xf59e0b),
+                wing: new THREE.MeshStandardMaterial({
+                  color: 0xe0f7ff,
+                  emissive: 0xbae6fd,
+                  emissiveIntensity: 0.22,
+                  roughness: 0.15,
+                  metalness: 0.05,
+                  transparent: true,
+                  opacity: 0.78,
+                  depthWrite: false,
+                  side: THREE.DoubleSide
+                }),
+                leaf: smat(0x4d7c0f),
+                flwA: smat(0xfde047),
+                flwB: smat(0xf472b6),
+                flwC: smat(0xc084fc)
+              };
+            }
+            const BG = window._BEE_GEO;
+            const BM = window._BEE_MAT;
+
+            // 3 small wildflower clusters around the stone pad edges
+            const flwSpots = [
+              [-0.66, 0.56, BM.flwA],
+              [ 0.04, 0.66, BM.flwB],
+              [ 0.72,-0.48, BM.flwC]
+            ];
+            for (let fi = 0; fi < flwSpots.length; fi++) {
+              const [fx, fz, fmat] = flwSpots[fi];
+              const fg = new THREE.Group();
+              fg.position.set(fx, 0.22, fz);
+              for (let j = 0; j < 3; j++) {
+                const ang = j * 2.1 + fi;
+                const ox = Math.cos(ang) * 0.065, oz = Math.sin(ang) * 0.065;
+                const st = new THREE.Mesh(BG.stem, BM.leaf);
+                st.position.set(ox, 0.08, oz);
+                st.rotation.z = ox * 1.4;
+                fg.add(st);
+                const bl = new THREE.Mesh(BG.petal, fmat);
+                bl.scale.set(1.15, 0.55, 1.15);
+                bl.position.set(ox * 1.2, 0.17, oz * 1.2);
+                fg.add(bl);
+              }
+              inner.add(fg);
+            }
+
+            // Build cute plump 3D Honeybee (+X forward)
+            const make3DBee = (sc) => {
+              const root = new THREE.Group();
+              const bodyGrp = new THREE.Group();
+              root.add(bodyGrp);
+
+              // Plump golden-yellow body
+              const body = new THREE.Mesh(BG.body, BM.gold);
+              body.scale.set(1.38, 1.0, 1.0);
+              bodyGrp.add(body);
+
+              // Fuzzy bright-yellow collar behind head
+              const collar = new THREE.Mesh(BG.collar, BM.collar);
+              collar.rotation.y = Math.PI / 2;
+              collar.position.set(0.082, 0.006, 0);
+              bodyGrp.add(collar);
+
+              // 3 smooth 3D dark stripes wrapping cleanly around the body
+              const s1 = new THREE.Mesh(BG.stripe1, BM.dark);
+              s1.rotation.y = Math.PI / 2; s1.position.x = 0.012; bodyGrp.add(s1);
+              const s2 = new THREE.Mesh(BG.stripe2, BM.dark);
+              s2.rotation.y = Math.PI / 2; s2.position.x = -0.052; bodyGrp.add(s2);
+              const s3 = new THREE.Mesh(BG.stripe3, BM.dark);
+              s3.rotation.y = Math.PI / 2; s3.position.x = -0.106; bodyGrp.add(s3);
+
+              // Cute stinger at rear
+              const sting = new THREE.Mesh(BG.stinger, BM.dark);
+              sting.rotation.z = Math.PI / 2;
+              sting.position.set(-0.168, -0.008, 0);
+              bodyGrp.add(sting);
+
+              // Golden pollen baskets tucked under belly
+              [-0.048, 0.048].forEach(pz => {
+                const pol = new THREE.Mesh(BG.pollen, BM.pollen);
+                pol.position.set(-0.025, -0.095, pz);
+                bodyGrp.add(pol);
+              });
+
+              // Cute rounded head + glossy eyes with white glints + curved antennae
+              const head = new THREE.Mesh(BG.head, BM.dark);
+              head.position.set(0.145, 0.016, 0);
+              bodyGrp.add(head);
+
+              [-0.042, 0.042].forEach(ez => {
+                const eye = new THREE.Mesh(BG.eye, BM.eye);
+                eye.position.set(0.195, 0.032, ez);
+                bodyGrp.add(eye);
+                const gl = new THREE.Mesh(BG.glint, BM.white);
+                gl.position.set(0.212, 0.041, ez * 1.06);
+                bodyGrp.add(gl);
+
+                const ant = new THREE.Group();
+                ant.position.set(0.175, 0.072, ez * 0.65);
+                ant.rotation.z = -0.45;
+                ant.rotation.x = ez > 0 ? 0.32 : -0.32;
+                const aStem = new THREE.Mesh(BG.antStem, BM.dark);
+                aStem.position.y = 0.032;
+                ant.add(aStem);
+                const aTip = new THREE.Mesh(BG.antTip, BM.dark);
+                aTip.position.y = 0.068;
+                ant.add(aTip);
+                bodyGrp.add(ant);
+              });
+
+              // Articulated translucent front & hind wings (left/right pivots)
+              const makeWing = (side) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(0.025, 0.092, side * 0.034);
+                const wBig = new THREE.Mesh(BG.wingBig, BM.wing);
+                wBig.scale.set(1.25, 0.14, 0.72);
+                wBig.position.set(-0.02, 0.01, side * 0.085);
+                wBig.rotation.y = side * -0.25;
+                pivot.add(wBig);
+                const wSmall = new THREE.Mesh(BG.wingSmall, BM.wing);
+                wSmall.scale.set(1.05, 0.14, 0.62);
+                wSmall.position.set(-0.085, 0.005, side * 0.055);
+                wSmall.rotation.y = side * -0.42;
+                pivot.add(wSmall);
+                return pivot;
+              };
+              const wingL = makeWing(-1);
+              const wingR = makeWing(1);
+              bodyGrp.add(wingL);
+              bodyGrp.add(wingR);
+
+              root.scale.setScalar(sc);
+              return { root, bodyGrp, wingL, wingR };
+            };
+
+            // Spawn 3 to 5 lively 3D bees with distinct flight paths (figure-8 patrols + flower/hive visits)
+            meta.bees = [];
+            const beeSpecs = [
+              { mode: 'figure8', cx: -0.02, cz:  0.00, rx: 0.72, rz: 0.56, baseY: 1.72, ampY: 0.18, speed: 1.35, phase: 0.0,  sc: 1.02 },
+              { mode: 'visit',   cx: -0.48, cz:  0.22, tx: -0.64, tz: 0.54, ty: 0.58, baseY: 1.48, speed: 0.92, phase: 1.4,  sc: 0.95 },
+              { mode: 'visit',   cx:  0.44, cz:  0.48, tx:  0.05, tz: 0.64, ty: 0.56, baseY: 1.56, speed: 0.84, phase: 3.1,  sc: 0.98 },
+              { mode: 'figure8', cx:  0.06, cz: -0.06, rx: 0.62, rz: 0.64, baseY: 1.92, ampY: 0.16, speed: 1.18, phase: 4.5,  sc: 0.90 },
+              { mode: 'visit',   cx:  0.44, cz:  0.14, tx:  0.70, tz:-0.46, ty: 0.58, baseY: 1.64, speed: 0.98, phase: 5.7,  sc: 0.92 }
+            ];
+            const beeCount = Math.min(5, 2 + lvl);
+            for (let i = 0; i < beeCount; i++) {
+              const sp = beeSpecs[i];
+              const rig = make3DBee(sp.sc);
+              rig.root.position.set(sp.cx, sp.baseY, sp.cz);
+              inner.add(rig.root);
+              meta.bees.push({
+                root: rig.root,
+                bodyGrp: rig.bodyGrp,
+                wingL: rig.wingL,
+                wingR: rig.wingR,
+                mode: sp.mode,
+                cx: sp.cx, cz: sp.cz,
+                rx: sp.rx || 0.5, rz: sp.rz || 0.5,
+                tx: sp.tx || 0, tz: sp.tz || 0, ty: sp.ty || 0.6,
+                baseY: sp.baseY, ampY: sp.ampY || 0.16,
+                speed: sp.speed, phase: sp.phase
+              });
+            }
           } else if (type === 'cowbarn') {
             // Classic red-timber cowbarn with plank walls, white X-braced doors, scalloped shingle roof & woven hay bale
             const shed = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 1.32, 1.56), tmat(H_TEX.redBarn, 0xffffff)));
@@ -8332,7 +8535,7 @@
           S.gold += 20;
           toast('🏡 Алёна: «Главный Дом (4 клетки) готов! Держи +20$ — теперь покажу все значки сверху!»');
         }
-        rebuildTile(placeKey, true); if (def.id === 'fence' || def.id === 'gate') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 15 : 3);
+        rebuildTile(placeKey, true); if (def.id === 'fence' || def.id === 'gate') refreshAdjacentFences(placeKey); addXp(firstHouseDone ? 25 : (def.cat === 'decor' ? 4 : Math.max(8, 6 + (def.reqLvl || 1) * 3)));
         if (def.cat === 'crops' || def.id === 'plot') SFX.dig();
         else if (def.id === 'sprinkler' || def.id === 'well' || def.id === 'fountain') SFX.splash();
         else if (def.cat === 'decor') SFX.gem();
@@ -8399,9 +8602,11 @@
       function openBuildPopup(hit, sx, sy) {
         closePopup(); activeBuildHit = hit; document.getElementById('btnManagePlot').classList.add('hidden'); document.getElementById('btnUpgradePlot').classList.add('hidden'); renderBuildChoices();
         const pop = document.getElementById('buildPopup'); pop.classList.remove('hidden');
-        const pw = pop.offsetWidth || 355, ph = pop.offsetHeight || 285;
+        pop.style.maxHeight = 'calc(100dvh - 80px)';
+        const pw = Math.min(pop.offsetWidth || 355, window.innerWidth - 20);
+        const ph = Math.min(pop.offsetHeight || 285, window.innerHeight - 80);
         pop.style.left = Math.max(10, Math.min(window.innerWidth - pw - 10, sx - pw/2)) + 'px';
-        pop.style.top = Math.max(64, Math.min(window.innerHeight - ph - 12, sy - ph/2)) + 'px';
+        pop.style.top = Math.max(64, Math.min(Math.max(64, window.innerHeight - ph - 12), sy - ph/2)) + 'px';
       }
 
       function plantCropOnPlot(key, cropId) {
@@ -8417,14 +8622,16 @@
         S.lastCrop = def.id;
         tile.type = def.id;
         tile.prog = 0;
+        tile.ready = 0;
         tile.watered = false;
         S.stats.cropsBuilt++;
         S.daily.actions++;
+        if (labelEls[key]) { labelEls[key].remove(); delete labelEls[key]; }
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, 1);
         rebuildTile(key, true);
-        addXp(3);
+        updateLabels();
+        addXp(3 + Math.floor((def.reqLvl || 1) * 0.75));
         SFX.plant();
-        spawnBurst(pos.x, 0.7, pos.z, 0x4ade80, 10);
         floatMsg(pos.x, 1.4, pos.z, `${def.emoji} Посажено!`, '#4ade80');
         tutRing.visible = false;
         closeAllPopups();
@@ -8436,17 +8643,18 @@
         const visited = new Set([startKey]);
         const queue = [startKey];
         const cluster = [];
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
         while (queue.length) {
           const cur = queue.shift();
           cluster.push(cur);
           const [c, r] = cur.split(',').map(Number);
-          [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc, dr]) => {
-            const nk = `${c + dc},${r + dr}`;
+          for (let di = 0; di < dirs.length; di++) {
+            const nk = `${c + dirs[di][0]},${r + dirs[di][1]}`;
             if (!visited.has(nk) && tiles[nk] && tiles[nk].type === 'plot') {
               visited.add(nk);
               queue.push(nk);
             }
-          });
+          }
         }
         return cluster;
       }
@@ -8459,33 +8667,43 @@
         const emptyKeys = (Array.isArray(targetKeys) && targetKeys.length)
           ? targetKeys.filter(k => tiles[k] && tiles[k].type === 'plot')
           : [];
-        if (!emptyKeys.length) { toast('Нет соседних пустых грядок для посева'); return; }
+        if (!emptyKeys.length) { closeAllPopups(); toast('Нет соседних пустых грядок для посева'); return; }
         const unitCost = getItemCost(def);
+        const freeEnergy = !S.tutFullDone;
         let planted = 0;
+        let stopReason = '';
         for (const k of emptyKeys) {
-          if (S.gold < unitCost) break;
-          if (S.energy < 1) { if (planted === 0) spendEnergy(1); break; }
+          if (S.gold < unitCost) { stopReason = 'gold'; break; }
+          if (!freeEnergy && S.energy < 1) {
+            stopReason = 'energy';
+            if (planted === 0) spendEnergy(1);
+            break;
+          }
           S.gold -= unitCost;
-          S.energy = Math.max(0, S.energy - 1);
+          if (!freeEnergy) S.energy = Math.max(0, S.energy - 1);
           tiles[k].type = def.id;
           tiles[k].prog = 0;
+          tiles[k].ready = 0;
           tiles[k].watered = false;
           S.stats.cropsBuilt++;
           S.daily.actions++;
-          const [c, r] = k.split(',').map(Number), pos = tileCenterWorld(c, r, 1);
+          if (labelEls[k]) { labelEls[k].remove(); delete labelEls[k]; }
           rebuildTile(k, true);
-          if (planted < 6) spawnBurst(pos.x, 0.7, pos.z, 0x4ade80, 6);
           planted++;
         }
         if (planted > 0) {
           S.lastCrop = def.id;
-          addXp(planted * 3);
+          addXp(planted * (3 + Math.floor((def.reqLvl || 1) * 0.75)));
           SFX.plant();
-          toast(`${def.emoji} Засеяно грядок: ${planted} шт.!`);
+          updateLabels();
+          const suffix = stopReason === 'gold'
+            ? ' (закончились монеты)'
+            : (stopReason === 'energy' ? ' (закончилась энергия ⚡)' : '');
+          toast(`${def.emoji} Засеяно грядок: ${planted} из ${emptyKeys.length}${suffix}!`);
           tutRing.visible = false;
           closeAllPopups();
           save();
-        } else {
+        } else if (stopReason === 'gold') {
           SFX.err();
           toast(`Нужно минимум ${unitCost}$ на семена «${def.name}»`);
         }
@@ -8548,7 +8766,7 @@
             const unitCost = getItemCost(it);
             const totalCost = unitCost * selectedPlantQty;
             const locked = S.level < it.reqLvl;
-            const can = !locked && S.gold >= totalCost && S.energy >= selectedPlantQty;
+            const can = !locked && S.gold >= totalCost && (!S.tutFullDone || S.energy >= selectedPlantQty);
             const doPlant = () => {
               if (selectedPlantQty <= 1) plantCropOnPlot(key, it.id);
               else plantAllEmptyPlots(it.id, cluster.slice(0, selectedPlantQty));
@@ -8610,7 +8828,7 @@
             if (plotTile.lvl > S.stats.maxLvl) S.stats.maxLvl = plotTile.lvl;
             const [pc, pr] = key.split(',').map(Number), pos = tileCenterWorld(pc, pr, 1);
             rebuildTile(key, true);
-            addXp(5);
+            addXp(8 + nextLvl * 4);
             SFX.upgrade();
             spawnBurst(pos.x, 1.2, pos.z, 0xfde047, 14);
             floatMsg(pos.x, 1.7, pos.z, `⭐ Грядка Ур.${nextLvl} (+${PLOT_BONUS_PCT[nextLvl]}% рост)!`, '#4ade80');
@@ -8690,7 +8908,7 @@
         S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
         if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        rebuildTile(key, true); addXp(6); SFX.upgrade();
+        rebuildTile(key, true); addXp(12 + tile.lvl * 6 + (def.reqLvl || 1) * 2); SFX.upgrade();
         spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
         floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
         toast(`⭐ «${def.name}» улучшено до Ур.${tile.lvl}!`);
@@ -8776,48 +8994,6 @@
             renderHouseModal();
           });
           buffBox.appendChild(row);
-        });
-
-        // Style grid
-        const styleBox = document.getElementById('houseStyleGrid');
-        styleBox.innerHTML = '';
-        HOUSE_STYLES.forEach(st => {
-          const owned = (S.ownedHouseStyles || ['classic']).includes(st.id);
-          const selected = (S.houseStyle || 'classic') === st.id;
-          const btn = document.createElement('button');
-          btn.className = `cartoon-btn p-2.5 rounded-2xl flex items-center gap-2 border text-left ${selected ? 'bg-amber-200/90 border-amber-600 ring-2 ring-amber-400/70' : 'bg-white/85 border-[#e2c288]'}`;
-          const priceLabel = selected ? 'Выбран' : (owned ? 'Применить' : (st.currency === 'gems' ? `${st.cost} 💎` : `${st.cost}$`));
-          btn.innerHTML = `
-            <span class="w-7 h-7 rounded-xl border border-black/15 shrink-0 shadow-inner" style="background:${st.swatch}"></span>
-            <div class="min-w-0 flex-1">
-              <div class="font-black text-[11px] text-[#291608] truncate">${st.name}</div>
-              <div class="text-[10px] font-extrabold ${selected ? 'text-emerald-700' : 'text-amber-900/75'}">${priceLabel}</div>
-            </div>`;
-          btn.addEventListener('click', () => {
-            if (selected) return;
-            if (!owned) {
-              if (st.currency === 'gems') {
-                if (S.gems < st.cost) { SFX.err(); toast(`Нужно ${st.cost} 💎`); return; }
-                S.gems -= st.cost;
-              } else {
-                if (S.gold < st.cost) { SFX.err(); toast(`Нужно ${st.cost}$`); return; }
-                S.gold -= st.cost;
-              }
-              S.ownedHouseStyles.push(st.id);
-            }
-            S.houseStyle = st.id;
-            if (activeHouseKey && curTiles()[activeHouseKey]) {
-              rebuildTile(activeHouseKey, true);
-              const [c, r] = activeHouseKey.split(',').map(Number);
-              const pos = tileCenterWorld(c, r, 2);
-              spawnBurst(pos.x, 1.4, pos.z, 0xfacc15, 16);
-            }
-            SFX.upg();
-            toast(`🎨 Стиль дома: «${st.name}»!`);
-            save();
-            renderHouseModal();
-          });
-          styleBox.appendChild(btn);
         });
 
         // Stats strip
@@ -8944,14 +9120,20 @@
 
       // --- INTERACTIVE BARN BUILDING MODAL (АМБАР И ФАСОВКА) ---
       const BARN_PACK_ICONS = {
-        breakfast: `<svg viewBox="0 0 40 40" class="w-9 h-9 shrink-0 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-100 p-1 shadow-sm" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><path d="M12 22c0-4.5 3.5-7 7.5-7 3.2 0 5.5 1.8 6.8 4.4 1.2 2.4.7 6.2-2.2 7.6-3.1 1.5-8.4 1.2-10.6-1.2-1-.9-1.5-2.3-1.5-3.8z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/><circle cx="19.5" cy="21.5" r="4.3" fill="#f59e0b"/><circle cx="18.2" cy="20.2" r="1.4" fill="#fef08a"/><path d="M28 11c2.5 1 4 3.5 3.5 6.5-2.8-.3-4.6-2.2-5-5.2" fill="#eab308" stroke="#a16207" stroke-width="1.2"/></svg>`,
-        village: `<svg viewBox="0 0 40 40" class="w-9 h-9 shrink-0 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-lime-50 to-amber-100 p-1 shadow-sm" aria-hidden="true"><path d="M12 19c0-5 3.6-9 8-9s8 4 8 9" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="15" cy="19" rx="4.2" ry="3.2" fill="#b45309" stroke="#78350f" stroke-width="1.1"/><path d="M21 14l6 6-3 3-6-6z" fill="#f97316" stroke="#c2410c" stroke-width="1.1"/><path d="M25.5 12.5c1.5-.8 3.2-.5 4 .8-1.5.9-3 .8-4-.8z" fill="#16a34a"/><path d="M7 20h26l-3 12a3 3 0 0 1-2.9 2.3H12.9A3 3 0 0 1 10 32L7 20z" fill="#d97706" stroke="#78350f" stroke-width="1.8"/><path d="M9 24.5h22M10.5 29h19M15 20v14M25 20v14" stroke="#92400e" stroke-width="1.3"/></svg>`,
-        gourmet: `<svg viewBox="0 0 40 40" class="w-9 h-9 shrink-0 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-rose-100 p-1 shadow-sm" aria-hidden="true"><rect x="7" y="16" width="26" height="17" rx="3.5" fill="#92400e" stroke="#451a03" stroke-width="1.8"/><rect x="17.5" y="16" width="5" height="17" fill="#f59e0b"/><rect x="7" y="22.5" width="26" height="4" fill="#f59e0b"/><ellipse cx="14" cy="14" rx="5.2" ry="3.6" fill="#5c3d2e" stroke="#291710" stroke-width="1.2"/><rect x="12.6" y="15" width="2.8" height="3.2" rx="1" fill="#ede0d4"/><ellipse cx="26.5" cy="13.5" rx="3.8" ry="4.6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/><path d="M20 16c-2.5-3.5-6-3-5.2-.6.6 1.8 3.2 1.8 5.2.6zm0 0c2.5-3.5 6-3 5.2-.6-.6 1.8-3.2 1.8-5.2.6z" fill="#e11d48" stroke="#9f1239" stroke-width="1"/></svg>`
+        breakfast: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-100 p-1 shadow-sm" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><path d="M12 22c0-4.5 3.5-7 7.5-7 3.2 0 5.5 1.8 6.8 4.4 1.2 2.4.7 6.2-2.2 7.6-3.1 1.5-8.4 1.2-10.6-1.2-1-.9-1.5-2.3-1.5-3.8z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/><circle cx="19.5" cy="21.5" r="4.3" fill="#f59e0b"/><circle cx="18.2" cy="20.2" r="1.4" fill="#fef08a"/><path d="M28 11c2.5 1 4 3.5 3.5 6.5-2.8-.3-4.6-2.2-5-5.2" fill="#eab308" stroke="#a16207" stroke-width="1.2"/></svg>`,
+        village: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-lime-50 to-amber-100 p-1 shadow-sm" aria-hidden="true"><path d="M12 19c0-5 3.6-9 8-9s8 4 8 9" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="15" cy="19" rx="4.2" ry="3.2" fill="#b45309" stroke="#78350f" stroke-width="1.1"/><path d="M21 14l6 6-3 3-6-6z" fill="#f97316" stroke="#c2410c" stroke-width="1.1"/><path d="M25.5 12.5c1.5-.8 3.2-.5 4 .8-1.5.9-3 .8-4-.8z" fill="#16a34a"/><path d="M7 20h26l-3 12a3 3 0 0 1-2.9 2.3H12.9A3 3 0 0 1 10 32L7 20z" fill="#d97706" stroke="#78350f" stroke-width="1.8"/><path d="M9 24.5h22M10.5 29h19M15 20v14M25 20v14" stroke="#92400e" stroke-width="1.3"/></svg>`,
+        honey_gift: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-yellow-50 to-amber-200 p-1 shadow-sm" aria-hidden="true"><rect x="11" y="13" width="18" height="20" rx="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/><rect x="13" y="9" width="14" height="5" rx="2" fill="#fde68a" stroke="#92400e" stroke-width="1.6"/><path d="M12 19c2.5 2 5 2 8 0s5.5-2 8 0" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="25" r="3.2" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/></svg>`,
+        dairy_lux: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-50 to-amber-50 p-1 shadow-sm" aria-hidden="true"><path d="M13 15h14l2 17a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3l2-17z" fill="#ffffff" stroke="#0369a1" stroke-width="1.8"/><rect x="15" y="9" width="10" height="6" rx="1.5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/><path d="M12.5 23h15v6h-15z" fill="#38bdf8" opacity="0.35"/><circle cx="20" cy="26" r="2.6" fill="#facc15" stroke="#a16207" stroke-width="1"/></svg>`,
+        cheese_feast: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-orange-100 p-1 shadow-sm" aria-hidden="true"><path d="M7 22l15-10 11 10v9H7v-9z" fill="#facc15" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15" cy="25" r="2.2" fill="#d97706"/><circle cx="23" cy="23" r="1.7" fill="#d97706"/><circle cx="27" cy="27" r="2.4" fill="#d97706"/></svg>`,
+        royal_hamper: `<svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0 rounded-xl border-2 border-rose-300 bg-gradient-to-b from-rose-50 to-amber-100 p-1 shadow-sm" aria-hidden="true"><rect x="7" y="16" width="26" height="17" rx="3.5" fill="#92400e" stroke="#451a03" stroke-width="1.8"/><rect x="17.5" y="16" width="5" height="17" fill="#f59e0b"/><rect x="7" y="22.5" width="26" height="4" fill="#f59e0b"/><path d="M14 16l6-8 6 8z" fill="#facc15" stroke="#92400e" stroke-width="1.5"/><path d="M20 16c-2.5-3.5-6-3-5.2-.6.6 1.8 3.2 1.8 5.2.6zm0 0c2.5-3.5 6-3 5.2-.6-.6 1.8-3.2 1.8-5.2.6z" fill="#e11d48" stroke="#9f1239" stroke-width="1"/></svg>`
       };
       const BARN_PACKS = [
-        { id: 'breakfast', emoji: '🍳', name: 'Завтрак фермера',   gold: 75,  xp: 8,  recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
-        { id: 'village',   emoji: '🧺', name: 'Деревенская корзина', gold: 110, xp: 10, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
-        { id: 'gourmet',   emoji: '🎁', name: 'Деликатесный набор',  gold: 175, xp: 16, recipe: [{ id: 'truffle', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'wheat', qty: 2 }] }
+        { id: 'breakfast',    reqLvl: 1,  emoji: '🍳', name: 'Завтрак фермера',       xp: 10, recipe: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 2 }] },
+        { id: 'village',      reqLvl: 2,  emoji: '🧺', name: 'Деревенская корзина',   xp: 14, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
+        { id: 'honey_gift',   reqLvl: 4,  emoji: '🍯', name: 'Медовый гостинец',      xp: 20, recipe: [{ id: 'honey', qty: 2 }, { id: 'truffle', qty: 2 }, { id: 'wheat', qty: 2 }] },
+        { id: 'dairy_lux',    reqLvl: 6,  emoji: '🥛', name: 'Фермерский завтрак Люкс', xp: 26, recipe: [{ id: 'milk', qty: 2 }, { id: 'egg', qty: 2 }, { id: 'corn', qty: 2 }] },
+        { id: 'cheese_feast', reqLvl: 8,  emoji: '🧀', name: 'Сырный пир',            xp: 35, recipe: [{ id: 'cheese_wheel', qty: 2 }, { id: 'bread', qty: 2 }, { id: 'pumpkin', qty: 2 }] },
+        { id: 'royal_hamper', reqLvl: 11, emoji: '🎁', name: 'Царский набор хутора',  xp: 50, recipe: [{ id: 'wine', qty: 1 }, { id: 'jam', qty: 1 }, { id: 'cheese_wheel', qty: 2 }] }
       ];
       const BARN_INSPECT_CD_MS = 10 * 60 * 1000;
       let activeBarnKey = null, activeBarnSx = 0, activeBarnSy = 0;
@@ -8982,44 +9164,88 @@
         } else {
           insBadge.textContent = 'Искать';
           insBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white';
-          insDesc.textContent = 'Найди забытый мешок (+25$ и +4 XP раз в 10 мин)';
+          insDesc.textContent = 'Найди забытый мешок (+25$ и +8 XP раз в 10 мин)';
         }
 
-        // Farm Gift Baskets
+        // Farm Gift Baskets (reworked: true +35% over kiosk value, level-scaled, x1 & Pack All)
         const packsBox = document.getElementById('barnPacksList');
         packsBox.innerHTML = '';
-        BARN_PACKS.forEach(pk => {
-          const canPack = pk.recipe.every(r => (S.inv[r.id] || 0) >= r.qty);
+        const mult = incomeMult(S.activeField, false);
+        const visiblePacks = BARN_PACKS.filter(pk => S.level >= pk.reqLvl);
+        const nextLockedPack = BARN_PACKS.find(pk => S.level < pk.reqLvl);
+        if (nextLockedPack) visiblePacks.push(nextLockedPack);
+        let readyPacksCount = 0;
+
+        visiblePacks.forEach(pk => {
+          const locked = S.level < pk.reqLvl;
+          const baseVal = pk.recipe.reduce((sum, r) => sum + ((GOODS[r.id] && GOODS[r.id].price) ? GOODS[r.id].price : 15) * r.qty, 0);
+          const unitPay = Math.round(baseVal * 1.35 * mult);
+          const maxPacks = locked ? 0 : Math.min(...pk.recipe.map(r => Math.floor((S.inv[r.id] || 0) / r.qty)));
+          const canPack = !locked && maxPacks >= 1;
+          if (canPack) readyPacksCount++;
+
           const ingHtml = pk.recipe.map(r => {
-            const g = GOODS[r.id] || { emoji: '📦' };
+            const g = GOODS[r.id] || { emoji: '📦', name: r.id };
             const have = S.inv[r.id] || 0;
             const ok = have >= r.qty;
-            return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-[10px] font-black border ${ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-50 text-rose-700 border-rose-200'}">${g.emoji} ${have}/${r.qty}</span>`;
+            return `<span title="${g.name}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-[10px] font-black border ${ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-50 text-rose-700 border-rose-200'}">${g.emoji} ${have}/${r.qty}</span>`;
           }).join(' ');
-          const row = document.createElement('button');
-          row.className = `w-full text-left cartoon-btn p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 cursor-pointer ${canPack ? 'bg-[#fffdf8] border-[#dfbc82] hover:border-[#b47228]' : 'bg-[#f5ebd4]/80 border-[#dcc69c]'}`;
-          row.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              ${BARN_PACK_ICONS[pk.id] || `<span class="text-xl shrink-0">${pk.emoji}</span>`}
-              <div class="min-w-0">
-                <div class="font-black text-xs text-[#3b1b06]">${pk.name}</div>
-                <div class="flex flex-wrap items-center gap-1 mt-1">${ingHtml}</div>
+
+          const card = document.createElement('div');
+          card.className = `w-full p-2.5 rounded-2xl border-2 transition ${locked ? 'bg-[#f1e5ca]/65 border-[#dcc69c] opacity-75' : (canPack ? 'bg-[#fffdf8] border-emerald-400/80 shadow-[0_2px_0_rgba(22,163,74,0.16)]' : 'bg-[#f7edd6]/85 border-[#dfbc82]')}`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                ${BARN_PACK_ICONS[pk.id] || `<span class="text-2xl shrink-0">${pk.emoji}</span>`}
+                <div class="min-w-0">
+                  <div class="font-black text-xs text-[#3b1b06] flex items-center flex-wrap gap-1">
+                    <span>${pk.name}</span>
+                    ${locked ? `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-900/15 text-amber-950/75">🔒 Ур.${pk.reqLvl}</span>` : ''}
+                  </div>
+                  <div class="text-[10px] font-bold text-amber-900/70 mt-0.5">Киоск: ${baseVal}$ → <span class="text-emerald-700 font-black">+${unitPay}$ (+35%)</span> • ★${pk.xp}</div>
+                  <div class="flex flex-wrap items-center gap-1 mt-1.5">${ingHtml}</div>
+                </div>
               </div>
-            </div>
-            <span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl ${canPack ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white shadow-sm' : 'bg-amber-900/20 text-amber-950/60'}">+${pk.gold}$ • ★${pk.xp}</span>`;
-          row.addEventListener('click', () => {
-            if (!canPack) { SFX.err(); toast('Не хватает продуктов для упаковки набора!'); return; }
-            pk.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty); });
-            const pay = Math.round(pk.gold * incomeMult(S.activeField, false));
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                ${locked
+                  ? `<span class="font-black text-[10px] px-2.5 py-1 rounded-xl bg-amber-900/15 text-amber-950/60">Ур. ${pk.reqLvl}</span>`
+                  : `<button data-pack-one="${pk.id}" class="cartoon-btn font-black text-[11px] px-2.5 py-1.5 rounded-xl cursor-pointer ${canPack ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white border border-emerald-200 shadow-sm' : 'bg-amber-900/15 text-amber-950/55'}">${canPack ? `Собрать +${unitPay}$` : 'Мало'}</button>
+                     ${maxPacks >= 2 ? `<button data-pack-all="${pk.id}" class="cartoon-btn font-black text-[10px] px-2 py-1 rounded-xl cursor-pointer bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] border border-[#9a551a] shadow-sm">Все ×${maxPacks}</button>` : ''}`
+                }
+              </div>
+            </div>`;
+
+          const executePack = (qty) => {
+            if (locked) { SFX.err(); toast(`Набор откроется на ${pk.reqLvl} уровне!`); return; }
+            const avail = Math.min(...pk.recipe.map(r => Math.floor((S.inv[r.id] || 0) / r.qty)));
+            const count = Math.min(qty, avail);
+            if (count <= 0) { SFX.err(); toast('Не хватает продуктов для упаковки набора!'); return; }
+            pk.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty * count); });
+            const pay = Math.round(baseVal * 1.35 * incomeMult(S.activeField, false)) * count;
+            const xpGain = pk.xp * count;
             S.gold += pay; S.stats.totalEarned += pay; S.daily.earned += pay;
-            addXp(pk.xp);
+            addXp(xpGain);
             SFX.fanfare();
-            toast(`🧺 Набор «${pk.name}» продан! +${pay}$ и +${pk.xp} XP`);
+            toast(`🧺 ${count > 1 ? `Упаковано ${count}× «${pk.name}»` : `Набор «${pk.name}» продан`}! +${pay}$ и +${xpGain} XP`);
             save();
             renderBarnBldgModal();
-          });
-          packsBox.appendChild(row);
+          };
+          const btnOne = card.querySelector(`[data-pack-one="${pk.id}"]`);
+          if (btnOne) btnOne.addEventListener('click', () => executePack(1));
+          const btnAll = card.querySelector(`[data-pack-all="${pk.id}"]`);
+          if (btnAll) btnAll.addEventListener('click', () => executePack(maxPacks));
+          packsBox.appendChild(card);
         });
+
+        const readyBadge = document.getElementById('barnPacksReadyBadge');
+        if (readyBadge) {
+          if (readyPacksCount > 0) {
+            readyBadge.textContent = `Готово: ${readyPacksCount}`;
+            readyBadge.classList.remove('hidden');
+          } else {
+            readyBadge.classList.add('hidden');
+          }
+        }
 
         // Stored Barn Products
         const grid = document.getElementById('barnProdGrid');
@@ -9065,9 +9291,9 @@
         S.barnInspectAt = now;
         const bonusGold = Math.round(25 * incomeMult(S.activeField, false));
         S.gold += bonusGold; S.stats.totalEarned += bonusGold; S.daily.earned += bonusGold;
-        addXp(4);
+        addXp(8);
         SFX.coin();
-        toast(`🔍 В закромах нашёлся мешок монет: +${bonusGold}$ и +4 XP!`);
+        toast(`🔍 В закромах нашёлся мешок монет: +${bonusGold}$ и +8 XP!`);
         save();
         renderBarnBldgModal();
       });
@@ -9217,11 +9443,11 @@
             tile.ready = Math.min(def.reward * (tile.lvl || 1) * storageCapMult(S.activeField), (tile.ready || 0) + def.reward * (tile.lvl || 1));
           }
         }
-        addXp(2);
+        addXp(6);
         const [c, r] = activeProdKey.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
         spawnBurst(pos.x, 1.5, pos.z, 0xf43f5e, 10);
         SFX.gem();
-        toast('❤️ Отличный уход! +25% к прогрессу и +2 опыта!');
+        toast('❤️ Отличный уход! +25% к прогрессу и +6 опыта!');
         save();
         renderProdModal();
       });
@@ -9260,8 +9486,8 @@
           if (isVis) floatMsg(pos.x, 1.3, pos.z, `+${added} ${gInfo.emoji}${bonusTag}`, dropMult >= 3 ? '#4ade80' : (dropMult === 2 ? '#fde047' : '#fef08a'));
           if (!isAuto && isVis) SFX.harvest();
           if (typeof bumpEventProgress === 'function') { bumpEventProgress('harvest_x2', 1); bumpEventProgress('fast_grow', 1); }
-          addXp((isAuto ? 1 : 2) * (isCrit ? 2 : 1));
-          if (isVis) spawnBurst(pos.x, 0.8, pos.z, isCrit ? 0x4ade80 : 0xfde047, isAuto ? 5 : 10);
+          const cropXpBase = Math.max(3, Math.round(3 + (def.reqLvl || 1) * 1.1));
+          addXp((isAuto ? Math.max(2, Math.round(cropXpBase * 0.65)) : cropXpBase) * (isCrit ? 2 : 1));
           save(); return true;
         }
         if (def.cycleSec && tile.ready > 0) {
@@ -9297,8 +9523,8 @@
             }
           }
           if (!isAuto && isVis) { SFX.playForTile(tile.type); SFX.coin(0.12); }
-          addXp((isAuto ? 1 : 2) * (isCrit ? 2 : 1));
-          if (isVis) spawnBurst(pos.x, 1.5, pos.z, isCrit ? 0x4ade80 : 0xfde047, isAuto ? 5 : 12);
+          const prodXpBase = Math.max(5, Math.round(5 + (def.reqLvl || 1) * 1.6));
+          addXp((isAuto ? Math.max(3, Math.round(prodXpBase * 0.65)) : prodXpBase) * (isCrit ? 2 : 1));
           save(); return true;
         }
         return false;
@@ -9536,7 +9762,7 @@
         S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
         if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
         const [c, r] = activePopKey.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        rebuildTile(activePopKey, true); addXp(6); SFX.upgrade();
+        rebuildTile(activePopKey, true); addXp(12 + tile.lvl * 6 + (def.reqLvl || 1) * 2); SFX.upgrade();
         spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
         floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
         closePopup(); save();
@@ -9908,11 +10134,24 @@
             });
             labelsLayer.appendChild(el); labelEls[k] = el;
           }
-          const yOff = cropReady ? 1.45 : (cropGrowing ? 0.92 : (tile.type === 'mill' ? 3.4 : 2.5));
+          const isReadyProd = !isCropTile && (tile.ready || 0) > 0;
+          let yOff;
+          if (cropReady) yOff = 0.72;
+          else if (cropGrowing) yOff = 0.42;
+          else if (tile.type === 'sprinkler') yOff = 0.55;
+          else if (tile.type === 'egg_collector' || tile.type === 'harvester' || tile.type === 'drone') yOff = 0.65;
+          else if (tile.type === 'apiary') yOff = 0.78;
+          else if (tile.type === 'coop') yOff = 0.72;
+          else if (tile.type === 'pigsty' || tile.type === 'sheepfold') yOff = 0.75;
+          else if (tile.type === 'silo') yOff = 1.15;
+          else if (tile.type === 'house') yOff = 1.35;
+          else if (tile.type === 'mill') yOff = 1.55;
+          else yOff = tileSizeOf(tile.type) >= 2 ? 1.05 : 0.75;
+          if (isReadyProd) yOff += 0.25;
           const pt = project(pos.x, yOff, pos.z);
           if (el._lx === undefined || Math.abs(pt.x - el._lx) > 0.45 || Math.abs(pt.y - el._ly) > 0.45) {
             el._lx = pt.x; el._ly = pt.y;
-            el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+            el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
           }
           if (cropGrowing) {
             const remSec = Math.max(1, Math.ceil(((1 - (tile.prog || 0)) * def.growSec) / Math.max(0.1, cropSpeedMult(tiles, c, r))));
@@ -10559,29 +10798,41 @@
         const canClaim = (S.eventState.prog || 0) >= ev.goal && !S.eventState.claimed;
         const body = document.getElementById('eventsBody');
         body.innerHTML = `
-          <div class="hd-note rounded-2xl p-4 space-y-2.5">
-            <div class="hd-pin"></div>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <div class="font-black text-base text-amber-950">🎪 ${ev.title}</div>
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-black text-xs">${ev.badge}</span>
-            </div>
-            <p class="text-xs font-bold text-amber-900/90">${ev.desc}</p>
-            <div class="text-[11px] font-extrabold text-amber-800">⏳ До смены события: ${hh}ч ${String(mm).padStart(2,'0')}м</div>
-            <div class="pt-1 space-y-1">
-              <div class="flex justify-between text-xs font-black text-amber-950">
-                <span>Личная цель события</span>
-                <span>${S.eventState.prog || 0} / ${ev.goal}</span>
+          <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3.5 space-y-3 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-sm sm:text-base text-[#3b1b06] leading-tight">🎉 ${ev.title}</div>
+                <p class="text-xs font-bold text-[#5c2d0c]/85 mt-1 leading-snug">${ev.desc}</p>
               </div>
-              <div class="w-full h-3 bg-amber-200 border border-amber-700 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all" style="width:${pct}%"></div>
+              <span class="shrink-0 px-2.5 py-1 rounded-xl bg-gradient-to-b from-rose-400 to-rose-600 text-white font-black text-xs border border-rose-200 shadow-sm">${ev.badge}</span>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/90 border border-[#d4a359]/70 text-[11px] font-extrabold text-[#5c3317]">
+              <span>⏳</span>
+              <span>До смены события: <b class="tabular-nums">${hh}ч ${String(mm).padStart(2,'0')}м</b></span>
+            </div>
+
+            <div class="rounded-2xl bg-[#fdf6e7] border border-[#e2c289] p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-black text-[#3b1b06]">
+                <span>🎯 Личная цель события</span>
+                <span class="text-emerald-700 tabular-nums">${S.eventState.prog || 0} / ${ev.goal}</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-amber-200/80 overflow-hidden border border-amber-400/60">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all" style="width:${pct}%"></div>
               </div>
             </div>
-            <div class="pt-2 flex items-center justify-between gap-2">
-              <div class="text-xs font-black text-amber-900">Награда: +${ev.rewardGold}$</div>
-              <button id="btnClaimEvent" class="cartoon-btn px-3.5 py-2 rounded-xl font-black text-xs border-2 ${canClaim ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-800' : (S.eventState.claimed ? 'bg-amber-200 text-amber-800 border-amber-600' : 'bg-slate-200 text-slate-500 border-slate-300 cursor-not-allowed')}">${S.eventState.claimed ? 'Получено ✓' : (canClaim ? 'Забрать награду' : 'В процессе')}</button>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100/80 border border-[#dfbc82] text-xs font-black text-[#3b1b06]">
+                <span>🎁 Награда:</span>
+                <span class="text-emerald-700">+${ev.rewardGold}$</span>
+              </div>
+              <button id="btnClaimEvent" class="cartoon-btn px-4 py-2 rounded-2xl font-black text-xs border-2 cursor-pointer ${canClaim ? 'bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border-emerald-200 shadow-[0_3px_0_#14532d]' : (S.eventState.claimed ? 'bg-amber-200/90 text-[#5c2d0c] border-[#d4a359]' : 'bg-amber-900/15 text-[#5c2d0c]/60 border-amber-400/40 cursor-not-allowed')}">${S.eventState.claimed ? 'Получено ✓' : (canClaim ? 'Забрать награду!' : 'В процессе')}</button>
             </div>
           </div>
-          <div class="text-[11px] font-bold text-amber-900/80 text-center">События меняются автоматически каждые 12 часов!</div>`;
+          <div class="rounded-xl bg-amber-100/75 border border-amber-300/70 px-3 py-2 text-[11px] font-bold text-amber-950/80 text-center">
+            События обновляются автоматически каждые 12 часов
+          </div>`;
         const btn = document.getElementById('btnClaimEvent');
         if (btn && canClaim) {
           btn.addEventListener('click', () => {
@@ -10623,8 +10874,9 @@
         const g = owned[Math.floor(Math.random() * owned.length)];
         const v = VISITORS[Math.floor(Math.random() * VISITORS.length)];
         const qty = Math.min(S.inv[g.id], Math.max(2, Math.min(5, Math.ceil(S.inv[g.id] * 0.5))));
-        const offer = Math.round(g.price * qty * 1.06);
-        activeVisitor = { ...v, gid: g.id, qty, offer };
+        const offer = Math.round(g.price * qty * 1.02);
+        const xpOffer = Math.max(offer + 12, Math.round(offer * 1.35));
+        activeVisitor = { ...v, gid: g.id, qty, offer, xpOffer };
         document.getElementById('visitorAvatar').textContent = v.avatar;
         document.getElementById('visitorNamePill').textContent = `${v.name} у ворот!`;
         document.getElementById('visitorBubble').classList.remove('hidden');
@@ -10640,9 +10892,12 @@
         document.getElementById('visModalText').innerHTML = `
           <div class="hd-pin"></div>
           <p class="pt-1 mb-2.5">${activeVisitor.greet}</p>
-          <div class="flex items-center justify-between bg-amber-100/80 border border-amber-400 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between gap-2 bg-amber-100/80 border border-amber-400 rounded-xl px-3 py-2">
             <span class="font-black text-amber-950">${g.emoji} ${g.name} ×${activeVisitor.qty} <span class="text-xs font-bold text-amber-700">(у вас ${have})</span></span>
-            <span class="font-black text-emerald-700">+${activeVisitor.offer}$</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-100 border border-emerald-300 font-black text-xs text-emerald-800">+${activeVisitor.offer}$</span>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-200 border border-amber-400 font-black text-xs text-amber-950">⭐ +${activeVisitor.xpOffer} XP</span>
+            </div>
           </div>`;
         document.getElementById('visitorModal').classList.remove('hidden');
         SFX.ui();
@@ -10662,8 +10917,9 @@
         if (have < activeVisitor.qty) { SFX.err(); toast('Не хватает товара в амбаре!'); return; }
         S.inv[activeVisitor.gid] -= activeVisitor.qty;
         S.gold += activeVisitor.offer; S.stats.totalEarned += activeVisitor.offer; S.daily.earned += activeVisitor.offer;
-        addXp(3); SFX.coin();
-        toast(`🤝 Продано гостю (${activeVisitor.name}): +${activeVisitor.offer}$!`);
+        const visXp = activeVisitor.xpOffer || Math.max(activeVisitor.offer + 12, Math.round(activeVisitor.offer * 1.35));
+        addXp(visXp); SFX.coin();
+        toast(`🤝 Продано гостю (${activeVisitor.name}): +${activeVisitor.offer}$ и ⭐ +${visXp} XP!`);
         activeVisitor = null;
         resetVisitorCooldown();
         document.getElementById('visitorModal').classList.add('hidden');
@@ -11181,7 +11437,7 @@
           const payGold = Math.round(ord.gold * m * fm), payXp = Math.round(ord.xp * m);
           Object.entries(ord.req).forEach(([gid, need]) => { S.inv[gid] = Math.max(0, (S.inv[gid] || 0) - need); });
           S.gold += payGold; S.stats.totalEarned += payGold; S.daily.earned += payGold;
-          addXp(payXp); SFX.fanfare();
+          addXp(Math.round(payXp * 1.35)); SFX.fanfare();
           S.tutShippedOrder = true; bumpEventProgress('truck_x2', 1);
           triggerTruckDelivery();
           toast(`🚚 Грузовик уехал с заказом «${ord.customer}»! +${payGold}$ и +${payXp} XP`);
@@ -11878,6 +12134,63 @@
                   }
                 }
               }
+              if (meta.bees && meta.bees.length) {
+                for (let bi = 0; bi < meta.bees.length; bi++) {
+                  const b = meta.bees[bi];
+                  const u = t * b.speed + b.phase;
+                  let x, y, z, nx, ny, nz;
+                  if (b.mode === 'figure8') {
+                    // Graceful 3D figure-8 patrol loop above and around both hives
+                    const du = 0.03;
+                    x = b.cx + Math.sin(u) * b.rx;
+                    z = b.cz + Math.sin(u * 2) * 0.52 * b.rz;
+                    y = b.baseY + Math.sin(u * 1.5) * b.ampY + Math.sin(u * 4.5) * 0.035;
+                    nx = b.cx + Math.sin(u + du) * b.rx;
+                    nz = b.cz + Math.sin((u + du) * 2) * 0.52 * b.rz;
+                    ny = b.baseY + Math.sin((u + du) * 1.5) * b.ampY + Math.sin((u + du) * 4.5) * 0.035;
+                  } else {
+                    // Organic hive <-> wildflower pollination loop with gentle hover pause at flower & ledge
+                    const evalVisit = (ang) => {
+                      const raw = 0.5 - 0.5 * Math.cos(ang); // 0 at hive, 1 at flower
+                      // Smoothstep dwell at both endpoints so bee hovers over flower & hive ledge
+                      const s = raw * raw * (3 - 2 * raw);
+                      const arcSide = Math.sin(ang) * 0.34;
+                      const px = b.cx + (b.tx - b.cx) * s + arcSide;
+                      const pz = b.cz + (b.tz - b.cz) * s + Math.sin(ang * 2) * 0.14;
+                      const hopArc = Math.sin(s * Math.PI) * 0.72;
+                      const hoverBob = Math.sin(ang * 6.0) * 0.032;
+                      const py = b.baseY * (1 - s) + b.ty * s + hopArc + hoverBob;
+                      return [px, py, pz];
+                    };
+                    const p0 = evalVisit(u);
+                    const p1 = evalVisit(u + 0.035);
+                    x = p0[0]; y = p0[1]; z = p0[2];
+                    nx = p1[0]; ny = p1[1]; nz = p1[2];
+                  }
+                  b.root.position.set(x, y, z);
+                  const vx = nx - x, vy = ny - y, vz = nz - z;
+                  const hSpd = Math.hypot(vx, vz);
+                  if (hSpd > 0.0005) {
+                    const targetYaw = Math.atan2(-vz, vx);
+                    // Shortest-angle smooth yaw turn
+                    let diff = targetYaw - b.root.rotation.y;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    b.root.rotation.y += diff * Math.min(1, dt * 10);
+                    // Gentle banking into turns + subtle pitch along climb/dive
+                    b.bodyGrp.rotation.x = Math.max(-0.35, Math.min(0.35, -diff * 0.45));
+                    b.bodyGrp.rotation.z = Math.max(-0.32, Math.min(0.32, (vy / (hSpd + 0.02)) * 0.28 - 0.06));
+                  } else {
+                    // Hovering level with gentle buzz bob
+                    b.bodyGrp.rotation.x *= 0.9;
+                    b.bodyGrp.rotation.z = -0.05 + Math.sin(t * 9 + b.phase) * 0.05;
+                  }
+                  // Rapid translucent wing buzz flutter
+                  const flap = 0.28 + Math.sin(t * 48 + b.phase * 7.3) * 0.64;
+                  b.wingL.rotation.x = flap;
+                  b.wingR.rotation.x = -flap;
+                }
+              }
             }
             if (isCrop(tile.type)) {
               tile.prog = Math.min(1, (tile.prog || 0) + (dt * cropSpeedMult(fTiles, c, r)) / def.growSec);
@@ -11944,8 +12257,6 @@
                   }
                 }
                 if (collectedAny && isVis) {
-                  const wpos = tileCenterWorld(c, r, 1);
-                  spawnBurst(wpos.x, 1.15, wpos.z, 0xfef08a, 5);
                 }
               }
             } else if (def.autoType === 'harvest' || def.autoType === 'drone') {
