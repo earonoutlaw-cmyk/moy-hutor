@@ -2970,7 +2970,7 @@
         // --- AUTOMATION (3, ZERO Energy Cost, Per-Field Limits) ---
         { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2400,6500,16500],    autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
         { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1200,3200,8500], autoType: 'egg', desc: 'Сам собирает готовые яйца с 3 ближайших курятников без ⚡ (сохраняет бонус ×2/×3, до 2 на поле).' },
-        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 2600, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,6400,16000,38000],   autoType: 'harvest',        desc: 'Сам собирает урожай и монеты рядом без ⚡ (до 3 на поле).' },
+        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 2600, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,6400,16000,38000],   autoType: 'harvest',        desc: 'Сам ездит по полю, подъезжает к спелым грядкам и собирает урожай без ⚡. Уровень ускоряет езду и сбор (до 3 на поле).' },
         { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 9500, reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,22000,52000,125000], autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +6% к доходу (1 на поле).' },
 
         // --- DECOR SHOP (All for Gold, Zero Energy, No Level Locks!) ---
@@ -7545,11 +7545,11 @@
             inner.add(vane);
             meta.spinY = vane;
           } else if (type === 'harvester') {
-            // Realistic Agricultural Combine Harvester: heavy tractor tires, painted steel body with vents & hazard stripe,
-            // open golden grain hopper, panoramic tinted cab with headlights & amber beacon, auger pipe & rotating multi-bar tine reel!
+            // Realistic Autonomous Combine Harvester: stationary parking pad + driving 3D vehicle (harvBody)
             const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 1.88), tmat(H_TEX.stone, 0xd6d3d1)));
             pad.position.y = 0.04; pad.receiveShadow = true; inner.add(pad);
 
+            const harvBody = new THREE.Group();
             const redSteel = tmat(H_TEX.harvesterPaint, 0xffffff);
             const darkSteel = tmat(H_TEX.metalBand, 0x3f3f46);
             const cabGlass = tmat(H_TEX.harvesterGlass, 0xffffff);
@@ -7559,9 +7559,10 @@
 
             // Heavy steel undercarriage chassis
             const chassis = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 1.24), darkSteel));
-            chassis.position.set(0, 0.34, -0.16); chassis.castShadow = true; inner.add(chassis);
+            chassis.position.set(0, 0.34, -0.16); chassis.castShadow = true; harvBody.add(chassis);
 
-            // 4 Realistic Tractor Wheels (2 large front drive wheels + 2 rear steering wheels)
+            // 4 Realistic Tractor Wheels (spin as the combine drives!)
+            const harvWheels = [];
             const addWheel = (wx, wy, wz, rad, w) => {
               const wg = new THREE.Group();
               wg.position.set(wx, wy, wz);
@@ -7571,7 +7572,11 @@
               rim.rotation.z = Math.PI / 2; wg.add(rim);
               const hub = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.22, rad * 0.22, w + 0.05, 8), darkSteel);
               hub.rotation.z = Math.PI / 2; wg.add(hub);
-              inner.add(wg);
+              // Tire lug bar so wheel rotation is visibly crisp
+              const lug = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, rad * 1.1, 0.05), darkSteel);
+              wg.add(lug);
+              harvBody.add(wg);
+              harvWheels.push({ mesh: wg, rad });
             };
             addWheel(-0.56, 0.38,  0.14, 0.32, 0.22);
             addWheel( 0.56, 0.38,  0.14, 0.32, 0.22);
@@ -7580,59 +7585,57 @@
 
             // Main combine body + sloped rear engine bay
             const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.62, 1.26), redSteel));
-            body.position.set(0, 0.72, -0.18); body.castShadow = true; inner.add(body);
-            // Dark rear radiator grille
+            body.position.set(0, 0.72, -0.18); body.castShadow = true; harvBody.add(body);
             const grille = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.38, 0.05), darkSteel);
-            grille.position.set(0, 0.72, -0.82); inner.add(grille);
+            grille.position.set(0, 0.72, -0.82); harvBody.add(grille);
 
             // Open grain hopper on top filled with golden harvested wheat
             const hopper = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.28, 0.64), redSteel));
-            hopper.position.set(0, 1.15, -0.44); hopper.castShadow = true; inner.add(hopper);
+            hopper.position.set(0, 1.15, -0.44); hopper.castShadow = true; harvBody.add(hopper);
             const grainMound = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 7), tmat(H_TEX.straw, 0xfde047));
             grainMound.scale.set(1.05, 0.42, 0.72);
-            grainMound.position.set(0, 1.28, -0.44); inner.add(grainMound);
+            grainMound.position.set(0, 1.28, -0.44); harvBody.add(grainMound);
 
             // Vertical exhaust stack + bent chrome muffler tip
             const exhaust = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.62, 8), darkSteel));
-            exhaust.position.set(0.42, 1.32, -0.68); inner.add(exhaust);
+            exhaust.position.set(0.42, 1.32, -0.68); harvBody.add(exhaust);
             const exTip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.16, 8), chromeM);
-            exTip.position.set(0.45, 1.64, -0.71); exTip.rotation.z = -0.45; inner.add(exTip);
+            exTip.position.set(0.45, 1.64, -0.71); exTip.rotation.z = -0.45; harvBody.add(exTip);
 
             // Side grain unloading auger pipe
             const auger = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.96, 8), chromeM));
-            auger.position.set(-0.62, 1.26, -0.36); auger.rotation.z = 1.05; auger.rotation.y = 0.25; inner.add(auger);
+            auger.position.set(-0.62, 1.26, -0.36); auger.rotation.z = 1.05; auger.rotation.y = 0.25; harvBody.add(auger);
             const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.16, 8), darkSteel);
-            spout.position.set(-1.02, 1.44, -0.25); inner.add(spout);
+            spout.position.set(-1.02, 1.44, -0.25); harvBody.add(spout);
 
             // Panoramic tinted operator cab at front-top
             const cab = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.56, 0.58), cabGlass));
-            cab.position.set(0, 1.28, 0.16); cab.castShadow = true; inner.add(cab);
+            cab.position.set(0, 1.28, 0.16); cab.castShadow = true; harvBody.add(cab);
             const cabRoof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.09, 0.68), smat(0xf8fafc)));
-            cabRoof.position.set(0, 1.59, 0.16); cabRoof.castShadow = true; inner.add(cabRoof);
-            // 2 glowing warm headlights on the cab visor + amber safety beacon on roof
+            cabRoof.position.set(0, 1.59, 0.16); cabRoof.castShadow = true; harvBody.add(cabRoof);
             [-0.26, 0.26].forEach(hx => {
               const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.05), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-              hl.position.set(hx, 1.58, 0.51); inner.add(hl);
+              hl.position.set(hx, 1.58, 0.51); harvBody.add(hl);
             });
             const beaconBase = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.05, 8), darkSteel);
-            beaconBase.position.set(0, 1.66, 0.16); inner.add(beaconBase);
-            const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.09, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-            beacon.position.set(0, 1.72, 0.16); inner.add(beacon);
+            beaconBase.position.set(0, 1.66, 0.16); harvBody.add(beaconBase);
+            const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+            const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.09, 8), beaconMat);
+            beacon.position.set(0, 1.72, 0.16); harvBody.add(beacon);
 
             // Angled feeder throat + wide steel harvesting header trough
             const throat = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.30, 0.48), darkSteel));
-            throat.position.set(0, 0.54, 0.50); throat.rotation.x = 0.28; inner.add(throat);
+            throat.position.set(0, 0.54, 0.50); throat.rotation.x = 0.28; harvBody.add(throat);
             const headerBack = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.32, 0.24), redSteel));
-            headerBack.position.set(0, 0.36, 0.72); headerBack.castShadow = true; inner.add(headerBack);
+            headerBack.position.set(0, 0.36, 0.72); headerBack.castShadow = true; harvBody.add(headerBack);
             const headerFloor = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.07, 0.42), darkSteel));
-            headerFloor.position.set(0, 0.22, 0.84); inner.add(headerFloor);
-            // Side crop dividers (yellow pointed guards)
+            headerFloor.position.set(0, 0.22, 0.84); harvBody.add(headerFloor);
             [-0.81, 0.81].forEach(dx => {
               const div = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.28, 0.56), yellowRim));
-              div.position.set(dx, 0.34, 0.88); inner.add(div);
+              div.position.set(dx, 0.34, 0.88); harvBody.add(div);
             });
 
-            // Rotating multi-bar yellow harvesting reel (oriented so meta.rotor.rotation.z rolls forward cleanly!)
+            // Rotating multi-bar yellow harvesting reel
             const reelMount = new THREE.Group();
             reelMount.position.set(0, 0.50, 0.90);
             reelMount.rotation.y = Math.PI / 2;
@@ -7646,7 +7649,6 @@
               bar.rotation.x = Math.PI / 2;
               bar.position.set(rx, ry, 0);
               reel.add(bar);
-              // Radial spokes at both ends and center
               [-0.64, 0, 0.64].forEach(sz => {
                 const sp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.028, 0.028), yellowRim);
                 sp.position.set(rx * 0.5, ry * 0.5, sz);
@@ -7655,8 +7657,15 @@
               });
             }
             reelMount.add(reel);
-            inner.add(reelMount);
-            meta.rotor = reel;
+            harvBody.add(reelMount);
+            inner.add(harvBody);
+
+            meta.harvInner = inner;
+            meta.harvBody = harvBody;
+            meta.harvWheels = harvWheels;
+            meta.harvReel = reel;
+            meta.harvBeaconMat = beaconMat;
+            meta.harvAI = { state: 'idle', wx: null, wz: null, yaw: null, targetKey: null, stopX: 0, stopZ: 0, timer: 0.4, puffTimer: 0 };
           } else if (type === 'drone') {
             const pad = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.92, 0.16, 12), smat(0x38bdf8))); pad.position.y = 0.28; inner.add(pad);
             const drone = new THREE.Group(); drone.position.set(0, 2.2, 0);
@@ -14994,15 +15003,190 @@
                 if (collectedAny && isVis) {
                 }
               }
-            } else if (def.autoType === 'harvest' || def.autoType === 'drone') {
-              tile.autoTimer = (tile.autoTimer || 0) + dt;
-              const cd = def.autoType === 'drone' ? Math.max(1.5, 3.0 - tile.lvl * 0.35) : Math.max(2.0, 4.0 - tile.lvl * 0.45);
-              if (tile.autoTimer >= cd) {
-                tile.autoTimer = 0; const rad = def.autoType === 'drone' ? 99 : tile.lvl;
-                for (const tk in fTiles) {
+            } else if (def.autoType === 'harvest') {
+              // Autonomous Driving Combine Harvester: drives across the field, approaches ripe plots & harvests them!
+              const lvl = tile.lvl || 1;
+              if (isVis && tileMeshes[key] && tileMeshes[key].harvBody && tileMeshes[key].harvAI) {
+                const m = tileMeshes[key];
+                const ai = m.harvAI;
+                const home = tileCenterWorld(c, r, 1);
+                if (ai.wx === null) { ai.wx = home.x; ai.wz = home.z; ai.yaw = m.group.rotation.y || 0; }
+
+                const driveSpd = [0, 2.7, 3.6, 4.6, 5.8][Math.min(4, lvl)];
+                const harvestDur = [0, 1.05, 0.80, 0.58, 0.38][Math.min(4, lvl)];
+                const idlePause = [0, 0.9, 0.6, 0.35, 0.12][Math.min(4, lvl)];
+
+                // Helper: find nearest ripe crop on this field not claimed by another harvester
+                const findNextRipePlot = (fromX, fromZ) => {
+                  if (siloTotal() >= siloCapacity()) return null;
+                  const claimed = new Set();
+                  for (const ok in tileMeshes) {
+                    if (ok !== key && tileMeshes[ok].harvAI && tileMeshes[ok].harvAI.targetKey) {
+                      claimed.add(tileMeshes[ok].harvAI.targetKey);
+                    }
+                  }
+                  let bestK = null, bestD = Infinity;
+                  for (const tk in fTiles) {
+                    const nt = fTiles[tk];
+                    if (!nt || !isCrop(nt.type) || (nt.prog || 0) < 1) continue;
+                    if (claimed.has(tk)) continue;
+                    const ci = tk.indexOf(',');
+                    const tc = parseInt(tk.slice(0, ci), 10), tr = parseInt(tk.slice(ci + 1), 10);
+                    const tp = tileCenterWorld(tc, tr, 1);
+                    const d = Math.hypot(tp.x - fromX, tp.z - fromZ);
+                    if (d < bestD) { bestD = d; bestK = tk; }
+                  }
+                  return bestK;
+                };
+                const setTargetPlot = (tk) => {
                   const ci = tk.indexOf(',');
                   const tc = parseInt(tk.slice(0, ci), 10), tr = parseInt(tk.slice(ci + 1), 10);
-                  if (Math.abs(tc - c) <= rad && Math.abs(tr - r) <= rad) { if (collectTile(fid, tk, true)) break; }
+                  const tp = tileCenterWorld(tc, tr, 1);
+                  const dx = tp.x - ai.wx, dz = tp.z - ai.wz;
+                  const dist = Math.hypot(dx, dz) || 1;
+                  const stopOff = Math.min(0.85, dist * 0.45);
+                  ai.targetKey = tk;
+                  ai.plotX = tp.x;
+                  ai.plotZ = tp.z;
+                  ai.stopX = tp.x - (dx / dist) * stopOff;
+                  ai.stopZ = tp.z - (dz / dist) * stopOff;
+                  ai.state = 'driving';
+                };
+                const steerToward = (targetYaw, rate) => {
+                  let diff = targetYaw - ai.yaw;
+                  while (diff > Math.PI) diff -= Math.PI * 2;
+                  while (diff < -Math.PI) diff += Math.PI * 2;
+                  ai.yaw += diff * Math.min(1, dt * rate);
+                };
+
+                let movingDist = 0;
+                let reelSpd = 0;
+
+                if (ai.state === 'idle') {
+                  ai.timer -= dt;
+                  steerToward(m.group.rotation.y || 0, 5);
+                  if (ai.timer <= 0) {
+                    const nextK = findNextRipePlot(ai.wx, ai.wz);
+                    if (nextK) setTargetPlot(nextK);
+                    else ai.timer = 0.6;
+                  }
+                } else if (ai.state === 'driving') {
+                  const nt = ai.targetKey ? fTiles[ai.targetKey] : null;
+                  if (!nt || !isCrop(nt.type) || (nt.prog || 0) < 1 || siloTotal() >= siloCapacity()) {
+                    ai.targetKey = null;
+                    const nextK = findNextRipePlot(ai.wx, ai.wz);
+                    if (nextK) setTargetPlot(nextK);
+                    else ai.state = 'returning';
+                  } else {
+                    const dx = ai.stopX - ai.wx, dz = ai.stopZ - ai.wz;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist <= 0.16) {
+                      ai.wx = ai.stopX; ai.wz = ai.stopZ;
+                      ai.state = 'harvesting';
+                      ai.timer = harvestDur;
+                    } else {
+                      const desiredYaw = Math.atan2(dx, dz);
+                      steerToward(desiredYaw, 7.5);
+                      const step = Math.min(dist, driveSpd * dt);
+                      ai.wx += (dx / dist) * step;
+                      ai.wz += (dz / dist) * step;
+                      movingDist = step;
+                      reelSpd = 3.8;
+                    }
+                  }
+                } else if (ai.state === 'harvesting') {
+                  const dx = ai.plotX - ai.wx, dz = ai.plotZ - ai.wz;
+                  if (Math.hypot(dx, dz) > 0.05) steerToward(Math.atan2(dx, dz), 9);
+                  reelSpd = 8.5;
+                  ai.timer -= dt;
+                  ai.puffTimer = (ai.puffTimer || 0) + dt;
+                  if (ai.puffTimer >= 0.24) {
+                    ai.puffTimer = 0;
+                    spawnBurst(ai.plotX, 0.35, ai.plotZ, 0xfde047, 3);
+                  }
+                  if (ai.timer <= 0) {
+                    if (ai.targetKey && fTiles[ai.targetKey] && isCrop(fTiles[ai.targetKey].type) && (fTiles[ai.targetKey].prog || 0) >= 1) {
+                      collectTile(fid, ai.targetKey, true);
+                    }
+                    ai.targetKey = null;
+                    const nextK = findNextRipePlot(ai.wx, ai.wz);
+                    if (nextK) setTargetPlot(nextK);
+                    else ai.state = 'returning';
+                  }
+                } else if (ai.state === 'returning') {
+                  // If a new crop ripened while heading home, turn around and harvest it!
+                  const urgentK = findNextRipePlot(ai.wx, ai.wz);
+                  if (urgentK) {
+                    setTargetPlot(urgentK);
+                  } else {
+                    const dx = home.x - ai.wx, dz = home.z - ai.wz;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist <= 0.12) {
+                      ai.wx = home.x; ai.wz = home.z;
+                      ai.state = 'idle';
+                      ai.timer = idlePause;
+                    } else {
+                      steerToward(Math.atan2(dx, dz), 7);
+                      const step = Math.min(dist, driveSpd * dt);
+                      ai.wx += (dx / dist) * step;
+                      ai.wz += (dz / dist) * step;
+                      movingDist = step;
+                      reelSpd = 1.6;
+                    }
+                  }
+                }
+
+                // Convert world (ai.wx, ai.wz) -> local harvBody position inside rotated & scaled inner group
+                const ry = m.group.rotation.y || 0;
+                const sc = (m.harvInner && m.harvInner.scale.x) ? m.harvInner.scale.x : 1;
+                const relX = ai.wx - home.x, relZ = ai.wz - home.z;
+                const cosR = Math.cos(ry), sinR = Math.sin(ry);
+                const locX = ( relX * cosR - relZ * sinR) / sc;
+                const locZ = ( relX * sinR + relZ * cosR) / sc;
+                const rumbleY = (ai.state === 'driving' || ai.state === 'returning' || ai.state === 'harvesting')
+                  ? Math.abs(Math.sin((rafNow * 0.001) * 18)) * 0.022 : 0;
+                m.harvBody.position.set(locX, rumbleY, locZ);
+                m.harvBody.rotation.y = ai.yaw - ry;
+
+                // Spin all 4 tractor wheels proportionally to distance traveled
+                if (movingDist > 0 && m.harvWheels) {
+                  for (let wi = 0; wi < m.harvWheels.length; wi++) {
+                    m.harvWheels[wi].mesh.rotation.x += (movingDist / sc) / m.harvWheels[wi].rad;
+                  }
+                }
+                // Spin front harvesting reel
+                if (m.harvReel && reelSpd > 0) {
+                  m.harvReel.rotation.z -= dt * reelSpd;
+                }
+                // Pulse amber warning beacon when active
+                if (m.harvBeaconMat) {
+                  if (ai.state !== 'idle') {
+                    m.harvBeaconMat.color.setHex((Math.floor((rafNow * 0.001) * 6) % 2 === 0) ? 0xfef08a : 0xf59e0b);
+                  } else {
+                    m.harvBeaconMat.color.setHex(0xb45309);
+                  }
+                }
+              } else {
+                // Background field fallback when player is viewing another zone
+                tile.autoTimer = (tile.autoTimer || 0) + dt;
+                const cd = Math.max(1.8, 3.8 - lvl * 0.45);
+                if (tile.autoTimer >= cd) {
+                  tile.autoTimer = 0;
+                  for (const tk in fTiles) {
+                    const nt = fTiles[tk];
+                    if (nt && isCrop(nt.type) && (nt.prog || 0) >= 1) {
+                      if (collectTile(fid, tk, true)) break;
+                    }
+                  }
+                }
+              }
+            } else if (def.autoType === 'drone') {
+              tile.autoTimer = (tile.autoTimer || 0) + dt;
+              const cd = Math.max(1.5, 3.0 - tile.lvl * 0.35);
+              if (tile.autoTimer >= cd) {
+                tile.autoTimer = 0;
+                for (const tk in fTiles) {
+                  if (collectTile(fid, tk, true)) break;
                 }
               }
             }
