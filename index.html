@@ -1442,7 +1442,7 @@
             <span class="w-9 h-9 rounded-xl bg-white border border-amber-300 flex items-center justify-center text-lg shrink-0">🍺</span>
             <div class="min-w-0">
               <div class="font-black text-xs text-[#3b1b06]">Холодный квас из погреба</div>
-              <div id="cellarKvassDesc" class="text-[10px] font-bold text-amber-950/75">Освежает: +18⚡ энергии и +5 XP раз в 12 мин</div>
+              <div id="cellarKvassDesc" class="text-[10px] font-bold text-amber-950/75">Освежает: +15⚡ энергии и +2 XP раз в 18 мин</div>
             </div>
           </div>
           <span id="cellarKvassBadge" class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white">Выпить</span>
@@ -1491,7 +1491,7 @@
         <!-- Rotating Hit of the Day Banner -->
         <div class="rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-rose-50 border-2 border-amber-400 p-3 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">🔥 Хит дня • +35%</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">🔥 Хит дня • +25%</span>
             <span id="fairHitTimer" class="text-[11px] font-black text-amber-800 tabular-nums">Сменится через 20м</span>
           </div>
           <div class="flex items-center justify-between gap-2.5">
@@ -1499,7 +1499,7 @@
               <span id="fairHitEmoji" class="w-10 h-10 rounded-xl bg-white border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0 shadow-inner">🌾</span>
               <div class="min-w-0">
                 <div id="fairHitName" class="text-sm font-black text-[#3b1b06] leading-tight truncate">Пшеница</div>
-                <div id="fairHitDesc" class="text-[11px] font-extrabold text-emerald-700 leading-snug">+35% к выручке и +25% к опыту с полки</div>
+                <div id="fairHitDesc" class="text-[11px] font-extrabold text-emerald-700 leading-snug">+25% к выручке и +20% к опыту с полки</div>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -2894,8 +2894,8 @@
 
       const RPG_SKILLS = [
         { id: 'agronomy', icon: '🌿', name: 'Агрономия',    max: 10, desc: '+6% к скорости роста всех культур за ранг' },
-        { id: 'trade',    icon: '💰', name: 'Торговля',     max: 10, desc: '+8% ко всему доходу фермы за ранг' },
-        { id: 'stamina',  icon: '⚡', name: 'Выносливость', max: 10, desc: '+8 макс. энергии и +10% к скорости её восстановления' },
+        { id: 'trade',    icon: '💰', name: 'Торговля',     max: 10, desc: '+5% ко всему доходу фермы за ранг' },
+        { id: 'stamina',  icon: '⚡', name: 'Выносливость', max: 10, desc: '+10 макс. энергии и +10% к скорости её восстановления' },
         { id: 'luck',     icon: '🍀', name: 'Удача',        max: 10, desc: '+2% шанс двойного урожая (×2) и бонусного XP' }
       ];
 
@@ -2924,54 +2924,54 @@
       // 4 Full Independent Fields (Multi-Week Progression Milestones!)
       const ZONES = [
         { id: 0, name: 'Поле 1 • Луг',      cost: 0,     reqLvl: 1,  bonus: 1.0,  tint: 0xb0d674, desc: 'Стартовое полноценное поле 14×10 (140 клеток).' },
-        { id: 1, name: 'Поле 2 • Долина',   cost: 2400,  reqLvl: 4,  bonus: 1.0,  tint: 0xf4ffe8, desc: 'Второе целое поле 14×10 (140 клеток). Требуется Ур. 4.' },
-        { id: 2, name: 'Поле 3 • Роща',     cost: 8500,  reqLvl: 8,  bonus: 1.15, tint: 0xeafff0, desc: 'Третье большое поместье 14×10 (+15% к доходу). Требуется Ур. 8.' },
-        { id: 3, name: 'Поле 4 • Золотое',  cost: 24000, reqLvl: 13, bonus: 1.30, tint: 0xfffce0, desc: 'Элитное большое поместье 14×10 (+30% к доходу). Требуется Ур. 13.' }
+        { id: 1, name: 'Поле 2 • Долина',   cost: 5500,  reqLvl: 4,  bonus: 1.0,  tint: 0xf4ffe8, desc: 'Второе целое поле 14×10 (140 клеток). Требуется Ур. 4.' },
+        { id: 2, name: 'Поле 3 • Роща',     cost: 22000, reqLvl: 8,  bonus: 1.15, tint: 0xeafff0, desc: 'Третье большое поместье 14×10 (+15% к доходу). Требуется Ур. 8.' },
+        { id: 3, name: 'Поле 4 • Золотое',  cost: 68000, reqLvl: 13, bonus: 1.30, tint: 0xfffce0, desc: 'Элитное большое поместье 14×10 (+30% к доходу). Требуется Ур. 13.' }
       ];
 
       // Balanced Multi-Day Catalog (8 Crop Varieties, 9 Building Varieties with Per-Field Limits, 3 Automation, 5 Decor)
       const ITEMS = [
         // --- EMPTY GARDEN BED (Build bed once, upgrade fertility forever, plant any unlocked crop!) ---
-        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🟫', cost: 15,   reqLvl: 1, maxLvl: 5, upg: [0,0,40,100,220,450],         desc: 'Пустая грядка (1×1). Построй один раз — после сбора можно сажать любые культуры!' },
+        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🟫', cost: 25,   reqLvl: 1, maxLvl: 5, upg: [0,0,90,240,600,1400],        desc: 'Пустая грядка (1×1). Построй один раз — после сбора можно сажать любые культуры!' },
 
-        // --- CROPS (8 Varieties • Balanced Seed Costs & ~2.2x–2.4x Profit per Harvest) ---
-        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 4,    reqLvl: 1, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 75,   reward: 9,   desc: 'Семена 4$ • 1м 15с → киоск 9$ (+5$ чистыми). Быстрый старт.' },
-        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 6,    reqLvl: 1, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 120,  reward: 14,  desc: 'Семена 6$ • 2 мин → киоск 14$ (+8$ чистыми). Доступен сразу.' },
-        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 10,   reqLvl: 2, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 200,  reward: 22,  desc: 'Семена 10$ • 3м 20с → киоск 22$ (+12$ чистыми). Со 2 уровня.' },
-        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 16,   reqLvl: 2, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 330,  reward: 35,  desc: 'Семена 16$ • 5м 30с → киоск 35$ (+19$ чистыми). Со 2 уровня.' },
-        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 25,   reqLvl: 3, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 495,  reward: 55,  desc: 'Семена 25$ • 8м 15с → киоск 55$ (+30$ чистыми). С 3 уровня.' },
-        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 36,   reqLvl: 5, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 745,  reward: 80,  desc: 'Семена 36$ • 12м 25с → киоск 80$ (+44$ чистыми). С 5 уровня.' },
-        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 50,   reqLvl: 6, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 990,  reward: 112, desc: 'Семена 50$ • 16м 30с → киоск 112$ (+62$ чистыми). С 6 уровня.' },
-        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 65,   reqLvl: 7, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 1240, reward: 150, desc: 'Семена 65$ • 20м 40с → киоск 150$ (+85$ чистыми). С 7 уровня.' },
+        // --- CROPS (8 Varieties • Grind-Focused Farming Margin ~1.65x–1.75x) ---
+        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 5,    reqLvl: 1, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 90,   reward: 8,   desc: 'Семена 5$ • 1м 30с → киоск 8$ (+3$ чистыми). Быстрый старт.' },
+        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 8,    reqLvl: 1, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 150,  reward: 13,  desc: 'Семена 8$ • 2м 30с → киоск 13$ (+5$ чистыми). Доступен сразу.' },
+        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 12,   reqLvl: 2, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 240,  reward: 20,  desc: 'Семена 12$ • 4 мин → киоск 20$ (+8$ чистыми). Со 2 уровня.' },
+        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 19,   reqLvl: 2, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 360,  reward: 32,  desc: 'Семена 19$ • 6 мин → киоск 32$ (+13$ чистыми). Со 2 уровня.' },
+        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 30,   reqLvl: 3, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 540,  reward: 50,  desc: 'Семена 30$ • 9 мин → киоск 50$ (+20$ чистыми). С 3 уровня.' },
+        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 46,   reqLvl: 5, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 780,  reward: 76,  desc: 'Семена 46$ • 13 мин → киоск 76$ (+30$ чистыми). С 5 уровня.' },
+        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 65,   reqLvl: 6, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 1080, reward: 108, desc: 'Семена 65$ • 18 мин → киоск 108$ (+43$ чистыми). С 6 уровня.' },
+        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 85,   reqLvl: 7, maxLvl: 5, upg: [0,0,90,240,600,1400],        growSec: 1440, reward: 142, desc: 'Семена 85$ • 24 мин → киоск 142$ (+57$ чистыми). С 7 уровня.' },
 
-        // --- BUILDINGS (Smooth ×1.6→×2.8→×4.5 Upgrade Curve) ---
-        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,450,1100,2600],      bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
-        { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 140,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,320,750,1650],       siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
-        { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 240,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,520,1200,2600],      cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к урожаю.' },
-        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,420,980,2200],       cycleSec: 120,  reward: 20,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 20$).' },
-        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 550,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,1100,2400,5000],     cycleSec: 180,  reward: 40,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 40$).' },
-        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 950,  reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,1700,3600,7200],     cycleSec: 240,  reward: 50,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 50$).' },
-        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 1400, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,2400,4800,9000],     fieldSpeed: 0.15,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +15% за ур.' },
-        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 1900, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,3200,6500,12500],    cycleSec: 480,  reward: 95,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 95$).' },
-        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 2800, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,4600,9200,17500],    cycleSec: 600,  reward: 140, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 140$).' },
-        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 3800, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,6200,12000,23000],   cycleSec: 720,  reward: 185, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 185$).' },
-        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 4800, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,7800,15000,28500],   cycleSec: 810,  reward: 230, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 230$).' },
+        // --- BUILDINGS (Long-Term Grind & Multi-Day Progression Curve) ---
+        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 350,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,1400,4500,14000],     bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +5% за ур. (макс. 1).' },
+        { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 240,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,950,2800,8200],       siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
+        { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1600,4800,14000],     cropBonus: 0.04,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +4% к урожаю.' },
+        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 280,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,1200,3600,10500],     cycleSec: 120,  reward: 18,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 18$).' },
+        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 1100, reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,3200,8800,23000],     cycleSec: 180,  reward: 35,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 35$).' },
+        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 2000, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,5400,14500,36000],    cycleSec: 240,  reward: 45,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 45$).' },
+        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 3200, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,8200,21000,52000],    fieldSpeed: 0.12,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +12% за ур.' },
+        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 4200, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,10500,27000,68000],   cycleSec: 480,  reward: 88,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 88$).' },
+        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 6400, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,16000,40000,98000],   cycleSec: 600,  reward: 130, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 130$).' },
+        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 8500, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,21000,52000,125000],  cycleSec: 720,  reward: 170, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 170$).' },
+        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 11000,reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,27000,66000,160000],  cycleSec: 810,  reward: 210, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 210$).' },
         // --- FARM INFRASTRUCTURE BUILDINGS ---
-        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 750,   reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,1300,2600,5200],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
-        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 1100,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,1900,3800,7200],     cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
-        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 3200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,4800,9500,18500],    bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +15%→+40%, меняющийся Хит дня (+35%) и +8% к доходу фермы за ур.' },
+        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 1600,  reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,4200,11000,28000],    fieldSpeed: 0.08, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +8% за ур.' },
+        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 2400,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,6200,16000,40000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
+        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 7500,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,18000,44000,110000],  bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +10%→+32%, меняющийся Хит дня (+25%) и +5% к доходу фермы за ур.' },
         // --- HIGH-LEVEL PRODUCTION (LVL 10-15) ---
-        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 6000,  reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,9600,18500,35000],   cycleSec: 900,  reward: 275, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 275$).' },
-        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 7500,  reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,12000,23000,43000],  cycleSec: 960,  reward: 340, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 16 мин (киоск 340$).' },
-        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 9500,  reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,15000,29000,54000],  cycleSec: 1080, reward: 430, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 18 мин (киоск 430$).' },
-        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 12500, reqLvl: 14, maxLvl: 4, maxPerField: 1, upg: [0,0,20000,38000,70000],  cycleSec: 1200, reward: 560, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 20 мин (киоск 560$).' },
-        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 16000, reqLvl: 15, maxLvl: 4, maxPerField: 1, upg: [0,0,26000,49000,90000],  cycleSec: 1320, reward: 720, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 22 мин (киоск 720$).' },
+        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 14000, reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,34000,82000,195000],  cycleSec: 900,  reward: 260, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 260$).' },
+        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 18000, reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,44000,105000,250000], cycleSec: 960,  reward: 320, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 16 мин (киоск 320$).' },
+        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 23000, reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,56000,135000,320000], cycleSec: 1080, reward: 400, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 18 мин (киоск 400$).' },
+        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 31000, reqLvl: 14, maxLvl: 4, maxPerField: 1, upg: [0,0,74000,180000,420000], cycleSec: 1200, reward: 520, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 20 мин (киоск 520$).' },
+        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 42000, reqLvl: 15, maxLvl: 4, maxPerField: 1, upg: [0,0,98000,240000,550000], cycleSec: 1320, reward: 680, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 22 мин (киоск 680$).' },
 
-        // --- AUTOMATION (ZERO Energy Cost, Per-Field Limits) ---
-        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 380,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,850,1900,4200],      autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
-        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,650,1450,3100], autoType: 'egg', desc: 'Сам собирает готовые яйца с 3 ближайших курятников без ⚡ (до 2 на поле).' },
-        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 1800, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,3200,6400,12500],    autoType: 'harvest',        desc: 'Сам ездит по полю, подъезжает к спелым грядкам и собирает урожай без ⚡. Уровень ускоряет езду и сбор (до 3 на поле).' },
-        { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 5500, reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,9200,18000,34000],   autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +6% к доходу (1 на поле).' },
+        // --- AUTOMATION (Endgame Grind Luxury, ZERO Energy Cost) ---
+        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 750,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2600,7400,20000],     autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +12% за ур.!' },
+        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 550, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1800,5200,14500], autoType: 'egg', desc: 'Сам собирает готовые яйца с 3 ближайших курятников без ⚡ (до 2 на поле).' },
+        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 4500, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,11500,29000,72000],   autoType: 'harvest',        desc: 'Сам ездит по полю, подъезжает к спелым грядкам и только собирает урожай без ⚡ (посадка остаётся ручной). Уровень ускоряет езду и сбор.' },
+        { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 15000,reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,36000,88000,210000],  autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +4% к доходу (1 на поле).' },
 
         // --- DECOR SHOP (All for Gold, Zero Energy, No Level Locks!) ---
         { id: 'stone_tile', cat: 'decor', name: 'Садовая плитка',     emoji: '🪨', cost: 18,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Каменная тротуарная плитка для уютных дорожек и дворика (+1% к доходу).' },
@@ -3138,26 +3138,26 @@
       if (!Array.isArray(S.fair.shelves)) S.fair.shelves = [];
 
       const GOODS = {
-        wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 9,   reqLvl: 1 },
-        potato:       { id: 'potato',       name: 'Картофель', emoji: '🥔', price: 14,  reqLvl: 1 },
-        carrot:       { id: 'carrot',       name: 'Морковь',   emoji: '🥕', price: 22,  reqLvl: 2 },
-        sunflower:    { id: 'sunflower',    name: 'Подсолнух', emoji: '🌻', price: 35,  reqLvl: 2 },
-        berry:        { id: 'berry',        name: 'Клубника',  emoji: '🍓', price: 55,  reqLvl: 3 },
-        corn:         { id: 'corn',         name: 'Кукуруза',  emoji: '🌽', price: 80,  reqLvl: 5 },
-        grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 112, reqLvl: 6 },
-        pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 150, reqLvl: 7 },
-        egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 20,  reqLvl: 1 },
-        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 40,  reqLvl: 3 },
-        honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 50,  reqLvl: 4 },
-        milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 95,  reqLvl: 6 },
-        bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 140, reqLvl: 7 },
-        cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 185, reqLvl: 8 },
-        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 230, reqLvl: 9 },
-        wool:         { id: 'wool',         name: 'Шерсть',    emoji: '🧶', price: 275, reqLvl: 10 },
-        jam:          { id: 'jam',          name: 'Варенье',   emoji: '🫙', price: 340, reqLvl: 11 },
-        wine:         { id: 'wine',         name: 'Вино',      emoji: '🍷', price: 430, reqLvl: 12 },
-        oil:          { id: 'oil',          name: 'Масло',     emoji: '🫒', price: 560, reqLvl: 14 },
-        cake:         { id: 'cake',         name: 'Торт',      emoji: '🎂', price: 720, reqLvl: 15 }
+        wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 8,   reqLvl: 1 },
+        potato:       { id: 'potato',       name: 'Картофель', emoji: '🥔', price: 13,  reqLvl: 1 },
+        carrot:       { id: 'carrot',       name: 'Морковь',   emoji: '🥕', price: 20,  reqLvl: 2 },
+        sunflower:    { id: 'sunflower',    name: 'Подсолнух', emoji: '🌻', price: 32,  reqLvl: 2 },
+        berry:        { id: 'berry',        name: 'Клубника',  emoji: '🍓', price: 50,  reqLvl: 3 },
+        corn:         { id: 'corn',         name: 'Кукуруза',  emoji: '🌽', price: 76,  reqLvl: 5 },
+        grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 108, reqLvl: 6 },
+        pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 142, reqLvl: 7 },
+        egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 18,  reqLvl: 1 },
+        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 35,  reqLvl: 3 },
+        honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 45,  reqLvl: 4 },
+        milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 88,  reqLvl: 6 },
+        bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 130, reqLvl: 7 },
+        cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 170, reqLvl: 8 },
+        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 210, reqLvl: 9 },
+        wool:         { id: 'wool',         name: 'Шерсть',    emoji: '🧶', price: 260, reqLvl: 10 },
+        jam:          { id: 'jam',          name: 'Варенье',   emoji: '🫙', price: 320, reqLvl: 11 },
+        wine:         { id: 'wine',         name: 'Вино',      emoji: '🍷', price: 400, reqLvl: 12 },
+        oil:          { id: 'oil',          name: 'Масло',     emoji: '🫒', price: 520, reqLvl: 14 },
+        cake:         { id: 'cake',         name: 'Торт',      emoji: '🎂', price: 680, reqLvl: 15 }
       };
       const BLDG_PRODUCT = { coop: 'egg', pigsty: 'truffle', apiary: 'honey', cowbarn: 'milk', bakery: 'bread', cheese: 'cheese_wheel', mill: 'flour', sheepfold: 'wool', jam_house: 'jam', winery: 'wine', oil_press: 'oil', pastry_shop: 'cake' };
       const ORDER_CUSTOMERS = ['Пекарь Иван', 'Фермерша Мария', 'Сельская ярмарка', 'Лавка у дороги', 'Шеф Антон', 'Соседняя усадьба', 'Трактир «Колос»'];
@@ -3213,22 +3213,22 @@
         const roll = Math.random();
         let mult, xpMult, tier;
         if (roll < 0.30) {
-          // Невыгодный заказ (ниже цены киоска: 75%-90%, но даёт опыт)
-          mult = 0.75 + Math.random() * 0.15;
-          xpMult = 0.13;
+          // Скромный заказ (80%-92% базы, но даёт стабильный опыт)
+          mult = 0.80 + Math.random() * 0.12;
+          xpMult = 0.11;
           tier = 'bad';
-        } else if (roll < 0.70) {
-          // Стандартный заказ (приятный бонус +8%-18% к киоску)
+        } else if (roll < 0.75) {
+          // Стандартный заказ (+8%-18% к базе и хороший опыт)
           mult = 1.08 + Math.random() * 0.10;
-          xpMult = 0.12;
+          xpMult = 0.10;
           tier = 'good';
         } else {
-          // 30% шанс: ОЧЕНЬ ВЫГОДНЫЙ заказ (+45%..+80% к цене киоска и повышенный опыт!)
-          mult = 1.45 + Math.random() * 0.35;
-          xpMult = 0.18;
+          // 25% шанс: ВЫГОДНЫЙ заказ (+28%..+45% к базе и повышенный опыт)
+          mult = 1.28 + Math.random() * 0.17;
+          xpMult = 0.14;
           tier = 'super';
         }
-        const ordXpCap = Math.max(24, Math.round(xpNeedFor(S.level || 1) * 0.15));
+        const ordXpCap = Math.max(18, Math.round(xpNeedFor(S.level || 1) * 0.10));
         return {
           id: 'ord_' + Math.random().toString(36).slice(2, 8),
           customer: ORDER_CUSTOMERS[Math.floor(Math.random() * ORDER_CUSTOMERS.length)],
@@ -3259,8 +3259,8 @@
       const maxEnergy = () => 100 + (S.skills.stamina || 0) * 10 + RPG_GEAR[1].vals[S.gear.boots || 0];
       const activeHouseBuffId = () => (S.houseBuff && S.houseBuff.until > Date.now()) ? S.houseBuff.id : null;
       const energyRegenSec = () => {
-        let sec = Math.max(20, 35 / (1 + (S.skills.stamina || 0) * 0.10));
-        if (activeHouseBuffId() === 'kvass') sec *= 0.5;
+        let sec = Math.max(16, 30 / (1 + (S.skills.stamina || 0) * 0.10));
+        if (activeHouseBuffId() === 'kvass') sec /= 1.6;
         return sec;
       };
       const cropYieldMult = lvl => [1, 1.0, 1.45, 1.95, 2.55][Math.min(4, Math.max(1, lvl || 1))];
@@ -3343,23 +3343,25 @@
       const storageCapMult = (fid = S.activeField) => countOnField('barn', fid) > 0 ? 6 : 4;
 
       function incomeMult(fieldId = S.activeField, forCrop = false) {
-        let m = 1 + (S.skills.trade || 0) * 0.08;
+        let m = 1 + (S.skills.trade || 0) * 0.05;
         if (forCrop) m += RPG_GEAR[0].vals[S.gear.gloves || 0];
+        let decorSum = 0;
         S.zones.forEach(zid => {
           Object.values(S.fields[zid] || {}).forEach(t => {
             const d = ITEM_MAP[t.type];
-            if (t.type === 'house') m += 0.08 * t.lvl;
-            if (t.type === 'market_hall') m += 0.08 * t.lvl;
-            if (t.type === 'drone') m += 0.06 * t.lvl;
-            if (forCrop && t.type === 'barn') m += 0.05 * t.lvl;
-            if (d && d.decorBonus) m += d.decorBonus;
+            if (t.type === 'house') m += 0.05 * t.lvl;
+            if (t.type === 'market_hall') m += 0.05 * t.lvl;
+            if (t.type === 'drone') m += 0.04 * t.lvl;
+            if (forCrop && t.type === 'barn') m += 0.04 * t.lvl;
+            if (d && d.decorBonus) decorSum += d.decorBonus;
           });
           Object.values((S.borders && S.borders[zid]) || {}).forEach(bt => {
             const bd = bt && ITEM_MAP[bt.type];
-            if (bd && bd.decorBonus) m += bd.decorBonus;
+            if (bd && bd.decorBonus) decorSum += bd.decorBonus;
           });
         });
-        if (activeHouseBuffId() === 'pie') m *= 1.15;
+        m += Math.min(0.30, decorSum);
+        if (activeHouseBuffId() === 'pie') m *= 1.12;
         const z = ZONES.find(x => x.id === fieldId);
         if (z) m *= z.bonus;
         return m;
@@ -3369,21 +3371,22 @@
         let mult = 1 + (S.skills.agronomy || 0) * 0.06;
         const selfTile = fieldTiles[`${c},${r}`];
         Object.entries(fieldTiles).forEach(([k, t]) => {
-          if (t.type === 'greenhouse') mult += 0.15 * t.lvl;
-          if (t.type === 'watertower') mult += 0.10 * t.lvl;
+          if (t.type === 'greenhouse') mult += 0.12 * t.lvl;
+          if (t.type === 'watertower') mult += 0.08 * t.lvl;
           if (t.type !== 'sprinkler') return;
           const [sc, sr] = k.split(',').map(Number);
           const rad = t.lvl >= 4 ? 2 : 1;
-          if (Math.abs(sc - c) <= rad && Math.abs(sr - r) <= rad) mult += 0.20 * t.lvl;
+          if (Math.abs(sc - c) <= rad && Math.abs(sr - r) <= rad) mult += 0.12 * t.lvl;
         });
-        const PLOT_SPEED_MULT = [1.0, 1.0, 1.20, 1.45, 1.75, 2.15];
-        if (selfTile && selfTile.lvl > 1) mult *= (PLOT_SPEED_MULT[Math.min(5, selfTile.lvl)] || 2.15);
-        if (selfTile && selfTile.watered) mult *= 1.60;
+        const PLOT_SPEED_MULT = [1.0, 1.0, 1.12, 1.26, 1.42, 1.60];
+        if (selfTile && selfTile.lvl > 1) mult *= (PLOT_SPEED_MULT[Math.min(5, selfTile.lvl)] || 1.60);
+        if (selfTile && selfTile.watered) mult *= 1.30;
         if (selfTile && (selfTile.soilCare === 'goldenSoil' || selfTile.goldenSoil)) mult *= 1.18;
         else if (selfTile && (selfTile.soilCare === 'fertilize' || selfTile.fertilized)) mult *= 1.15;
         if (typeof getActiveEvent === 'function' && getActiveEvent().id === 'fast_grow') mult *= 1.2;
         if (activeHouseBuffId() === 'tea') mult *= 1.20;
         if (activeHouseBuffId() === 'soup') mult *= 1.15;
+        mult = Math.min(4.0, mult);
         if (isNewbieBoost()) mult *= hasBuiltHomestead() ? 6.0 : 24.0;
         return mult;
       }
@@ -7545,11 +7548,13 @@
             inner.add(vane);
             meta.spinY = vane;
           } else if (type === 'harvester') {
-            // Realistic Autonomous Combine Harvester: stationary parking pad + driving 3D vehicle (harvBody)
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 1.88), tmat(H_TEX.stone, 0xd6d3d1)));
-            pad.position.y = 0.04; pad.receiveShadow = true; inner.add(pad);
-
+            // Realistic Autonomous Combine Harvester: sits directly on grass (no stone block) with moving ground shadow
             const harvBody = new THREE.Group();
+            const harvShadow = new THREE.Mesh(shadowDiscGeo, shadowDiscMat);
+            harvShadow.rotation.x = -Math.PI / 2;
+            harvShadow.position.set(0, 0.03, 0.08);
+            harvShadow.scale.set(1.25, 1.48, 1);
+            harvBody.add(harvShadow);
             const redSteel = tmat(H_TEX.harvesterPaint, 0xffffff);
             const darkSteel = tmat(H_TEX.metalBand, 0x3f3f46);
             const cabGlass = tmat(H_TEX.harvesterGlass, 0xffffff);
@@ -8817,12 +8822,12 @@
         let leveled = false;
         while (S.xp >= xpNeedFor(S.level)) {
           S.xp -= xpNeedFor(S.level); S.level++; S.sp++;
-          S.energy = Math.min(maxEnergy(), S.energy + 15);
+          S.energy = Math.min(maxEnergy(), S.energy + 20);
           leveled = true;
         }
         if (leveled) {
           SFX.fanfare();
-          toast(`⭐ Уровень ${S.level} (${heroRankTitle(S.level)})! +${S.level - prevLvl} Очко навыка и +${(S.level - prevLvl) * 15}⚡!`);
+          toast(`⭐ Уровень ${S.level} (${heroRankTitle(S.level)})! +${S.level - prevLvl} Очко навыка и +${(S.level - prevLvl) * 20}⚡!`);
           updateMiniTutorial();
           if (typeof openLevelUpModal === 'function') openLevelUpModal(prevLvl, S.level);
         }
@@ -9339,7 +9344,7 @@
         } else {
           if (S.gold < actualCost) { SFX.err(); toast(`Нужно ${actualCost}$ на ${def.name}`); return; }
         }
-        const eCost = def.cat === 'decor' ? 0 : ((def.cat === 'crops' || def.id === 'plot') ? 1 : 4);
+        const eCost = def.cat === 'decor' ? 0 : ((def.cat === 'crops' || def.id === 'plot') ? 1 : 3);
         if (eCost > 0 && !spendEnergy(eCost)) return;
         if (isGem) S.gems -= actualCost; else S.gold -= actualCost;
         tiles[placeKey] = { type: def.id, lvl: 1, prog: 0, ready: 0, autoTimer: 0 };
@@ -9591,7 +9596,7 @@
         const statusRow = document.createElement('div');
         statusRow.className = 'w-full rounded-2xl bg-[#f5e7c4] border-2 border-[#d4af71] px-3 py-2 flex flex-wrap items-center gap-1.5';
         const careBadges = {
-          till: '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">⛏️ Взрыхлена (+12% XP)</span>',
+          till: '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">⛏️ Взрыхлена (+20% XP)</span>',
           fertilize: '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">🌿 Перегной (+15% рост, +10% шанс доп. плода)</span>',
           goldenSoil: '<span class="px-2 py-0.5 rounded-full bg-yellow-500 text-[#3b1b06] text-[10px] font-black">✨ Чернозём (+18% рост, +22% шанс доп. плода)</span>'
         };
@@ -9611,9 +9616,9 @@
             reqPlotLvl: 2,
             emoji: '⛏️',
             name: 'Рыхление почвы',
-            desc: '+12% к опыту за сбор следующего урожая',
+            desc: '+20% к опыту за сбор следующего урожая',
             cost: 12,
-            energy: 2,
+            energy: 1,
             doneLabel: 'Активно',
             apply: () => {
               plotTile.soilCare = 'till';
@@ -9651,7 +9656,7 @@
             name: 'Плодородный чернозём',
             desc: '+18% к скорости роста и 22% шанс на +1 плод',
             cost: 85,
-            energy: 3,
+            energy: 2,
             doneLabel: 'Активно',
             apply: () => {
               plotTile.soilCare = 'goldenSoil';
@@ -10210,8 +10215,8 @@
       // --- INTERACTIVE HOUSE MODAL (УСАДЬБА) ---
       const HOUSE_BUFFS = [
         { id: 'tea',   emoji: '🍵', name: 'Травяной чай',   desc: '+20% к скорости роста всех культур', recipe: [{ id: 'wheat', qty: 3 }, { id: 'potato', qty: 1 }] },
-        { id: 'pie',   emoji: '🥧', name: 'Домашний пирог', desc: '+15% к доходу от продаж и заказов',  recipe: [{ id: 'wheat', qty: 2 }, { id: 'potato', qty: 2 }, { id: 'egg', qty: 1 }] },
-        { id: 'kvass', emoji: '🍯', name: 'Медовый квас',   desc: '×2 скорость восстановления энергии', recipe: [{ id: 'wheat', qty: 3 }, { id: 'egg', qty: 2 }] },
+        { id: 'pie',   emoji: '🥧', name: 'Домашний пирог', desc: '+12% к доходу от продаж и заказов',  recipe: [{ id: 'wheat', qty: 2 }, { id: 'potato', qty: 2 }, { id: 'egg', qty: 1 }] },
+        { id: 'kvass', emoji: '🍯', name: 'Медовый квас',   desc: '+60% к скорости восстановления энергии', recipe: [{ id: 'wheat', qty: 3 }, { id: 'egg', qty: 2 }] },
         { id: 'soup',  emoji: '🍲', name: 'Трюфельный суп', desc: '+25% к опыту и +15% к скорости роста', recipe: [{ id: 'truffle', qty: 2 }, { id: 'potato', qty: 2 }] }
       ];
       const HOUSE_STYLES = [
@@ -10220,7 +10225,7 @@
         { id: 'emerald', name: 'Изумрудный сад', swatch: 'linear-gradient(135deg,#10b981,#065f46)', cost: 150, currency: 'gold' },
         { id: 'golden',  name: 'Золотой терем',  swatch: 'linear-gradient(135deg,#facc15,#b45309)', cost: 8,   currency: 'gems' }
       ];
-      const HOUSE_REST_CD_MS = 10 * 60 * 1000;
+      const HOUSE_REST_CD_MS = 15 * 60 * 1000;
       const HOUSE_BUFF_DUR_MS = 15 * 60 * 1000;
       let activeHouseKey = null, activeHouseSx = 0, activeHouseSy = 0;
 
@@ -10237,10 +10242,10 @@
         if ((tile.lvl || 1) < (def.maxLvl || 1)) {
           const nextLvl = (tile.lvl || 1) + 1;
           const cost = def.upg && def.upg[nextLvl] ? def.upg[nextLvl] : 0;
-          const can = S.gold >= cost && (!S.tutFullDone || S.energy >= 4);
+          const can = S.gold >= cost && (!S.tutFullDone || S.energy >= 3);
           btn.disabled = false;
           btn.className = `w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer transition ${can ? 'bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border-2 border-emerald-200 shadow-[0_3px_0_#14532d]' : 'bg-amber-900/15 text-[#5c3012]/75 border-2 border-amber-400/50'}`;
-          btn.innerHTML = `⬆️ Улучшить до Ур.${nextLvl} (${coinSpan(cost)} • 4⚡)`;
+          btn.innerHTML = `⬆️ Улучшить до Ур.${nextLvl} (${coinSpan(cost)} • 3⚡)`;
         } else {
           btn.disabled = true;
           btn.className = 'w-full py-2 px-3 rounded-2xl font-black text-xs bg-amber-200/80 text-amber-900 border-2 border-amber-300/80';
@@ -10254,11 +10259,11 @@
         if (!def || tile.lvl >= def.maxLvl) return false;
         const cost = def.upg[tile.lvl + 1];
         if (S.gold < cost) { SFX.err(); toast(`Нужно ${cost}$ для улучшения!`); return false; }
-        if (!spendEnergy(4)) return false;
+        if (!spendEnergy(3)) return false;
         S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
         if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        rebuildTile(key, true); addXp(Math.min(38, 8 + tile.lvl * 4 + (def.reqLvl || 1))); SFX.upgrade();
+        rebuildTile(key, true); addXp(Math.min(24, 5 + tile.lvl * 3 + Math.floor((def.reqLvl || 1) * 0.6))); SFX.upgrade();
         spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
         floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
         toast(`⭐ «${def.name}» улучшено до Ур.${tile.lvl}!`);
@@ -10271,7 +10276,7 @@
         const tile = activeHouseKey ? curTiles()[activeHouseKey] : null;
         const lvl = tile ? (tile.lvl || 1) : 1;
         document.getElementById('houseModalTitle').textContent = `Усадьба «${S.farmName || 'Мой Хутор'}» • Ур. ${lvl}`;
-        document.getElementById('houseModalSub').textContent = `Бонус ко всему доходу фермы: +${lvl * 8}%`;
+        document.getElementById('houseModalSub').textContent = `Бонус ко всему доходу фермы: +${lvl * 5}%`;
         syncModalUpgradeBtn('btnHouseUpgrade', activeHouseKey);
 
         // Rest cooldown
@@ -10286,10 +10291,10 @@
           btnRest.classList.add('opacity-60');
           restDesc.textContent = 'Отдых восстанавливается — загляни чуть позже';
         } else {
-          btnRest.textContent = '+25 ⚡';
+          btnRest.textContent = '+20 ⚡';
           btnRest.disabled = false;
           btnRest.classList.remove('opacity-60');
-          restDesc.textContent = 'Восстанови +25 ⚡ энергии (бесплатно раз в 10 мин)';
+          restDesc.textContent = 'Восстанови +20 ⚡ энергии (бесплатно раз в 15 мин)';
         }
 
         // Active buff badge
@@ -10380,9 +10385,9 @@
         if ((S.houseRestAt || 0) + HOUSE_REST_CD_MS > now) return;
         S.houseRestAt = now;
         const cap = maxEnergy();
-        S.energy = Math.min(cap, S.energy + 25);
+        S.energy = Math.min(cap, S.energy + 20);
         SFX.coin();
-        toast('☕ Отличный отдых! +25 ⚡ энергии');
+        toast('☕ Отличный отдых! +20 ⚡ энергии');
         save();
         renderHouseModal();
       });
@@ -10589,8 +10594,8 @@
             const count = Math.min(qty, avail);
             if (count <= 0) { SFX.err(); toast('Не хватает продуктов для упаковки набора!'); return; }
             pk.recipe.forEach(r => { S.inv[r.id] = Math.max(0, (S.inv[r.id] || 0) - r.qty * count); });
-            const pay = Math.round(baseVal * 1.35 * incomeMult(S.activeField, false)) * count;
-            const xpGain = Math.round(pk.xp * (1 + (count - 1) * 0.55));
+            const pay = Math.round(baseVal * 1.22 * incomeMult(S.activeField, false)) * count;
+            const xpGain = Math.max(4, Math.round(pk.xp * 0.75 * (1 + (count - 1) * 0.50)));
             S.gold += pay; S.stats.totalEarned += pay; S.daily.earned += pay;
             if (!S.barnPackAt || typeof S.barnPackAt !== 'object') S.barnPackAt = {};
             S.barnPackAt[pk.id] = Date.now();
@@ -10665,17 +10670,17 @@
         const now = Date.now();
         if ((S.barnInspectAt || 0) + BARN_INSPECT_CD_MS > now) { SFX.err(); toast('Закрома уже проверены — загляни позже!'); return; }
         S.barnInspectAt = now;
-        const bonusGold = Math.round(25 * incomeMult(S.activeField, false));
+        const bonusGold = Math.round(12 * incomeMult(S.activeField, false));
         S.gold += bonusGold; S.stats.totalEarned += bonusGold; S.daily.earned += bonusGold;
-        addXp(8);
+        addXp(3);
         SFX.coin();
-        toast(`🔍 В закромах нашёлся мешок монет: +${bonusGold}$ и +8 XP!`);
+        toast(`🔍 В закромах нашлась мелочь: +${bonusGold}$ и +3 XP!`);
         save();
         renderBarnBldgModal();
       });
 
       // --- INTERACTIVE CELLAR MODAL (БОЧКИ ВЫДЕРЖКИ И ПРОХЛАДНЫЙ ЗАПАС) ---
-      const CELLAR_KVASS_CD_MS = 12 * 60 * 1000;
+      const CELLAR_KVASS_CD_MS = 18 * 60 * 1000;
       const CELLAR_RECIPES = [
         { id: 'pickles',   reqLvl: 5,  emoji: '🥒', name: 'Бочковые соленья',   mins: 4, xp: 14, recipe: [{ id: 'potato', qty: 3 }, { id: 'carrot', qty: 2 }] },
         { id: 'mead',      reqLvl: 5,  emoji: '🍯', name: 'Хуторская медовуха', mins: 5, xp: 18, recipe: [{ id: 'honey', qty: 2 }, { id: 'wheat', qty: 3 }] },
@@ -10722,9 +10727,9 @@
           kBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-amber-900/20 text-amber-950/60 tabular-nums';
           kDesc.textContent = 'Свежая партия кваса охлаждается в погребе';
         } else {
-          kBadge.textContent = '+18⚡';
+          kBadge.textContent = '+15⚡';
           kBadge.className = 'shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-emerald-600 text-white';
-          kDesc.textContent = 'Освежает: +18⚡ энергии и +5 XP раз в 12 мин';
+          kDesc.textContent = 'Освежает: +15⚡ энергии и +2 XP раз в 18 мин';
         }
 
         // Active aging casks
@@ -10733,7 +10738,7 @@
         const casksBox = document.getElementById('cellarCasksList');
         casksBox.innerHTML = '';
         if (!S.cellarCasks.length) {
-          casksBox.innerHTML = `<div class="rounded-2xl bg-[#f7edd6]/75 border-2 border-dashed border-[#d4b074] p-3 text-center text-[11px] font-bold text-amber-950/70">Бочки пустуют — выбери рецепт ниже, чтобы заложить продукты на выдержку (+65% к цене)!</div>`;
+          casksBox.innerHTML = `<div class="rounded-2xl bg-[#f7edd6]/75 border-2 border-dashed border-[#d4b074] p-3 text-center text-[11px] font-bold text-amber-950/70">Бочки пустуют — выбери рецепт ниже, чтобы заложить продукты на выдержку (+40% к цене)!</div>`;
         } else {
           S.cellarCasks.forEach((cask, ci) => {
             const rec = CELLAR_RECIPES.find(r => r.id === cask.recipeId) || { emoji: '🛢️', name: 'Припас' };
@@ -10790,7 +10795,7 @@
         visibleRecs.forEach(rec => {
           const locked = S.level < rec.reqLvl;
           const baseVal = rec.recipe.reduce((sum, r) => sum + ((GOODS[r.id] && GOODS[r.id].price) ? GOODS[r.id].price : 20) * r.qty, 0);
-          const pay = Math.round(baseVal * 1.65 * mult);
+          const pay = Math.round(baseVal * 1.40 * mult);
           const hasIngs = !locked && rec.recipe.every(r => (S.inv[r.id] || 0) >= r.qty);
           const canStart = hasFreeSlot && hasIngs;
           const ingHtml = rec.recipe.map(r => {
@@ -10867,10 +10872,10 @@
         const now = Date.now();
         if ((S.cellarKvasAt || 0) + CELLAR_KVASS_CD_MS > now) { SFX.err(); toast('Холодный квас ещё настаивается — загляни позже!'); return; }
         S.cellarKvasAt = now;
-        S.energy = Math.min(maxEnergy() + 25, S.energy + 18);
-        addXp(5);
+        S.energy = Math.min(maxEnergy() + 20, S.energy + 15);
+        addXp(2);
         SFX.splash();
-        toast('🍺 Вкусный холодный квас! +18⚡ энергии и +5 XP');
+        toast('🍺 Вкусный холодный квас! +15⚡ энергии и +2 XP');
         save();
         renderCellarModal();
       });
@@ -11237,10 +11242,10 @@
       // ============================================================
       const FAIR_HIT_INTERVAL_MS = 20 * 60 * 1000;
       const FAIR_LEVEL_CFG = {
-        1: { slots: 2, bonusPct: 15, sellSec: 90, maxQty: 4 },
-        2: { slots: 3, bonusPct: 22, sellSec: 75, maxQty: 6 },
-        3: { slots: 4, bonusPct: 30, sellSec: 60, maxQty: 8 },
-        4: { slots: 5, bonusPct: 40, sellSec: 45, maxQty: 10 }
+        1: { slots: 2, bonusPct: 10, sellSec: 150, maxQty: 4 },
+        2: { slots: 3, bonusPct: 16, sellSec: 120, maxQty: 6 },
+        3: { slots: 4, bonusPct: 24, sellSec: 95,  maxQty: 8 },
+        4: { slots: 5, bonusPct: 32, sellSec: 75,  maxQty: 10 }
       };
       let activeFairKey = null, activeFairSx = 0, activeFairSy = 0;
       let activeFairPickSlot = null;
@@ -11300,9 +11305,9 @@
         const fair = ensureFairState();
         const cfg = getFairCfg(lvl);
         const isHit = fair.hitGood === gid;
-        const mult = (1 + cfg.bonusPct / 100) * (isHit ? 1.35 : 1);
+        const mult = (1 + cfg.bonusPct / 100) * (isHit ? 1.25 : 1);
         const payout = Math.max(1, Math.round(g.price * qty * mult));
-        const xp = Math.max(2, Math.round(qty * (2 + (g.reqLvl || 1) * 0.55) * (isHit ? 1.25 : 1)));
+        const xp = Math.max(2, Math.round(qty * (1.2 + (g.reqLvl || 1) * 0.35) * (isHit ? 1.20 : 1)));
         return { payout, xp, isHit };
       }
       function stockFairShelf(slotIdx, gid, qty) {
@@ -11588,7 +11593,7 @@
           list.appendChild(lockCard);
         }
 
-        document.getElementById('fairInfoLine').textContent = `Пассивный бонус к доходу фермы: +${lvl * 8}% • Можно собирать корзинкой 🧺 прямо с поля`;
+        document.getElementById('fairInfoLine').textContent = `Пассивный бонус к доходу фермы: +${lvl * 5}% • Можно собирать корзинкой 🧺 прямо с поля`;
       }
       function openFairModal(key, sx, sy) {
         closeAllPopups();
@@ -11628,7 +11633,7 @@
             if (!isAuto && isVis) { SFX.err(); toast('🌾 Склад огорода (Силос) заполнен! Продай урожай в киоске или построй Силос!'); }
             return false;
           }
-          if (!isAuto && !spendEnergy(2)) return false;
+          if (!isAuto && !spendEnergy(1)) return false;
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
           const activeSoil = tile.soilCare || (tile.goldenSoil ? 'goldenSoil' : (tile.fertilized ? 'fertilize' : (tile.tilled ? 'till' : null)));
@@ -11640,14 +11645,10 @@
           const added = addGood(harvestedType, qty);
           tile.prog = 0; tile.watered = false; tile.soilCare = null; tile.fertilized = false; tile.tilled = false; tile.goldenSoil = false;
           S.stats.harvests++; S.daily.harvests++;
-          if (!isAuto) {
-            tile.type = 'plot';
-            if (isVis) {
-              if (labelEls[key]) { labelEls[key].remove(); delete labelEls[key]; }
-              rebuildTile(key, false);
-            }
-          } else if (isVis && tileMeshes[key] && tileMeshes[key].soilMesh) {
-            tileMeshes[key].soilMesh.material.color.setHex(0xffffff);
+          tile.type = 'plot';
+          if (isVis) {
+            if (labelEls[key]) { labelEls[key].remove(); delete labelEls[key]; }
+            rebuildTile(key, false);
           }
           const gInfo = GOODS[harvestedType] || { emoji: '🌾', name: def.name };
           const hasSoilBonus = (fertBonus + goldSoilBonus) > 0;
@@ -11655,8 +11656,8 @@
           if (!isAuto && isVis) SFX.harvest();
           if (typeof bumpEventProgress === 'function') { bumpEventProgress('harvest_x2', 1); bumpEventProgress('fast_grow', 1); }
           const cropXpBase = Math.max(2, Math.round(2 + (def.reqLvl || 1) * 0.8));
-          let cropXp = isAuto ? Math.max(2, Math.round(cropXpBase * 0.65)) : cropXpBase;
-          if (wasTilled) cropXp = Math.max(cropXp + 1, Math.round(cropXp * 1.12));
+          let cropXp = isAuto ? Math.max(1, Math.round(cropXpBase * 0.35)) : cropXpBase;
+          if (wasTilled) cropXp = Math.max(cropXp + 1, Math.round(cropXp * 1.20));
           addXp(isCrit ? Math.round(cropXp * 1.5) : cropXp);
           save(); return true;
         }
@@ -11666,7 +11667,7 @@
             if (!isAuto && isVis) { SFX.err(); toast('🏚️ Амбар продукции заполнен! Продай товары в киоске или построй Амбар!'); }
             return false;
           }
-          if (!isAuto && !spendEnergy(2)) return false;
+          if (!isAuto && !spendEnergy(1)) return false;
           const isCrit = Math.random() < luckChance;
           tile.ready = 0;
           let coopXpMult = 1;
@@ -11694,7 +11695,7 @@
           }
           if (!isAuto && isVis) { SFX.playForTile(tile.type); SFX.coin(0.12); }
           const prodXpBase = Math.max(4, Math.round(4 + (def.reqLvl || 1) * 1.1));
-          let prodXp = isAuto ? Math.max(3, Math.round(prodXpBase * 0.65)) : prodXpBase;
+          let prodXp = isAuto ? Math.max(1, Math.round(prodXpBase * 0.35)) : prodXpBase;
           if (typeof coopXpMult !== 'undefined' && coopXpMult > 1) prodXp = Math.round(prodXp * coopXpMult);
           addXp(isCrit ? Math.round(prodXp * 1.5) : prodXp);
           save(); return true;
@@ -11873,10 +11874,10 @@
         } else {
           btn.classList.remove('hidden');
           if (tile.lvl < def.maxLvl) {
-            const cost = def.upg[tile.lvl + 1], can = S.gold >= cost && (!S.tutFullDone || S.energy >= 4);
+            const cost = def.upg[tile.lvl + 1], can = S.gold >= cost && (!S.tutFullDone || S.energy >= 3);
             btn.disabled = false;
             btn.className = `w-full cartoon-btn py-2 rounded-2xl font-black text-sm ${can ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-white text-outline' : 'bg-slate-200/80 text-slate-500'}`;
-            btn.innerHTML = `⬆️ Улучшить (${coinSpan(cost)} • 4⚡)`;
+            btn.innerHTML = `⬆️ Улучшить (${coinSpan(cost)} • 3⚡)`;
           } else {
             btn.disabled = true;
             btn.className = 'w-full glass-card py-2 rounded-2xl font-black text-xs bg-amber-200/80 text-amber-900';
@@ -12054,11 +12055,11 @@
         if (tile.lvl >= def.maxLvl) return;
         const cost = def.upg[tile.lvl + 1];
         if (S.gold < cost) { SFX.err(); toast(`Нужно ${cost}$!`); return; }
-        if (!spendEnergy(4)) return;
+        if (!spendEnergy(3)) return;
         S.gold -= cost; tile.lvl++; S.stats.upgrades++; S.daily.actions++;
         if (tile.lvl > S.stats.maxLvl) S.stats.maxLvl = tile.lvl;
         const [c, r] = activePopKey.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
-        rebuildTile(activePopKey, true); addXp(Math.min(38, 8 + tile.lvl * 4 + (def.reqLvl || 1))); SFX.upgrade();
+        rebuildTile(activePopKey, true); addXp(Math.min(24, 5 + tile.lvl * 3 + Math.floor((def.reqLvl || 1) * 0.6))); SFX.upgrade();
         spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 16);
         floatMsg(pos.x, 2.2, pos.z, `⭐ Ур. ${tile.lvl}!`, '#4ade80');
         closePopup(); save();
@@ -13586,9 +13587,9 @@
         const g = owned[Math.floor(Math.random() * owned.length)];
         const v = VISITORS[Math.floor(Math.random() * VISITORS.length)];
         const qty = Math.min(S.inv[g.id], Math.max(2, Math.min(5, Math.ceil(S.inv[g.id] * 0.5))));
-        const offer = Math.round(g.price * qty * 1.02);
-        const visXpCap = Math.max(30, Math.round(xpNeedFor(S.level || 1) * 0.14));
-        const xpOffer = Math.max(16, Math.min(visXpCap, Math.round(Math.min(offer * 1.15, 24 + Math.sqrt(offer) * 4.5))));
+        const offer = Math.round(g.price * qty * 1.05);
+        const visXpCap = Math.max(16, Math.round(xpNeedFor(S.level || 1) * 0.06));
+        const xpOffer = Math.max(6, Math.min(visXpCap, Math.round(6 + Math.sqrt(offer) * 1.4)));
         activeVisitor = { ...v, gid: g.id, qty, offer, xpOffer };
         document.getElementById('visitorAvatar').textContent = v.avatar;
         document.getElementById('visitorNamePill').textContent = `${v.name} у ворот!`;
@@ -13630,7 +13631,7 @@
         if (have < activeVisitor.qty) { SFX.err(); toast('Не хватает товара в амбаре!'); return; }
         S.inv[activeVisitor.gid] -= activeVisitor.qty;
         S.gold += activeVisitor.offer; S.stats.totalEarned += activeVisitor.offer; S.daily.earned += activeVisitor.offer;
-        const visXp = activeVisitor.xpOffer || Math.max(16, Math.min(Math.round(xpNeedFor(S.level || 1) * 0.14), Math.round(24 + Math.sqrt(activeVisitor.offer || 10) * 4.5)));
+        const visXp = activeVisitor.xpOffer || Math.max(6, Math.min(Math.round(xpNeedFor(S.level || 1) * 0.06), Math.round(6 + Math.sqrt(activeVisitor.offer || 10) * 1.4)));
         addXp(visXp); SFX.coin();
         toast(`🤝 Продано гостю (${activeVisitor.name}): +${activeVisitor.offer}$ и ⭐ +${visXp} XP!`);
         activeVisitor = null;
@@ -13713,37 +13714,37 @@
       const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
       const WHEEL_PRIZES = [
         { id: 'coins_sm',  emoji: '💰', short: 'Монеты',   color: '#f59e0b', weight: 24,
-          label: () => `+${120 + (S.level || 1) * 30}$`,
-          grant: () => { const a = 120 + (S.level || 1) * 30; S.gold += a; S.stats.totalEarned += a; S.daily.earned += a; return `+${a}$ в казну хутора!`; } },
-        { id: 'energy_sm', emoji: '⚡', short: '+25⚡',    color: '#0ea5e9', weight: 20,
-          label: () => '+25⚡ энергии',
-          grant: () => { S.energy = Math.min(maxEnergy() + 25, S.energy + 25); return '+25⚡ энергии для работ на ферме!'; } },
+          label: () => `+${45 + (S.level || 1) * 12}$`,
+          grant: () => { const a = 45 + (S.level || 1) * 12; S.gold += a; S.stats.totalEarned += a; S.daily.earned += a; return `+${a}$ в казну хутора!`; } },
+        { id: 'energy_sm', emoji: '⚡', short: '+20⚡',    color: '#0ea5e9', weight: 20,
+          label: () => '+20⚡ энергии',
+          grant: () => { S.energy = Math.min(maxEnergy() + 20, S.energy + 20); return '+20⚡ энергии для работ на ферме!'; } },
         { id: 'xp_boost',  emoji: '⭐', short: 'Опыт',     color: '#10b981', weight: 18,
-          label: () => `+${90 + (S.level || 1) * 25} XP`,
-          grant: () => { const x = 45 + (S.level || 1) * 14; addXp(x); return `+${x} XP к уровню фермера!`; } },
-        { id: 'crop_pack', emoji: '🧺', short: 'Урожай×6', color: '#84cc16', weight: 14,
-          label: () => '+6 шт. урожая',
+          label: () => `+${20 + (S.level || 1) * 6} XP`,
+          grant: () => { const x = 20 + (S.level || 1) * 6; addXp(x); return `+${x} XP к уровню фермера!`; } },
+        { id: 'crop_pack', emoji: '🧺', short: 'Урожай×4', color: '#84cc16', weight: 14,
+          label: () => '+4 шт. урожая',
           grant: () => {
             const unlocked = ITEMS.filter(it => it.cat === 'crops' && (it.reqLvl || 1) <= (S.level || 1));
             const pick = unlocked[Math.floor(Math.random() * unlocked.length)] || ITEMS.find(it => it.id === 'wheat');
-            const added = addGood(pick.id, 6);
-            return `${pick.emoji} ${pick.name} ×${added || 6} отправлены на склад!`;
+            const added = addGood(pick.id, 4);
+            return `${pick.emoji} ${pick.name} ×${added || 4} отправлены на склад!`;
           } },
         { id: 'coins_lg',  emoji: '💰', short: 'Куш!',     color: '#ea580c', weight: 10,
-          label: () => `+${350 + (S.level || 1) * 60}$`,
-          grant: () => { const a = 350 + (S.level || 1) * 60; S.gold += a; S.stats.totalEarned += a; S.daily.earned += a; return `Крупный куш: +${a}$!`; } },
-        { id: 'gems_sm',   emoji: '💎', short: '+3💎',     color: '#06b6d4', weight: 7,
-          label: () => '+3 💎 алмаза',
-          grant: () => { S.gems += 3; return '+3 💎 алмаза на счёт!'; } },
-        { id: 'energy_lg', emoji: '⚡', short: '+60⚡',    color: '#8b5cf6', weight: 5,
-          label: () => '+60⚡ энергии',
-          grant: () => { S.energy = Math.min(maxEnergy() + 60, S.energy + 60); return 'Мощный заряд: +60⚡ энергии!'; } },
+          label: () => `+${120 + (S.level || 1) * 25}$`,
+          grant: () => { const a = 120 + (S.level || 1) * 25; S.gold += a; S.stats.totalEarned += a; S.daily.earned += a; return `Крупный куш: +${a}$!`; } },
+        { id: 'gems_sm',   emoji: '💎', short: '+2💎',     color: '#06b6d4', weight: 7,
+          label: () => '+2 💎 алмаза',
+          grant: () => { S.gems += 2; return '+2 💎 алмаза на счёт!'; } },
+        { id: 'energy_lg', emoji: '⚡', short: '+45⚡',    color: '#8b5cf6', weight: 5,
+          label: () => '+45⚡ энергии',
+          grant: () => { S.energy = Math.min(maxEnergy() + 45, S.energy + 45); return 'Мощный заряд: +45⚡ энергии!'; } },
         { id: 'jackpot',   emoji: '👑', short: 'ДЖЕКПОТ',  color: '#e11d48', weight: 2,
-          label: () => `+10💎 и +${600 + (S.level || 1) * 100}$`,
+          label: () => `+5💎 и +${250 + (S.level || 1) * 45}$`,
           grant: () => {
-            const a = 600 + (S.level || 1) * 100;
-            S.gems += 10; S.gold += a; S.stats.totalEarned += a; S.daily.earned += a;
-            return `👑 ДЖЕКПОТ ХУТОРА: +10 💎 и +${a}$!`;
+            const a = 250 + (S.level || 1) * 45;
+            S.gems += 5; S.gold += a; S.stats.totalEarned += a; S.daily.earned += a;
+            return `👑 ДЖЕКПОТ ХУТОРА: +5 💎 и +${a}$!`;
           } }
       ];
 
@@ -14266,13 +14267,13 @@
         box.querySelectorAll('[data-sell1]').forEach(b => b.addEventListener('click', () => {
           const id = b.dataset.sell1, g = GOODS[id];
           if (!g || (S.inv[id] || 0) < 1) return;
-          const mult = (getActiveEvent().id === 'shop_bonus' ? 1.15 : 1) * incomeMult(S.activeField, false); const p1 = Math.round(g.price * mult); S.inv[id]--; S.gold += p1; S.stats.totalEarned += p1; S.daily.earned += p1; bumpEventProgress('shop_bonus', 1);
+          const mult = 0.90 * (getActiveEvent().id === 'shop_bonus' ? 1.15 : 1) * incomeMult(S.activeField, false); const p1 = Math.max(1, Math.round(g.price * mult)); S.inv[id]--; S.gold += p1; S.stats.totalEarned += p1; S.daily.earned += p1; bumpEventProgress('shop_bonus', 1);
           S.tutSoldKiosk = true; SFX.coin(); save(); renderBarnModal();
         }));
         box.querySelectorAll('[data-sellall]').forEach(b => b.addEventListener('click', () => {
           const id = b.dataset.sellall, g = GOODS[id], q = S.inv[id] || 0;
           if (!g || q < 1) return;
-          const mult = (getActiveEvent().id === 'shop_bonus' ? 1.15 : 1) * incomeMult(S.activeField, false); const earn = Math.round(g.price * q * mult); S.inv[id] = 0; S.gold += earn; S.stats.totalEarned += earn; S.daily.earned += earn; bumpEventProgress('shop_bonus', 1);
+          const mult = 0.90 * (getActiveEvent().id === 'shop_bonus' ? 1.15 : 1) * incomeMult(S.activeField, false); const earn = Math.max(1, Math.round(g.price * q * mult)); S.inv[id] = 0; S.gold += earn; S.stats.totalEarned += earn; S.daily.earned += earn; bumpEventProgress('shop_bonus', 1);
           S.tutSoldKiosk = true; SFX.coin(); toast(`🏪 Продано в киоске: ${g.emoji} ×${q} за +${earn}$`); save(); renderBarnModal();
         }));
       }
