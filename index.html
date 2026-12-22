@@ -3531,10 +3531,11 @@
       rimLight.position.set(-18, 14, -22);
       scene.add(rimLight);
 
-      // Shared warm evening point-light pool (4 lightweight lights snapped to nearest lanterns/buildings)
+      // Shared warm evening point-light pool (always visible=true to avoid shader rebinds; steady intensity, smooth position)
       const eveningPointLights = Array.from({ length: 4 }, () => {
         const pl = new THREE.PointLight(0xffb44c, 0, 12.5, 1.75);
-        pl.visible = false;
+        pl.visible = true;
+        pl.userData.tx = 0; pl.userData.ty = 2; pl.userData.tz = 0; pl.userData.active = false;
         scene.add(pl);
         return pl;
       });
@@ -3700,10 +3701,9 @@
           if (tm.nightHalos && tm.nightHalos.length) {
             for (let i = 0; i < tm.nightHalos.length; i++) {
               const h = tm.nightHalos[i];
-              const flick = 0.92 + 0.08 * Math.sin(tSec * 4.8 + h.seed);
               h.sprite.visible = glowAmt > 0.02;
-              h.sprite.material.opacity = glowAmt * h.maxOp * flick;
-              const sc = h.baseScale * (0.85 + 0.28 * glowAmt) * flick;
+              h.sprite.material.opacity = glowAmt * h.maxOp;
+              const sc = h.baseScale * (0.85 + 0.28 * glowAmt);
               h.sprite.scale.set(sc, sc, 1);
             }
           }
@@ -3729,28 +3729,35 @@
         }
         if (glowAmt <= 0.04) {
           for (let i = 0; i < eveningPointLights.length; i++) {
-            eveningPointLights[i].visible = false;
+            eveningPointLights[i].userData.active = false;
             eveningPointLights[i].intensity = 0;
           }
         } else {
           if (scanLights) {
-            lightCandidates.sort((u, v) => u.d2 - v.d2);
+            lightCandidates.sort((u, v) => (u.d2 - v.d2) || (u.x - v.x) || (u.z - v.z));
             for (let i = 0; i < eveningPointLights.length; i++) {
               const pl = eveningPointLights[i];
               const cand = lightCandidates[i];
               if (cand) {
-                pl.visible = true;
-                pl.position.set(cand.x, cand.y, cand.z);
+                const wasActive = pl.userData.active;
+                pl.userData.active = true;
+                pl.userData.tx = cand.x; pl.userData.ty = cand.y; pl.userData.tz = cand.z;
+                if (!wasActive || forceNow) pl.position.set(cand.x, cand.y, cand.z);
               } else {
-                pl.visible = false;
-                pl.intensity = 0;
+                pl.userData.active = false;
               }
             }
           }
+          const posLerp = forceNow ? 1 : Math.min(1, dt * 4.5);
           for (let i = 0; i < eveningPointLights.length; i++) {
             const pl = eveningPointLights[i];
-            if (pl.visible) {
-              pl.intensity = glowAmt * 1.25 * (0.97 + 0.03 * Math.sin(tSec * 2.2 + i * 1.7));
+            if (pl.userData.active) {
+              pl.position.x += (pl.userData.tx - pl.position.x) * posLerp;
+              pl.position.y += (pl.userData.ty - pl.position.y) * posLerp;
+              pl.position.z += (pl.userData.tz - pl.position.z) * posLerp;
+              pl.intensity += (glowAmt * 1.15 - pl.intensity) * posLerp;
+            } else {
+              pl.intensity += (0 - pl.intensity) * posLerp;
             }
           }
         }
