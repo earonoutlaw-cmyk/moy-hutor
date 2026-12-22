@@ -3459,8 +3459,8 @@
       // ============================================================
       const wrap = document.getElementById('canvasWrap');
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x7bc6f2);
-      scene.fog = new THREE.Fog(0xbfe6fb, 86, 200);
+      scene.background = new THREE.Color(0x6db9e8);
+      scene.fog = new THREE.Fog(0xb0ddf5, 86, 200);
 
       const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024) || window.innerWidth < 768;
       const isMobileInit = isMobileDevice();
@@ -3516,9 +3516,9 @@
       }
       updateCamera();
 
-      const hemiLight = new THREE.HemisphereLight(0xd4efff, 0x426830, 0.54);
+      const hemiLight = new THREE.HemisphereLight(0xc5e6fb, 0x3b5c2b, 0.42);
       scene.add(hemiLight);
-      const sun = new THREE.DirectionalLight(0xfff2cc, 0.84);
+      const sun = new THREE.DirectionalLight(0xffeec2, 0.66);
       sun.position.set(25, 22, 16); sun.castShadow = true;
       const shSz = 1024;
       sun.shadow.mapSize.width = shSz; sun.shadow.mapSize.height = shSz;
@@ -3527,7 +3527,7 @@
       sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd; sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
       sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.028; sun.shadow.radius = 3.5;
       scene.add(sun);
-      const rimLight = new THREE.DirectionalLight(0xd6f2ff, 0.22);
+      const rimLight = new THREE.DirectionalLight(0xc8e8fa, 0.14);
       rimLight.position.set(-18, 14, -22);
       scene.add(rimLight);
 
@@ -3556,10 +3556,10 @@
       // Atmospheric Day -> Golden Sunset -> Cozy Evening lighting presets
       const TOD_PRESETS = {
         day: {
-          sky: new THREE.Color(0x7bc6f2), fog: new THREE.Color(0xbfe6fb),
-          sunCol: new THREE.Color(0xfff2cc), sunInt: 0.84, sunPos: new THREE.Vector3(25, 22, 16),
-          hemiSky: new THREE.Color(0xd4efff), hemiGnd: new THREE.Color(0x426830), hemiInt: 0.54,
-          rimCol: new THREE.Color(0xd6f2ff), rimInt: 0.22,
+          sky: new THREE.Color(0x6db9e8), fog: new THREE.Color(0xb0ddf5),
+          sunCol: new THREE.Color(0xffeec2), sunInt: 0.66, sunPos: new THREE.Vector3(25, 22, 16),
+          hemiSky: new THREE.Color(0xc5e6fb), hemiGnd: new THREE.Color(0x3b5c2b), hemiInt: 0.42,
+          rimCol: new THREE.Color(0xc8e8fa), rimInt: 0.14,
           exposure: 1.0, nightAmt: 0.0
         },
         sunset: {
@@ -3669,8 +3669,8 @@
         renderer.toneMappingExposure += ((a.exposure + (b.exposure - a.exposure) * k) - renderer.toneMappingExposure) * blend;
         currentNightAmt += (targetNight - currentNightAmt) * blend;
         if (typeof TREE3D_ASSETS !== 'undefined') {
-          const leafEm = 0.36 * (1.0 - currentNightAmt * 0.88);
-          const coreEm = 0.26 * (1.0 - currentNightAmt * 0.88);
+          const leafEm = 0.20 * (1.0 - currentNightAmt * 0.88);
+          const coreEm = 0.14 * (1.0 - currentNightAmt * 0.88);
           for (let i = 0; i < TREE3D_ASSETS.oakLeafMats.length; i++) TREE3D_ASSETS.oakLeafMats[i].emissiveIntensity = leafEm;
           for (let i = 0; i < TREE3D_ASSETS.pineLeafMats.length; i++) TREE3D_ASSETS.pineLeafMats[i].emissiveIntensity = leafEm * 0.85;
           for (let i = 0; i < TREE3D_ASSETS.birchLeafMats.length; i++) TREE3D_ASSETS.birchLeafMats[i].emissiveIntensity = leafEm;
@@ -3727,24 +3727,31 @@
             });
           }
         }
-        if (scanLights && glowAmt > 0.04 && lightCandidates.length) {
-          lightCandidates.sort((u, v) => u.d2 - v.d2);
-          for (let i = 0; i < eveningPointLights.length; i++) {
-            const pl = eveningPointLights[i];
-            const cand = lightCandidates[i];
-            if (cand) {
-              pl.visible = true;
-              pl.position.set(cand.x, cand.y, cand.z);
-              pl.intensity = glowAmt * 1.35 * (0.94 + 0.06 * Math.sin(tSec * 4.1 + i * 1.7));
-            } else {
-              pl.visible = false;
-              pl.intensity = 0;
-            }
-          }
-        } else {
+        if (glowAmt <= 0.04) {
           for (let i = 0; i < eveningPointLights.length; i++) {
             eveningPointLights[i].visible = false;
             eveningPointLights[i].intensity = 0;
+          }
+        } else {
+          if (scanLights) {
+            lightCandidates.sort((u, v) => u.d2 - v.d2);
+            for (let i = 0; i < eveningPointLights.length; i++) {
+              const pl = eveningPointLights[i];
+              const cand = lightCandidates[i];
+              if (cand) {
+                pl.visible = true;
+                pl.position.set(cand.x, cand.y, cand.z);
+              } else {
+                pl.visible = false;
+                pl.intensity = 0;
+              }
+            }
+          }
+          for (let i = 0; i < eveningPointLights.length; i++) {
+            const pl = eveningPointLights[i];
+            if (pl.visible) {
+              pl.intensity = glowAmt * 1.25 * (0.97 + 0.03 * Math.sin(tSec * 2.2 + i * 1.7));
+            }
           }
         }
       }
