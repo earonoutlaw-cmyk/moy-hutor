@@ -1468,6 +1468,68 @@
     </div>
   </div>
 
+  <!-- INTERACTIVE FAIR PAVILION MODAL (LIVE STALL + SHELVES + HIT OF THE DAY) -->
+  <div id="fairModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
+    <div class="pop-in farm-popup rounded-[28px] w-full max-w-[450px] max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-[#fffaf0] border-2 border-[#d4a359] flex items-center justify-center text-2xl shadow-sm shrink-0">🎪</span>
+          <div class="min-w-0">
+            <h2 id="fairModalTitle" class="text-sm sm:text-base font-black text-[#3b1b06] leading-tight truncate">Ярмарочный павильон • Ур. 1</h2>
+            <div id="fairModalSub" class="text-[11px] font-extrabold text-amber-800 truncate">Полок: 2 • Наценка +15% • Продажа 1м 30с</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnFairManage" class="px-3 py-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-[11px] border-2 border-blue-200 shadow-[0_2px_0_#1d4ed8] cursor-pointer" title="Улучшить / Повернуть / Перенести / Продать">Меню</button>
+          <button id="btnCloseFair" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
+        <button id="btnFairUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      </div>
+      <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
+        <!-- Rotating Hit of the Day Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-rose-50 border-2 border-amber-400 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">🔥 Хит дня • +35%</span>
+            <span id="fairHitTimer" class="text-[11px] font-black text-amber-800 tabular-nums">Сменится через 20м</span>
+          </div>
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="fairHitEmoji" class="w-10 h-10 rounded-xl bg-white border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0 shadow-inner">🌾</span>
+              <div class="min-w-0">
+                <div id="fairHitName" class="text-sm font-black text-[#3b1b06] leading-tight truncate">Пшеница</div>
+                <div id="fairHitDesc" class="text-[11px] font-extrabold text-emerald-700 leading-snug">+35% к выручке и +25% к опыту с полки</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] font-extrabold text-[#78350f]/75">На складе</div>
+              <div id="fairHitHave" class="text-xs font-black text-[#3b1b06] tabular-nums">0 шт.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collect All Ready Revenue Button -->
+        <button id="btnFairCollectAll" class="hidden w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border-2 border-emerald-900/40 shadow-[0_3px_0_#14532d] cursor-pointer">💰 Забрать всю выручку</button>
+
+        <!-- Inline Barn Picker (shown when clicking an empty shelf) -->
+        <div id="fairPickerWrap" class="hidden rounded-2xl bg-[#fffdf8] border-2 border-amber-400 p-3 space-y-2 shadow-inner">
+          <div class="flex items-center justify-between gap-2">
+            <div id="fairPickerTitle" class="text-xs font-black text-[#3b1b06]">🧺 Выбери товар на полку</div>
+            <button id="btnFairPickerCancel" type="button" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-[#78350f] border border-amber-300 cursor-pointer">Отмена</button>
+          </div>
+          <div id="fairPickerList" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Trade Shelves List -->
+        <div id="fairShelvesList" class="space-y-2"></div>
+
+        <!-- Footer Info -->
+        <div id="fairInfoLine" class="rounded-xl bg-[#fdf3d7] border border-[#e5c994] px-3 py-2 text-[11px] font-extrabold text-[#6b3410] text-center">Пассивный бонус дохода фермы: +8%</div>
+      </div>
+    </div>
+  </div>
+
   <!-- INTERACTIVE PRODUCTION BUILDING MODAL (COOP, APIARY, COWBARN, BAKERY, CHEESE, MILL) -->
   <div id="prodModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-stone-950/55 backdrop-blur-sm">
     <div class="pop-in farm-popup rounded-[28px] w-full max-w-[430px] max-h-[88dvh] flex flex-col overflow-hidden">
@@ -2897,7 +2959,7 @@
         // --- NEW FARM INFRASTRUCTURE BUILDINGS ---
         { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 950,   reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,2600,6800,17500],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
         { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 1600,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,4200,10500,26000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
-        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 6200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,15000,38000,95000],   bonus: 0.12,      desc: 'Нарядный торговый павильон (2×2): повышает доход всей фермы на +12% за ур.' },
+        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 6200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,15000,38000,95000],   bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +15%→+40%, меняющийся Хит дня (+35%) и +8% к доходу фермы за ур.' },
         // --- NEW HIGH-LEVEL PRODUCTION (LVL 10-15) ---
         { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 10500, reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,24000,60000,145000],  cycleSec: 900,  reward: 275, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 275$).' },
         { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 13500, reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,31000,76000,185000],  cycleSec: 960,  reward: 340, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 16 мин (киоск 340$).' },
@@ -3072,6 +3134,8 @@
       if (!S.houseStyle) S.houseStyle = 'classic';
       if (!Array.isArray(S.ownedHouseStyles) || !S.ownedHouseStyles.length) S.ownedHouseStyles = ['classic'];
       if (typeof S.houseRestAt !== 'number') S.houseRestAt = 0;
+      if (!S.fair || typeof S.fair !== 'object') S.fair = { hitGood: null, hitUntil: 0, shelves: [] };
+      if (!Array.isArray(S.fair.shelves)) S.fair.shelves = [];
 
       const GOODS = {
         wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 8,   reqLvl: 1 },
@@ -3285,7 +3349,7 @@
           Object.values(S.fields[zid] || {}).forEach(t => {
             const d = ITEM_MAP[t.type];
             if (t.type === 'house') m += 0.08 * t.lvl;
-            if (t.type === 'market_hall') m += 0.12 * t.lvl;
+            if (t.type === 'market_hall') m += 0.08 * t.lvl;
             if (t.type === 'drone') m += 0.06 * t.lvl;
             if (forCrop && t.type === 'barn') m += 0.05 * t.lvl;
             if (d && d.decorBonus) m += d.decorBonus;
@@ -5410,7 +5474,130 @@
             ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
           });
         });
-        return { logs, plaster, stone, shingleOrange, shingleEmerald, win, door, redBarn, oakWood, straw, glassGrid, sailCloth, greenAwning, metalBand, cheeseWheel };
+        // 15) Realistic woven striped crimson-and-cream canvas awning (Fair Pavilion)
+        const fairCanopy = mk(256, (ctx, sz) => {
+          const stripes = 8, sw = sz / stripes;
+          for (let i = 0; i < stripes; i++) {
+            const x = i * sw;
+            const isRed = i % 2 === 0;
+            const gr = ctx.createLinearGradient(x, 0, x + sw, 0);
+            if (isRed) {
+              gr.addColorStop(0, '#991b1b'); gr.addColorStop(0.22, '#dc2626');
+              gr.addColorStop(0.78, '#b91c1c'); gr.addColorStop(1, '#7f1d1d');
+            } else {
+              gr.addColorStop(0, '#e7d5b0'); gr.addColorStop(0.22, '#fffbeb');
+              gr.addColorStop(0.78, '#fef3c7'); gr.addColorStop(1, '#d6c196');
+            }
+            ctx.fillStyle = gr;
+            ctx.fillRect(x, 0, sw + 1, sz);
+            // Stitched vertical seam line
+            ctx.strokeStyle = 'rgba(69, 26, 3, 0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(x + 1, 0); ctx.lineTo(x + 1, sz); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          // Subtle woven canvas fabric grain
+          for (let y = 0; y < sz; y += 4) {
+            ctx.fillStyle = (y % 8 === 0) ? 'rgba(255,255,255,0.06)' : 'rgba(40,20,5,0.05)';
+            ctx.fillRect(0, y, sz, 1.5);
+          }
+          // Sunlit top-to-bottom drape shading + gold-piped trim band
+          const shade = ctx.createLinearGradient(0, 0, 0, sz);
+          shade.addColorStop(0, 'rgba(255,255,255,0.14)');
+          shade.addColorStop(0.75, 'rgba(0,0,0,0.03)');
+          shade.addColorStop(1, 'rgba(45,18,4,0.28)');
+          ctx.fillStyle = shade; ctx.fillRect(0, 0, sz, sz);
+          ctx.fillStyle = '#eab308'; ctx.fillRect(0, sz - 14, sz, 5);
+          ctx.fillStyle = '#78350f'; ctx.fillRect(0, sz - 9, sz, 3);
+        });
+        // 16) Aged rustic oak timber planks with grain, knots & iron nails (Fair Pavilion)
+        const fairTimber = mk(256, (ctx, sz) => {
+          ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, 0, sz, sz);
+          const planks = 6, ph = sz / planks;
+          const tints = ['#9c6634', '#8b572a', '#a76f3b', '#7f4f24', '#966130', '#875428'];
+          for (let i = 0; i < planks; i++) {
+            const y = i * ph;
+            const g = ctx.createLinearGradient(0, y, 0, y + ph);
+            g.addColorStop(0, '#5c3415'); g.addColorStop(0.12, tints[i]);
+            g.addColorStop(0.55, '#b07843'); g.addColorStop(0.88, tints[i]); g.addColorStop(1, '#4a2810');
+            ctx.fillStyle = g; ctx.fillRect(0, y, sz, ph);
+            ctx.strokeStyle = 'rgba(58,28,10,0.26)'; ctx.lineWidth = 1.2;
+            for (let k = 0; k < 5; k++) {
+              ctx.beginPath(); ctx.moveTo(0, y + 6 + k * 7);
+              ctx.bezierCurveTo(sz*0.3, y + 4 + k*7 + (i%2?2:-2), sz*0.7, y + 8 + k*7, sz, y + 6 + k*7);
+              ctx.stroke();
+            }
+            // Iron nail heads
+            ctx.fillStyle = '#292524';
+            [16, sz - 16].forEach(nx => { ctx.beginPath(); ctx.arc(nx, y + ph * 0.5, 2.8, 0, Math.PI * 2); ctx.fill(); });
+          }
+        });
+        // 17) Sunlit market-square cobblestone paving (Fair Pavilion plaza)
+        const fairCobble = mk(256, (ctx, sz) => {
+          ctx.fillStyle = '#6c6359'; ctx.fillRect(0, 0, sz, sz);
+          const rows = 6, cols = 6, rw = sz / cols, rh = sz / rows;
+          const tones = ['#d6ccc2', '#c4b7a6', '#b8aa99', '#cfc4b4', '#a89b8c', '#dfd5c7'];
+          for (let r = 0; r < rows; r++) {
+            const ox = (r % 2) * (rw * 0.5);
+            for (let c = -1; c <= cols; c++) {
+              const x = c * rw + ox + 3, y = r * rh + 3, w = rw - 6, h = rh - 6;
+              const col = tones[(r * 7 + c * 3 + 12) % tones.length];
+              ctx.fillStyle = col;
+              ctx.beginPath(); ctx.roundRect(x, y, w, h, 7); ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,0.22)';
+              ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 6, h * 0.35, 4); ctx.fill();
+              ctx.strokeStyle = 'rgba(68,58,48,0.45)'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.roundRect(x, y, w, h, 7); ctx.stroke();
+            }
+          }
+        });
+        // 18) Painted agricultural machinery steel with panel seams, vents & safety stripe (Harvester)
+        const harvesterPaint = mk(256, (ctx, sz) => {
+          const gr = ctx.createLinearGradient(0, 0, 0, sz);
+          gr.addColorStop(0, '#dc2626'); gr.addColorStop(0.45, '#b91c1c'); gr.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = gr; ctx.fillRect(0, 0, sz, sz);
+          // Metallic highlight band
+          ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(0, 18, sz, 22);
+          // Panel seams & rivets
+          ctx.strokeStyle = 'rgba(40,10,10,0.55)'; ctx.lineWidth = 3;
+          ctx.strokeRect(8, 8, sz - 16, sz - 16);
+          ctx.beginPath(); ctx.moveTo(sz * 0.5, 8); ctx.lineTo(sz * 0.5, sz - 42); ctx.stroke();
+          // Cooling louver vents
+          ctx.fillStyle = '#291515';
+          for (let v = 0; v < 6; v++) {
+            ctx.fillRect(24, 52 + v * 16, 86, 7);
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(24, 59 + v * 16, 86, 2);
+            ctx.fillStyle = '#291515';
+          }
+          // Yellow-black diagonal hazard stripe along lower skirt
+          const sy = sz - 34;
+          ctx.fillStyle = '#facc15'; ctx.fillRect(0, sy, sz, 24);
+          ctx.fillStyle = '#1c1917';
+          for (let sx = -24; sx < sz + 24; sx += 28) {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy + 24); ctx.lineTo(sx + 12, sy);
+            ctx.lineTo(sx + 24, sy); ctx.lineTo(sx + 12, sy + 24);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = '#1c1917'; ctx.fillRect(0, sy - 3, sz, 3);
+          ctx.fillRect(0, sy + 24, sz, 4);
+        });
+        // 19) Tinted panoramic combine cab glass with sky reflection & rubber gasket
+        const harvesterGlass = mk(128, (ctx, sz) => {
+          const gr = ctx.createLinearGradient(0, 0, sz, sz);
+          gr.addColorStop(0, '#bae6fd'); gr.addColorStop(0.35, '#38bdf8');
+          gr.addColorStop(0.7, '#0369a1'); gr.addColorStop(1, '#0c4a6e');
+          ctx.fillStyle = gr; ctx.fillRect(0, 0, sz, sz);
+          ctx.fillStyle = 'rgba(255,255,255,0.38)';
+          ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(44, 0); ctx.lineTo(0, 56); ctx.lineTo(0, 26); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath(); ctx.moveTo(56, 0); ctx.lineTo(72, 0); ctx.lineTo(0, 92); ctx.lineTo(0, 74); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 10;
+          ctx.strokeRect(5, 5, sz - 10, sz - 10);
+        });
+        return { logs, plaster, stone, shingleOrange, shingleEmerald, win, door, redBarn, oakWood, straw, glassGrid, sailCloth, greenAwning, metalBand, cheeseWheel, fairCanopy, fairTimber, fairCobble, harvesterPaint, harvesterGlass };
       })();
 
       function buildMesh(type, lvl, watered = false, tileKey = null) {
@@ -7095,23 +7282,136 @@
               prod.position.set(0.70 + ox, 0.34, 0.76 + oz); inner.add(prod);
             });
           } else if (type === 'market_hall') {
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.12, 2.24), tmat(H_TEX.stone, 0xe7e5e4)));
-            pad.position.y = 0.06; pad.receiveShadow = true; inner.add(pad);
-            const wood = tmat(H_TEX.oakWood, 0xc89f72);
-            [[-0.92,-0.92],[0.92,-0.92],[-0.92,0.92],[0.92,0.92]].forEach(([px, pz]) => {
-              const p = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.42, 0.16), wood));
-              p.position.set(px, 0.78, pz); p.castShadow = true; inner.add(p);
+            // Realistic Village Fair Pavilion: cobblestone plaza, oak timber frame, sculpted produce crates,
+            // striped woven canvas roof with scalloped valance, warm hanging lanterns & festive bunting!
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.30, 0.13, 2.30), tmat(H_TEX.fairCobble, 0xffffff)));
+            pad.position.y = 0.065; pad.receiveShadow = true; inner.add(pad);
+            const curb = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.06, 2.36), tmat(H_TEX.stone, 0xd6d3d1));
+            curb.position.y = 0.03; curb.receiveShadow = true; inner.add(curb);
+
+            const timber = tmat(H_TEX.fairTimber, 0xffffff);
+            const darkOak = tmat(H_TEX.fairTimber, 0x9a6b42);
+            const ironM = tmat(H_TEX.metalBand, 0x44403c);
+            const brassM = smat(0xeab308);
+            const stoneBase = tmat(H_TEX.stone, 0xe7e5e4);
+
+            // 4 sturdy oak pillars with stone plinths & diagonal knee-braces
+            [[-0.94,-0.94],[0.94,-0.94],[-0.94,0.94],[0.94,0.94]].forEach(([px, pz]) => {
+              const plinth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.26), stoneBase));
+              plinth.position.set(px, 0.18, pz); inner.add(plinth);
+              const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.38, 0.15), timber));
+              post.position.set(px, 0.90, pz); post.castShadow = true; inner.add(post);
+              if (lvl >= 2) {
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.06, 0.19), brassM);
+                cap.position.set(px, 1.56, pz); inner.add(cap);
+              }
+              // Diagonal timber knee-brace toward center
+              const br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.07), darkOak);
+              br.position.set(px * 0.82, 1.40, pz * 0.94);
+              br.rotation.z = px < 0 ? -0.68 : 0.68;
+              inner.add(br);
             });
-            const counter = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.44, 0.52), tmat(H_TEX.oakWood, 0xdfb98a)));
-            counter.position.set(0, 0.34, 0.52); counter.castShadow = true; inner.add(counter);
-            [-0.5, 0, 0.5].forEach((cx, ci) => {
-              const cr = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.34), smat(ci===0?0xef4444:(ci===1?0xfacc15:0x22c55e)));
-              cr.position.set(cx, 0.64, 0.52); inner.add(cr);
+            // Top fascia timber beams around all 4 sides
+            [[0,1.56,-0.94,2.04,0.12,0.12],[0,1.56,0.94,2.04,0.12,0.12],[-0.94,1.56,0,0.12,0.12,2.04],[0.94,1.56,0,0.12,0.12,2.04]].forEach(([bx,by,bz,bw,bh,bd]) => {
+              const beam = addOutline(new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), darkOak));
+              beam.position.set(bx, by, bz); inner.add(beam);
             });
-            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.62, 0.78, 4), tmat(H_TEX.greenAwning, 0xffffff)));
-            roof.rotation.y = Math.PI / 4; roof.position.y = 1.84; roof.castShadow = true; inner.add(roof);
-            const flag = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 4), smat(0xef4444));
-            flag.position.set(0, 2.34, 0); inner.add(flag);
+
+            // Rear rustic timber half-wall + display shelf with jars & grain sacks
+            const backWall = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.72, 0.12), timber));
+            backWall.position.set(0, 0.48, -0.92); backWall.castShadow = true; inner.add(backWall);
+            const backShelf = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.07, 0.24), darkOak));
+            backShelf.position.set(0, 0.92, -0.82); inner.add(backShelf);
+            // Honey & jam jars on rear shelf
+            [[-0.56, 0xf59e0b, 0xef4444], [-0.28, 0xe11d48, 0xfef3c7], [0.0, 0xfacc15, 0x16a34a], [0.28, 0xf97316, 0xfef3c7], [0.56, 0x84cc16, 0xdc2626]].forEach(([jx, jc, lidC]) => {
+              const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.15, 8), smat(jc));
+              jar.position.set(jx, 1.03, -0.81); inner.add(jar);
+              const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.035, 8), smat(lidC));
+              lid.position.set(jx, 1.11, -0.81); inner.add(lid);
+            });
+
+            // Detailed front timber counter with overhanging serving ledge & apron slats
+            const counter = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.48, 0.56), timber));
+            counter.position.set(0, 0.37, 0.50); counter.castShadow = true; counter.receiveShadow = true; inner.add(counter);
+            const counterTop = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 0.68), darkOak));
+            counterTop.position.set(0, 0.63, 0.50); counterTop.castShadow = true; inner.add(counterTop);
+
+            // 3 Slatted wooden crates with realistic sculpted farm produce!
+            const crateM = tmat(H_TEX.oakWood, 0xc8955e);
+            [-0.56, 0, 0.56].forEach((cx, ci) => {
+              const cr = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.40), crateM));
+              cr.position.set(cx, 0.74, 0.50); cr.castShadow = true; inner.add(cr);
+              if (ci === 0) {
+                // Left crate: red & golden apples with tiny green leaves
+                [[-0.12,0.84,0.44,0xdc2626],[0.02,0.85,0.42,0xef4444],[0.13,0.84,0.46,0xf59e0b],[-0.06,0.84,0.56,0xb91c1c],[0.09,0.84,0.56,0xdc2626],[0,0.90,0.50,0xef4444]].forEach(([ax,ay,az,ac]) => {
+                  const ap = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), smat(ac));
+                  ap.position.set(cx + ax, ay, az); inner.add(ap);
+                });
+                const lf = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.02, 0.04), smat(0x22c55e));
+                lf.position.set(cx + 0.03, 0.96, 0.50); inner.add(lf);
+              } else if (ci === 1) {
+                // Center crate: golden Swiss cheese wheel + crusty bread loaf + honey jar
+                const ch = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.09, 12), tmat(H_TEX.cheeseWheel, 0xffffff)));
+                ch.position.set(cx - 0.08, 0.86, 0.49); inner.add(ch);
+                const bread = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), smat(0xd97706)));
+                bread.scale.set(1.25, 0.65, 0.85); bread.position.set(cx + 0.10, 0.86, 0.53); inner.add(bread);
+              } else {
+                // Right crate: plump pumpkins & leafy carrots
+                [[-0.09, 0.86, 0.48, 0.085], [0.09, 0.85, 0.52, 0.075]].forEach(([px, py, pz, pr]) => {
+                  const pk = addOutline(new THREE.Mesh(new THREE.SphereGeometry(pr, 9, 7), smat(0xf97316)));
+                  pk.scale.set(1.12, 0.82, 1.12); pk.position.set(cx + px, py, pz); inner.add(pk);
+                  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.05, 5), smat(0x15803d));
+                  st.position.set(cx + px, py + pr * 0.85, pz); inner.add(st);
+                });
+              }
+            });
+
+            // Burlap grain sack & wooden barrel beside the counter for cozy realism
+            const sack = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.20, 9, 7), tmat(H_TEX.straw, 0xe7d3a7)));
+            sack.scale.set(0.95, 1.18, 0.85); sack.position.set(-0.68, 0.34, -0.25); sack.castShadow = true; inner.add(sack);
+            if (lvl >= 2) {
+              const barl = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.42, 10), darkOak));
+              barl.position.set(0.70, 0.34, -0.28); barl.castShadow = true; inner.add(barl);
+              const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.05, 10), ironM);
+              hoop.position.set(0.70, 0.34, -0.28); inner.add(hoop);
+            }
+
+            // Festive bunting pennants along the front beam
+            const buntingCols = [0xef4444, 0xfacc15, 0x22c55e, 0xf97316, 0xef4444, 0xfacc15, 0x22c55e];
+            buntingCols.forEach((bc, bi) => {
+              const bx = -0.72 + bi * 0.24;
+              const pen = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.15, 3), smat(bc));
+              pen.rotation.x = Math.PI;
+              pen.position.set(bx, 1.44, 0.96);
+              inner.add(pen);
+            });
+
+            // 2 warm glowing hanging lanterns on front pillars
+            [-0.94, 0.94].forEach(lx => {
+              const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.22), ironM);
+              lArm.position.set(lx, 1.46, 1.04); inner.add(lArm);
+              const lTop = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.07, 6), ironM);
+              lTop.position.set(lx, 1.39, 1.12); inner.add(lTop);
+              const lGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.11, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+              lGlow.position.set(lx, 1.31, 1.12); inner.add(lGlow);
+            });
+
+            // Realistic woven striped canvas pavilion tent roof + scalloped overhang valance
+            const canopyMat = tmat(H_TEX.fairCanopy, 0xffffff);
+            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.74, 0.88, 4), canopyMat));
+            roof.rotation.y = Math.PI / 4; roof.position.y = 2.02; roof.castShadow = true; inner.add(roof);
+            // Overhanging canvas valance skirt on all 4 eaves
+            [[0,1.56,1.16,2.34,0.16,0.05],[0,1.56,-1.16,2.34,0.16,0.05],[1.16,1.56,0,0.05,0.16,2.34],[-1.16,1.56,0,0.05,0.16,2.34]].forEach(([vx,vy,vz,vw,vh,vd]) => {
+              const val = new THREE.Mesh(new THREE.BoxGeometry(vw, vh, vd), canopyMat);
+              val.position.set(vx, vy, vz); inner.add(val);
+            });
+            // Roof finial pole, golden orb & fluttering pennant flag
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.44, 8), darkOak);
+            pole.position.set(0, 2.58, 0); inner.add(pole);
+            const orb = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), brassM));
+            orb.position.set(0, 2.50, 0); inner.add(orb);
+            const flag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.03), smat(lvl >= 4 ? 0xfacc15 : 0xdc2626)));
+            flag.position.set(0.20, 2.72, 0); inner.add(flag);
           } else if (type === 'sheepfold') {
             const yard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.24), smat(0x84cc16)));
             yard.position.y = 0.04; yard.receiveShadow = true; inner.add(yard);
@@ -7245,9 +7545,117 @@
             inner.add(vane);
             meta.spinY = vane;
           } else if (type === 'harvester') {
-            const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.85, 1.1), smat(0xef4444))); body.position.set(0, 0.72, -0.1); inner.add(body);
-            const cab = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.65, 0.72), smat(0x7dd3fc))); cab.position.set(-0.2, 1.42, -0.1); inner.add(cab);
-            const reel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.3, 8), smat(0xfacc15))); reel.rotation.z = Math.PI/2; reel.position.set(0, 0.52, 0.68); inner.add(reel);
+            // Realistic Agricultural Combine Harvester: heavy tractor tires, painted steel body with vents & hazard stripe,
+            // open golden grain hopper, panoramic tinted cab with headlights & amber beacon, auger pipe & rotating multi-bar tine reel!
+            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 1.88), tmat(H_TEX.stone, 0xd6d3d1)));
+            pad.position.y = 0.04; pad.receiveShadow = true; inner.add(pad);
+
+            const redSteel = tmat(H_TEX.harvesterPaint, 0xffffff);
+            const darkSteel = tmat(H_TEX.metalBand, 0x3f3f46);
+            const cabGlass = tmat(H_TEX.harvesterGlass, 0xffffff);
+            const tireRubber = smat(0x1c1917);
+            const yellowRim = smat(0xeab308);
+            const chromeM = smat(0xd4d4d8);
+
+            // Heavy steel undercarriage chassis
+            const chassis = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 1.24), darkSteel));
+            chassis.position.set(0, 0.34, -0.16); chassis.castShadow = true; inner.add(chassis);
+
+            // 4 Realistic Tractor Wheels (2 large front drive wheels + 2 rear steering wheels)
+            const addWheel = (wx, wy, wz, rad, w) => {
+              const wg = new THREE.Group();
+              wg.position.set(wx, wy, wz);
+              const tire = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, w, 14), tireRubber));
+              tire.rotation.z = Math.PI / 2; tire.castShadow = true; wg.add(tire);
+              const rim = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.56, rad * 0.56, w + 0.02, 10), yellowRim);
+              rim.rotation.z = Math.PI / 2; wg.add(rim);
+              const hub = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.22, rad * 0.22, w + 0.05, 8), darkSteel);
+              hub.rotation.z = Math.PI / 2; wg.add(hub);
+              inner.add(wg);
+            };
+            addWheel(-0.56, 0.38,  0.14, 0.32, 0.22);
+            addWheel( 0.56, 0.38,  0.14, 0.32, 0.22);
+            addWheel(-0.52, 0.28, -0.56, 0.22, 0.18);
+            addWheel( 0.52, 0.28, -0.56, 0.22, 0.18);
+
+            // Main combine body + sloped rear engine bay
+            const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.62, 1.26), redSteel));
+            body.position.set(0, 0.72, -0.18); body.castShadow = true; inner.add(body);
+            // Dark rear radiator grille
+            const grille = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.38, 0.05), darkSteel);
+            grille.position.set(0, 0.72, -0.82); inner.add(grille);
+
+            // Open grain hopper on top filled with golden harvested wheat
+            const hopper = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.28, 0.64), redSteel));
+            hopper.position.set(0, 1.15, -0.44); hopper.castShadow = true; inner.add(hopper);
+            const grainMound = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 7), tmat(H_TEX.straw, 0xfde047));
+            grainMound.scale.set(1.05, 0.42, 0.72);
+            grainMound.position.set(0, 1.28, -0.44); inner.add(grainMound);
+
+            // Vertical exhaust stack + bent chrome muffler tip
+            const exhaust = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.62, 8), darkSteel));
+            exhaust.position.set(0.42, 1.32, -0.68); inner.add(exhaust);
+            const exTip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.16, 8), chromeM);
+            exTip.position.set(0.45, 1.64, -0.71); exTip.rotation.z = -0.45; inner.add(exTip);
+
+            // Side grain unloading auger pipe
+            const auger = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.96, 8), chromeM));
+            auger.position.set(-0.62, 1.26, -0.36); auger.rotation.z = 1.05; auger.rotation.y = 0.25; inner.add(auger);
+            const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.16, 8), darkSteel);
+            spout.position.set(-1.02, 1.44, -0.25); inner.add(spout);
+
+            // Panoramic tinted operator cab at front-top
+            const cab = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.56, 0.58), cabGlass));
+            cab.position.set(0, 1.28, 0.16); cab.castShadow = true; inner.add(cab);
+            const cabRoof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.09, 0.68), smat(0xf8fafc)));
+            cabRoof.position.set(0, 1.59, 0.16); cabRoof.castShadow = true; inner.add(cabRoof);
+            // 2 glowing warm headlights on the cab visor + amber safety beacon on roof
+            [-0.26, 0.26].forEach(hx => {
+              const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.05), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+              hl.position.set(hx, 1.58, 0.51); inner.add(hl);
+            });
+            const beaconBase = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.05, 8), darkSteel);
+            beaconBase.position.set(0, 1.66, 0.16); inner.add(beaconBase);
+            const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.09, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+            beacon.position.set(0, 1.72, 0.16); inner.add(beacon);
+
+            // Angled feeder throat + wide steel harvesting header trough
+            const throat = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.30, 0.48), darkSteel));
+            throat.position.set(0, 0.54, 0.50); throat.rotation.x = 0.28; inner.add(throat);
+            const headerBack = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.32, 0.24), redSteel));
+            headerBack.position.set(0, 0.36, 0.72); headerBack.castShadow = true; inner.add(headerBack);
+            const headerFloor = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.07, 0.42), darkSteel));
+            headerFloor.position.set(0, 0.22, 0.84); inner.add(headerFloor);
+            // Side crop dividers (yellow pointed guards)
+            [-0.81, 0.81].forEach(dx => {
+              const div = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.28, 0.56), yellowRim));
+              div.position.set(dx, 0.34, 0.88); inner.add(div);
+            });
+
+            // Rotating multi-bar yellow harvesting reel (oriented so meta.rotor.rotation.z rolls forward cleanly!)
+            const reelMount = new THREE.Group();
+            reelMount.position.set(0, 0.50, 0.90);
+            reelMount.rotation.y = Math.PI / 2;
+            const reel = new THREE.Group();
+            const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.54, 8), darkSteel);
+            axle.rotation.x = Math.PI / 2; reel.add(axle);
+            for (let b = 0; b < 6; b++) {
+              const ang = (b / 6) * Math.PI * 2;
+              const ry = Math.sin(ang) * 0.22, rx = Math.cos(ang) * 0.22;
+              const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.50, 6), yellowRim);
+              bar.rotation.x = Math.PI / 2;
+              bar.position.set(rx, ry, 0);
+              reel.add(bar);
+              // Radial spokes at both ends and center
+              [-0.64, 0, 0.64].forEach(sz => {
+                const sp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.028, 0.028), yellowRim);
+                sp.position.set(rx * 0.5, ry * 0.5, sz);
+                sp.rotation.z = ang;
+                reel.add(sp);
+              });
+            }
+            reelMount.add(reel);
+            inner.add(reelMount);
             meta.rotor = reel;
           } else if (type === 'drone') {
             const pad = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.92, 0.16, 12), smat(0x38bdf8))); pad.position.y = 0.28; inner.add(pad);
@@ -9354,7 +9762,7 @@
       document.getElementById('tabDecor').addEventListener('click', () => { activeBuildCat = 'decor'; SFX.ui(); renderBuildChoices(); });
       function closeBuildPopup() { activeBuildHit = null; document.getElementById('buildPopup').classList.add('hidden'); }
       function closePopup() { activePopKey = null; document.getElementById('upgradePopup').classList.add('hidden'); }
-      function closeAllPopups() { closePopup(); closeBuildPopup(); if (typeof closeQuickSeedTray === 'function') closeQuickSeedTray(); }
+      function closeAllPopups() { closePopup(); closeBuildPopup(); if (typeof closeQuickSeedTray === 'function') closeQuickSeedTray(); if (typeof closeFairModal === 'function') { const fm = document.getElementById('fairModal'); if (fm && !fm.classList.contains('hidden')) closeFairModal(); } }
 
       // --- QUICK FARM DOCK (HAY DAY STYLE: DRAG BASKET / SEED STRAIGHT ONTO FIELD + SWEEP) ---
       let quickToolMode = null; // null | 'harvest' | 'plant'
@@ -9411,6 +9819,7 @@
         const def = ITEM_MAP[tile.type];
         if (((def && def.cycleSec) || BLDG_PRODUCT[tile.type]) && (tile.ready || 0) > 0) return true;
         if (tile.type === 'cellar' && hasReadyCellarCasks()) return true;
+        if (tile.type === 'market_hall' && typeof hasReadyFairShelves === 'function' && hasReadyFairShelves()) return true;
         return false;
       }
 
@@ -9538,6 +9947,15 @@
         if (!isTileHarvestable(tile)) return false;
         if (tile.type === 'cellar') {
           const cnt = claimReadyCellarCasks(deferSave);
+          if (cnt > 0) {
+            updateLabels();
+            if (!deferSave) updateQuickFarmDock();
+            return true;
+          }
+          return false;
+        }
+        if (tile.type === 'market_hall' && typeof claimReadyFairShelves === 'function') {
+          const cnt = claimReadyFairShelves(deferSave, key);
           if (cnt > 0) {
             updateLabels();
             if (!deferSave) updateQuickFarmDock();
@@ -10805,6 +11223,389 @@
         closeProdModal();
         if (k && curTiles()[k]) openUpgradePopup(k, sx, sy);
       });
+      // ============================================================
+      // FAIR PAVILION (LIVE STALL + LEVEL SHELVES + HIT OF THE DAY)
+      // ============================================================
+      const FAIR_HIT_INTERVAL_MS = 20 * 60 * 1000;
+      const FAIR_LEVEL_CFG = {
+        1: { slots: 2, bonusPct: 15, sellSec: 90, maxQty: 4 },
+        2: { slots: 3, bonusPct: 22, sellSec: 75, maxQty: 6 },
+        3: { slots: 4, bonusPct: 30, sellSec: 60, maxQty: 8 },
+        4: { slots: 5, bonusPct: 40, sellSec: 45, maxQty: 10 }
+      };
+      let activeFairKey = null, activeFairSx = 0, activeFairSy = 0;
+      let activeFairPickSlot = null;
+      let fairModalTickTimer = null;
+
+      function getFairTile() {
+        if (activeFairKey && curTiles()[activeFairKey] && curTiles()[activeFairKey].type === 'market_hall') {
+          return curTiles()[activeFairKey];
+        }
+        for (const fid of (S.zones || [S.activeField])) {
+          const ts = S.fields[fid] || {};
+          for (const k in ts) {
+            if (ts[k] && ts[k].type === 'market_hall') return ts[k];
+          }
+        }
+        return null;
+      }
+      function getFairCfg(lvl) {
+        const l = Math.max(1, Math.min(4, lvl || 1));
+        return FAIR_LEVEL_CFG[l];
+      }
+      function ensureFairState() {
+        if (!S.fair || typeof S.fair !== 'object') S.fair = { hitGood: null, hitUntil: 0, shelves: [] };
+        if (!Array.isArray(S.fair.shelves)) S.fair.shelves = [];
+        const now = Date.now();
+        if (!S.fair.hitGood || !GOODS[S.fair.hitGood] || now >= (S.fair.hitUntil || 0)) {
+          const unlocked = Object.values(GOODS).filter(g => (g.reqLvl || 1) <= Math.max(1, S.level || 1));
+          const pool = unlocked.length > 1 ? unlocked.filter(g => g.id !== S.fair.hitGood) : unlocked;
+          const pick = pool[Math.floor(Math.random() * pool.length)] || GOODS.wheat;
+          S.fair.hitGood = pick.id;
+          S.fair.hitUntil = now + FAIR_HIT_INTERVAL_MS;
+        }
+        return S.fair;
+      }
+      function getFairShelfStatus(slot) {
+        if (!slot || !slot.gid) return { state: 'empty', remSec: 0, pct: 0 };
+        const now = Date.now();
+        const durMs = Math.max(1000, (slot.durationSec || 60) * 1000);
+        const elapsed = Math.max(0, now - (slot.startedAt || 0));
+        if (elapsed >= durMs) return { state: 'ready', remSec: 0, pct: 100 };
+        const remSec = Math.max(1, Math.ceil((durMs - elapsed) / 1000));
+        const pct = Math.min(99, Math.max(4, Math.round((elapsed / durMs) * 100)));
+        return { state: 'selling', remSec, pct };
+      }
+      function hasReadyFairShelves() {
+        const fair = ensureFairState();
+        const tile = getFairTile();
+        const slots = getFairCfg(tile ? tile.lvl : 1).slots;
+        for (let i = 0; i < slots; i++) {
+          if (getFairShelfStatus(fair.shelves[i]).state === 'ready') return true;
+        }
+        return false;
+      }
+      function calcFairOffer(gid, qty, lvl) {
+        const g = GOODS[gid];
+        if (!g || qty <= 0) return { payout: 0, xp: 0, isHit: false };
+        const fair = ensureFairState();
+        const cfg = getFairCfg(lvl);
+        const isHit = fair.hitGood === gid;
+        const mult = (1 + cfg.bonusPct / 100) * (isHit ? 1.35 : 1);
+        const payout = Math.max(1, Math.round(g.price * qty * mult));
+        const xp = Math.max(2, Math.round(qty * (2 + (g.reqLvl || 1) * 0.55) * (isHit ? 1.25 : 1)));
+        return { payout, xp, isHit };
+      }
+      function stockFairShelf(slotIdx, gid, qty) {
+        const fair = ensureFairState();
+        const tile = getFairTile();
+        const lvl = tile ? (tile.lvl || 1) : 1;
+        const cfg = getFairCfg(lvl);
+        if (slotIdx < 0 || slotIdx >= cfg.slots) return false;
+        if (fair.shelves[slotIdx]) return false;
+        const have = S.inv[gid] || 0;
+        const useQty = Math.min(have, Math.max(1, Math.min(qty, cfg.maxQty)));
+        if (useQty <= 0 || !GOODS[gid]) { SFX.err(); toast('Недостаточно товара на складе!'); return false; }
+        const offer = calcFairOffer(gid, useQty, lvl);
+        S.inv[gid] = Math.max(0, have - useQty);
+        fair.shelves[slotIdx] = {
+          gid,
+          qty: useQty,
+          startedAt: Date.now(),
+          durationSec: cfg.sellSec,
+          payout: offer.payout,
+          xp: offer.xp,
+          isHit: offer.isHit
+        };
+        activeFairPickSlot = null;
+        S.daily.actions++;
+        SFX.plant();
+        toast(`🎪 Выставлено: ${GOODS[gid].emoji} ${GOODS[gid].name} ×${useQty}${offer.isHit ? ' (🔥 Хит дня!)' : ''}`);
+        save();
+        updateLabels();
+        if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
+        renderFairModal(true);
+        return true;
+      }
+      function claimFairShelf(slotIdx, deferSave = false, keyOverride = null) {
+        const fair = ensureFairState();
+        const slot = fair.shelves[slotIdx];
+        if (!slot || getFairShelfStatus(slot).state !== 'ready') return false;
+        const pay = slot.payout || 1;
+        const xp = slot.xp || 2;
+        const g = GOODS[slot.gid];
+        fair.shelves[slotIdx] = null;
+        S.gold += pay;
+        S.stats.totalEarned += pay;
+        S.daily.earned += pay;
+        S.daily.actions++;
+        addXp(xp);
+        SFX.coin();
+        const k = keyOverride || activeFairKey;
+        if (k && curTiles()[k]) {
+          const [c, r] = k.split(',').map(Number);
+          const pos = tileCenterWorld(c, r, tileSizeOf('market_hall'));
+          spawnBurst(pos.x, 1.5, pos.z, 0xfde047, 10);
+          floatMsg(pos.x, 2.0, pos.z, `+${pay} 🪙`, '#fde047');
+        }
+        toast(`🎪 Продано: ${g ? g.emoji + ' ' + g.name : 'Товар'} (+${pay} 🪙 • +${xp} XP)`);
+        if (!deferSave) save();
+        else updateHUD();
+        updateLabels();
+        if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
+        renderFairModal(true);
+        return true;
+      }
+      function claimReadyFairShelves(deferSave = false, keyOverride = null) {
+        const fair = ensureFairState();
+        const tile = getFairTile();
+        const slots = getFairCfg(tile ? tile.lvl : 1).slots;
+        let claimed = 0, totalPay = 0, totalXp = 0;
+        for (let i = 0; i < slots; i++) {
+          const slot = fair.shelves[i];
+          if (slot && getFairShelfStatus(slot).state === 'ready') {
+            totalPay += (slot.payout || 1);
+            totalXp += (slot.xp || 2);
+            fair.shelves[i] = null;
+            claimed++;
+          }
+        }
+        if (claimed > 0) {
+          S.gold += totalPay;
+          S.stats.totalEarned += totalPay;
+          S.daily.earned += totalPay;
+          S.daily.actions++;
+          addXp(totalXp);
+          SFX.fanfare();
+          const k = keyOverride || activeFairKey;
+          if (k && curTiles()[k]) {
+            const [c, r] = k.split(',').map(Number);
+            const pos = tileCenterWorld(c, r, tileSizeOf('market_hall'));
+            spawnBurst(pos.x, 1.6, pos.z, 0xfde047, 14);
+            floatMsg(pos.x, 2.1, pos.z, `+${totalPay} 🪙`, '#fde047');
+          }
+          toast(`🎪 Выручка с ярмарки (${claimed} пол.): +${totalPay} 🪙 • +${totalXp} XP`);
+          if (!deferSave) save();
+          else updateHUD();
+          updateLabels();
+          if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
+          const fm = document.getElementById('fairModal');
+          if (fm && !fm.classList.contains('hidden')) renderFairModal(true);
+        }
+        return claimed;
+      }
+      function closeFairModal() {
+        document.getElementById('fairModal').classList.add('hidden');
+        activeFairKey = null;
+        activeFairPickSlot = null;
+        if (fairModalTickTimer) { clearInterval(fairModalTickTimer); fairModalTickTimer = null; }
+      }
+      function renderFairPicker(lvl) {
+        const wrap = document.getElementById('fairPickerWrap');
+        const list = document.getElementById('fairPickerList');
+        const title = document.getElementById('fairPickerTitle');
+        if (!wrap || !list) return;
+        if (activeFairPickSlot === null) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        const fair = ensureFairState();
+        const cfg = getFairCfg(lvl);
+        wrap.classList.remove('hidden');
+        if (title) title.textContent = `🧺 Полка №${activeFairPickSlot + 1} — выбери товар (макс. ${cfg.maxQty} шт.)`;
+        const owned = Object.entries(S.inv || {})
+          .filter(([gid, q]) => q > 0 && GOODS[gid])
+          .sort((a, b) => {
+            const ah = a[0] === fair.hitGood ? 1 : 0;
+            const bh = b[0] === fair.hitGood ? 1 : 0;
+            if (ah !== bh) return bh - ah;
+            return (GOODS[b[0]].price * b[1]) - (GOODS[a[0]].price * a[1]);
+          });
+        list.innerHTML = '';
+        if (!owned.length) {
+          list.innerHTML = `<div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-3 text-center text-[11px] font-extrabold text-[#78350f]/80">Склад пуст — собери урожай или продукцию цехов, чтобы выставить их на прилавок!</div>`;
+          return;
+        }
+        owned.forEach(([gid, have]) => {
+          const g = GOODS[gid];
+          const isHit = gid === fair.hitGood;
+          const maxLot = Math.min(have, cfg.maxQty);
+          const off1 = calcFairOffer(gid, 1, lvl);
+          const offMax = calcFairOffer(gid, maxLot, lvl);
+          const row = document.createElement('div');
+          row.className = `rounded-xl p-2 border-2 flex items-center justify-between gap-2 ${isHit ? 'bg-gradient-to-r from-amber-100/90 to-rose-50 border-amber-400' : 'bg-[#fffaf0] border-[#e5c994]'}`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-white border border-amber-300 flex items-center justify-center text-lg shrink-0">${g.emoji}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-black text-[#3b1b06] leading-tight truncate flex items-center gap-1">
+                  <span>${g.name}</span>
+                  ${isHit ? '<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black">🔥 ХИТ</span>' : ''}
+                </div>
+                <div class="text-[10px] font-extrabold text-[#78350f]/75">В наличии: ${have} шт.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-qty="1" class="cartoon-btn px-2 py-1 rounded-xl bg-amber-200 hover:bg-amber-300 text-[#3b1b06] border border-amber-500 text-[10px] font-black cursor-pointer">×1 (${off1.payout}$)</button>
+              ${maxLot > 1 ? `<button type="button" data-qty="${maxLot}" class="cartoon-btn px-2 py-1 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border border-emerald-800/40 text-[10px] font-black cursor-pointer">×${maxLot} (${offMax.payout}$)</button>` : ''}
+            </div>`;
+          row.querySelectorAll('button[data-qty]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              stockFairShelf(activeFairPickSlot, gid, Number(btn.dataset.qty));
+            });
+          });
+          list.appendChild(row);
+        });
+      }
+      function renderFairModal(refreshPicker = false) {
+        const tile = getFairTile();
+        if (!tile) { closeFairModal(); return; }
+        const fair = ensureFairState();
+        const lvl = tile.lvl || 1;
+        const cfg = getFairCfg(lvl);
+        const def = ITEM_MAP.market_hall;
+        const now = Date.now();
+
+        document.getElementById('fairModalTitle').textContent = `${def.name} • Ур. ${lvl}`;
+        document.getElementById('fairModalSub').textContent = `Полок: ${cfg.slots} • Наценка +${cfg.bonusPct}% • Продажа ${fmtGrowTime(cfg.sellSec)}`;
+        syncModalUpgradeBtn('btnFairUpgrade', activeFairKey);
+
+        // Hit of the Day banner
+        const hitG = GOODS[fair.hitGood] || GOODS.wheat;
+        const hitRemSec = Math.max(1, Math.ceil(((fair.hitUntil || now) - now) / 1000));
+        document.getElementById('fairHitEmoji').textContent = hitG.emoji;
+        document.getElementById('fairHitName').textContent = hitG.name;
+        document.getElementById('fairHitTimer').textContent = `Сменится через ${fmtGrowTime(hitRemSec)}`;
+        const hitHave = S.inv[hitG.id] || 0;
+        const hitHaveEl = document.getElementById('fairHitHave');
+        hitHaveEl.textContent = `${hitHave} шт.`;
+        hitHaveEl.className = `text-xs font-black tabular-nums ${hitHave > 0 ? 'text-emerald-700' : 'text-[#78350f]/60'}`;
+
+        // Ready summary
+        let readyCount = 0, readyPay = 0;
+        for (let i = 0; i < cfg.slots; i++) {
+          const sl = fair.shelves[i];
+          if (sl && getFairShelfStatus(sl).state === 'ready') {
+            readyCount++;
+            readyPay += (sl.payout || 0);
+          }
+        }
+        const collectAllBtn = document.getElementById('btnFairCollectAll');
+        if (readyCount > 0) {
+          collectAllBtn.classList.remove('hidden');
+          collectAllBtn.textContent = `💰 Забрать всю выручку (${readyCount} пол. • +${readyPay} 🪙)`;
+        } else {
+          collectAllBtn.classList.add('hidden');
+        }
+
+        if (refreshPicker) renderFairPicker(lvl);
+
+        // Shelves list
+        const list = document.getElementById('fairShelvesList');
+        list.innerHTML = '';
+        for (let i = 0; i < cfg.slots; i++) {
+          const sl = fair.shelves[i];
+          const st = getFairShelfStatus(sl);
+          const card = document.createElement('div');
+          if (st.state === 'empty') {
+            const isPicking = activeFairPickSlot === i;
+            card.className = `rounded-2xl p-2.5 border-2 border-dashed flex items-center justify-between gap-2 transition ${isPicking ? 'bg-amber-100/80 border-amber-500' : 'bg-[#fffdf8] border-[#d9b677]'}`;
+            card.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-base font-black text-amber-700 shrink-0">#${i + 1}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-[#3b1b06]">Свободная полка</div>
+                  <div class="text-[10px] font-extrabold text-[#78350f]/75">До ${cfg.maxQty} шт. • наценка +${cfg.bonusPct}%</div>
+                </div>
+              </div>
+              <button type="button" class="cartoon-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-[#3b1b06] border-2 border-[#9a551a] text-[11px] font-black shadow-[0_2px_0_#78350f] cursor-pointer shrink-0">${isPicking ? 'Выбираю...' : '+ Выставить'}</button>`;
+            card.querySelector('button').addEventListener('click', () => {
+              activeFairPickSlot = (activeFairPickSlot === i) ? null : i;
+              renderFairModal(true);
+            });
+          } else if (st.state === 'selling') {
+            const g = GOODS[sl.gid] || { emoji: '📦', name: 'Товар' };
+            card.className = 'rounded-2xl p-2.5 bg-[#fffdf8] border-2 border-[#e2c289] space-y-1.5';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl shrink-0">${g.emoji}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-[#3b1b06] leading-tight truncate flex items-center gap-1">
+                      <span>${g.name} ×${sl.qty}</span>
+                      ${sl.isHit ? '<span class="px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-black">🔥 ХИТ</span>' : ''}
+                    </div>
+                    <div class="text-[10px] font-extrabold text-amber-800">🛍️ Покупатели разбирают • +${sl.payout} 🪙</div>
+                  </div>
+                </div>
+                <span class="text-[11px] font-black text-emerald-700 tabular-nums shrink-0">${fmtGrowTime(st.remSec)}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-amber-200/80 overflow-hidden border border-amber-400/50">
+                <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all" style="width:${st.pct}%"></div>
+              </div>`;
+          } else {
+            const g = GOODS[sl.gid] || { emoji: '📦', name: 'Товар' };
+            card.className = 'rounded-2xl p-2.5 bg-gradient-to-r from-emerald-50 to-amber-50 border-2 border-emerald-400 flex items-center justify-between gap-2 shadow-sm';
+            card.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-400 flex items-center justify-center text-xl shrink-0">${g.emoji}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-emerald-900 leading-tight truncate flex items-center gap-1">
+                    <span>✅ ${g.name} ×${sl.qty} продано!</span>
+                    ${sl.isHit ? '<span class="px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-black">🔥 ХИТ</span>' : ''}
+                  </div>
+                  <div class="text-[10px] font-extrabold text-emerald-700">Выручка готова: +${sl.payout} 🪙 • +${sl.xp} XP</div>
+                </div>
+              </div>
+              <button type="button" class="cartoon-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white border-2 border-emerald-800/40 text-[11px] font-black shadow-[0_2px_0_#14532d] cursor-pointer shrink-0">Забрать</button>`;
+            card.querySelector('button').addEventListener('click', () => claimFairShelf(i, false));
+          }
+          list.appendChild(card);
+        }
+
+        // Next-level locked shelf teaser
+        if (lvl < 4) {
+          const nextCfg = getFairCfg(lvl + 1);
+          const lockCard = document.createElement('div');
+          lockCard.className = 'rounded-2xl p-2.5 bg-amber-100/50 border border-dashed border-amber-400/80 flex items-center justify-between gap-2 opacity-85';
+          lockCard.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-amber-200/70 flex items-center justify-center text-sm shrink-0">🔒</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-black text-[#5c2d0c]">Полка №${nextCfg.slots} — откроется на Ур. ${lvl + 1}</div>
+                <div class="text-[10px] font-extrabold text-[#78350f]/75">Наценка +${nextCfg.bonusPct}% • до ${nextCfg.maxQty} шт. • продажа ${fmtGrowTime(nextCfg.sellSec)}</div>
+              </div>
+            </div>`;
+          list.appendChild(lockCard);
+        }
+
+        document.getElementById('fairInfoLine').textContent = `Пассивный бонус к доходу фермы: +${lvl * 8}% • Можно собирать корзинкой 🧺 прямо с поля`;
+      }
+      function openFairModal(key, sx, sy) {
+        closeAllPopups();
+        activeFairKey = key; activeFairSx = sx; activeFairSy = sy;
+        activeFairPickSlot = null;
+        renderFairModal(true);
+        document.getElementById('fairModal').classList.remove('hidden');
+        SFX.ui();
+        if (fairModalTickTimer) clearInterval(fairModalTickTimer);
+        fairModalTickTimer = setInterval(() => {
+          const m = document.getElementById('fairModal');
+          if (!m || m.classList.contains('hidden')) { clearInterval(fairModalTickTimer); fairModalTickTimer = null; return; }
+          renderFairModal(false);
+        }, 1000);
+      }
+      document.getElementById('btnCloseFair').addEventListener('click', closeFairModal);
+      document.getElementById('fairModal').addEventListener('click', e => { if (e.target.id === 'fairModal') closeFairModal(); });
+      document.getElementById('btnFairManage').addEventListener('click', () => {
+        const k = activeFairKey, sx = activeFairSx, sy = activeFairSy;
+        closeFairModal();
+        if (k && curTiles()[k]) openUpgradePopup(k, sx, sy);
+      });
+      document.getElementById('btnFairUpgrade').addEventListener('click', () => upgradeBuildingByKey(activeFairKey, () => renderFairModal(true)));
+      document.getElementById('btnFairCollectAll').addEventListener('click', () => claimReadyFairShelves(false));
+      document.getElementById('btnFairPickerCancel').addEventListener('click', () => { activeFairPickSlot = null; renderFairModal(true); });
+
 
       function collectTile(fieldId, key, isAuto = false) {
         const tiles = S.fields[fieldId], tile = tiles && tiles[key]; if (!tile) return false;
@@ -10977,6 +11778,7 @@
         if (tappedTile && tappedTile.type === 'silo') { SFX.siloGrain(); openSiloModal(ownerKey, sx, sy); return; }
         if (tappedTile && tappedTile.type === 'barn') { SFX.woodDoor(); openBarnBldgModal(ownerKey, sx, sy); return; }
         if (tappedTile && tappedTile.type === 'cellar') { SFX.stoneTap(); openCellarModal(ownerKey, sx, sy); return; }
+        if (tappedTile && tappedTile.type === 'market_hall') { SFX.woodDoor(); openFairModal(ownerKey, sx, sy); return; }
         if (tappedTile && ITEM_MAP[tappedTile.type] && ITEM_MAP[tappedTile.type].cycleSec) { SFX.playForTile(tappedTile.type); openProdModal(ownerKey, sx, sy); return; }
         closeBuildPopup();
         if (collectTile(S.activeField, ownerKey, false)) return;
@@ -11697,6 +12499,53 @@
               if (el._lastPct !== pPct) {
                 el._lastPct = pPct;
                 if (el._bDiv) el._bDiv.style.width = `${pPct}%`;
+              }
+            }
+            continue;
+          }
+          if (tile.type === 'market_hall' && typeof ensureFairState === 'function') {
+            const fair = ensureFairState();
+            const cfg = getFairCfg(tile.lvl || 1);
+            let fReady = 0, fSelling = 0, minRem = Infinity, bestPct = 0;
+            for (let i = 0; i < cfg.slots; i++) {
+              const st = getFairShelfStatus(fair.shelves[i]);
+              if (st.state === 'ready') fReady++;
+              else if (st.state === 'selling') {
+                fSelling++;
+                if (st.remSec < minRem) { minRem = st.remSec; bestPct = st.pct; }
+              }
+            }
+            const hitG = GOODS[fair.hitGood] || GOODS.wheat;
+            const fSig = fReady > 0 ? `mh:r:${fReady}` : (fSelling > 0 ? 'mh:s' : `mh:i:${hitG.id}`);
+            if (el._sig !== fSig) {
+              el._sig = fSig;
+              if (fReady > 0) {
+                el.innerHTML = `<div class="bg-[#14532d]/92 border border-emerald-300/90 px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[64px]">
+                  <div class="text-[9px] font-black text-emerald-100 leading-none whitespace-nowrap flex items-center gap-0.5">🎪 <span>Выручка (${fReady})</span></div>
+                  <div class="w-14 h-1.5 rounded-full bg-emerald-950/90 overflow-hidden border border-emerald-300/60"><div class="h-full rounded-full bg-gradient-to-r from-emerald-300 via-lime-300 to-amber-300" style="width:100%"></div></div>
+                </div>`;
+                el._tSpan = null; el._bDiv = null;
+              } else if (fSelling > 0) {
+                el.innerHTML = `<div class="bg-[#291608]/88 border border-amber-300/70 px-1.5 py-0.5 rounded-lg shadow-md flex flex-col items-center gap-0.5 min-w-[60px]">
+                  <div class="text-[9px] font-black text-amber-100 leading-none tabular-nums whitespace-nowrap flex items-center gap-0.5">🎪 <span data-lbl-time>${fmtGrowTime(minRem)}</span></div>
+                  <div class="w-12 h-1.5 rounded-full bg-amber-950/90 overflow-hidden border border-amber-400/40"><div data-lbl-bar class="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-300" style="width:${bestPct}%"></div></div>
+                </div>`;
+                el._tSpan = el.querySelector('[data-lbl-time]');
+                el._bDiv = el.querySelector('[data-lbl-bar]');
+                el._lastRem = minRem;
+                el._lastPct = bestPct;
+              } else {
+                el.innerHTML = `<div class="bg-[#291608]/88 border border-amber-300/75 px-2 py-0.5 rounded-xl text-[9.5px] font-black text-amber-100 whitespace-nowrap shadow-md">🔥 Хит: ${hitG.emoji} ${hitG.name}</div>`;
+                el._tSpan = null; el._bDiv = null;
+              }
+            } else if (fSelling > 0 && fReady === 0) {
+              if (el._lastRem !== minRem) {
+                el._lastRem = minRem;
+                if (el._tSpan) el._tSpan.textContent = fmtGrowTime(minRem);
+              }
+              if (el._lastPct !== bestPct) {
+                el._lastPct = bestPct;
+                if (el._bDiv) el._bDiv.style.width = `${bestPct}%`;
               }
             }
             continue;
