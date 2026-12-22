@@ -2924,54 +2924,54 @@
       // 4 Full Independent Fields (Multi-Week Progression Milestones!)
       const ZONES = [
         { id: 0, name: 'Поле 1 • Луг',      cost: 0,     reqLvl: 1,  bonus: 1.0,  tint: 0xb0d674, desc: 'Стартовое полноценное поле 14×10 (140 клеток).' },
-        { id: 1, name: 'Поле 2 • Долина',   cost: 3500,  reqLvl: 4,  bonus: 1.0,  tint: 0xf4ffe8, desc: 'Второе целое поле 14×10 (140 клеток). Требуется Ур. 4.' },
-        { id: 2, name: 'Поле 3 • Роща',     cost: 14000, reqLvl: 8,  bonus: 1.15, tint: 0xeafff0, desc: 'Третье большое поместье 14×10 (+15% к доходу). Требуется Ур. 8.' },
-        { id: 3, name: 'Поле 4 • Золотое',  cost: 45000, reqLvl: 13, bonus: 1.30, tint: 0xfffce0, desc: 'Элитное большое поместье 14×10 (+30% к доходу). Требуется Ур. 13.' }
+        { id: 1, name: 'Поле 2 • Долина',   cost: 2400,  reqLvl: 4,  bonus: 1.0,  tint: 0xf4ffe8, desc: 'Второе целое поле 14×10 (140 клеток). Требуется Ур. 4.' },
+        { id: 2, name: 'Поле 3 • Роща',     cost: 8500,  reqLvl: 8,  bonus: 1.15, tint: 0xeafff0, desc: 'Третье большое поместье 14×10 (+15% к доходу). Требуется Ур. 8.' },
+        { id: 3, name: 'Поле 4 • Золотое',  cost: 24000, reqLvl: 13, bonus: 1.30, tint: 0xfffce0, desc: 'Элитное большое поместье 14×10 (+30% к доходу). Требуется Ур. 13.' }
       ];
 
       // Balanced Multi-Day Catalog (8 Crop Varieties, 9 Building Varieties with Per-Field Limits, 3 Automation, 5 Decor)
       const ITEMS = [
         // --- EMPTY GARDEN BED (Build bed once, upgrade fertility forever, plant any unlocked crop!) ---
-        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🟫', cost: 15,   reqLvl: 1, maxLvl: 5, upg: [0,0,45,120,280,600],         desc: 'Пустая грядка (1×1). Построй один раз — после сбора можно сажать любые культуры!' },
+        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🟫', cost: 15,   reqLvl: 1, maxLvl: 5, upg: [0,0,40,100,220,450],         desc: 'Пустая грядка (1×1). Построй один раз — после сбора можно сажать любые культуры!' },
 
-        // --- CROPS (8 Varieties • Balanced Two-Step Seed Costs & ~2.2x–2.6x Profit per Harvest) ---
-        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 4,    reqLvl: 1, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 75,   reward: 8,   desc: 'Семена 4$ • 1м 15с → киоск 8$ (+4$ чистыми). Быстрый старт.' },
-        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 6,    reqLvl: 1, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 120,  reward: 13,  desc: 'Семена 6$ • 2 мин → киоск 13$ (+7$ чистыми). Доступен сразу.' },
-        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 9,    reqLvl: 2, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 200,  reward: 21,  desc: 'Семена 9$ • 3м 20с → киоск 21$ (+12$ чистыми). Со 2 уровня.' },
-        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 15,   reqLvl: 2, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 330,  reward: 33,  desc: 'Семена 15$ • 5м 30с → киоск 33$ (+18$ чистыми). Со 2 уровня.' },
-        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 24,   reqLvl: 3, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 495,  reward: 52,  desc: 'Семена 24$ • 8м 15с → киоск 52$ (+28$ чистыми). С 3 уровня.' },
-        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 38,   reqLvl: 5, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 745,  reward: 82,  desc: 'Семена 38$ • 12м 25с → киоск 82$ (+44$ чистыми). С 5 уровня.' },
-        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 52,   reqLvl: 6, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 990,  reward: 116, desc: 'Семена 52$ • 16м 30с → киоск 116$ (+64$ чистыми). С 6 уровня.' },
-        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 68,   reqLvl: 7, maxLvl: 5, upg: [0,0,45,120,280,600],         growSec: 1240, reward: 155, desc: 'Семена 68$ • 20м 40с → киоск 155$ (+87$ чистыми). С 7 уровня.' },
+        // --- CROPS (8 Varieties • Balanced Seed Costs & ~2.2x–2.4x Profit per Harvest) ---
+        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 4,    reqLvl: 1, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 75,   reward: 9,   desc: 'Семена 4$ • 1м 15с → киоск 9$ (+5$ чистыми). Быстрый старт.' },
+        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 6,    reqLvl: 1, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 120,  reward: 14,  desc: 'Семена 6$ • 2 мин → киоск 14$ (+8$ чистыми). Доступен сразу.' },
+        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 10,   reqLvl: 2, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 200,  reward: 22,  desc: 'Семена 10$ • 3м 20с → киоск 22$ (+12$ чистыми). Со 2 уровня.' },
+        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 16,   reqLvl: 2, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 330,  reward: 35,  desc: 'Семена 16$ • 5м 30с → киоск 35$ (+19$ чистыми). Со 2 уровня.' },
+        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 25,   reqLvl: 3, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 495,  reward: 55,  desc: 'Семена 25$ • 8м 15с → киоск 55$ (+30$ чистыми). С 3 уровня.' },
+        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 36,   reqLvl: 5, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 745,  reward: 80,  desc: 'Семена 36$ • 12м 25с → киоск 80$ (+44$ чистыми). С 5 уровня.' },
+        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 50,   reqLvl: 6, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 990,  reward: 112, desc: 'Семена 50$ • 16м 30с → киоск 112$ (+62$ чистыми). С 6 уровня.' },
+        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 65,   reqLvl: 7, maxLvl: 5, upg: [0,0,40,100,220,450],         growSec: 1240, reward: 150, desc: 'Семена 65$ • 20м 40с → киоск 150$ (+85$ чистыми). С 7 уровня.' },
 
-        // --- BUILDINGS (9 Varieties with Strict Per-Field Limits) ---
-        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,750,2400,7200],      bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
-        { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 140,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,750,2100,5800],      siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
-        { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 260,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1300,3800,10500],    cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к урожаю.' },
-        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,1600,4600,13000],    cycleSec: 120,  reward: 19,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 19$).' },
-        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 680,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,2200,5800,15000],    cycleSec: 180,  reward: 38,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 38$).' },
-        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3600,9800,26000],    cycleSec: 240,  reward: 46,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 46$).' },
-        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 1850, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,4800,12500,32000],   fieldSpeed: 0.15,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +15% за ур.' },
-        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 3400, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,8500,22000,58000],   cycleSec: 480,  reward: 95,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 95$).' },
-        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 5200, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,12500,31000,78000],  cycleSec: 600,  reward: 142, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 142$).' },
-        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 6800, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,16000,40000,98000],  cycleSec: 720,  reward: 185, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 185$).' },
-        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 8200, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,19000,48000,120000], cycleSec: 810,  reward: 228, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 228$).' },
-        // --- NEW FARM INFRASTRUCTURE BUILDINGS ---
-        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 950,   reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,2600,6800,17500],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
-        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 1600,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,4200,10500,26000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
-        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 6200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,15000,38000,95000],   bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +15%→+40%, меняющийся Хит дня (+35%) и +8% к доходу фермы за ур.' },
-        // --- NEW HIGH-LEVEL PRODUCTION (LVL 10-15) ---
-        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 10500, reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,24000,60000,145000],  cycleSec: 900,  reward: 275, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 275$).' },
-        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 13500, reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,31000,76000,185000],  cycleSec: 960,  reward: 340, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 16 мин (киоск 340$).' },
-        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 17500, reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,40000,98000,235000],  cycleSec: 1080, reward: 430, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 18 мин (киоск 430$).' },
-        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 24000, reqLvl: 14, maxLvl: 4, maxPerField: 1, upg: [0,0,54000,130000,310000], cycleSec: 1200, reward: 560, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 20 мин (киоск 560$).' },
-        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 32000, reqLvl: 15, maxLvl: 4, maxPerField: 1, upg: [0,0,72000,175000,420000], cycleSec: 1320, reward: 720, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 22 мин (киоск 720$).' },
+        // --- BUILDINGS (Smooth ×1.6→×2.8→×4.5 Upgrade Curve) ---
+        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,450,1100,2600],      bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
+        { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 140,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,320,750,1650],       siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
+        { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 240,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,520,1200,2600],      cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к урожаю.' },
+        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,420,980,2200],       cycleSec: 120,  reward: 20,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2 мин в амбар (киоск 20$).' },
+        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 550,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,1100,2400,5000],     cycleSec: 180,  reward: 40,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (киоск 40$).' },
+        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 950,  reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,1700,3600,7200],     cycleSec: 240,  reward: 50,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (киоск 50$).' },
+        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 1400, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,2400,4800,9000],     fieldSpeed: 0.15,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +15% за ур.' },
+        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 1900, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,3200,6500,12500],    cycleSec: 480,  reward: 95,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 8 мин (киоск 95$).' },
+        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 2800, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,4600,9200,17500],    cycleSec: 600,  reward: 140, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 10 мин (киоск 140$).' },
+        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 3800, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,6200,12000,23000],   cycleSec: 720,  reward: 185, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 12 мин (киоск 185$).' },
+        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 4800, reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,7800,15000,28500],   cycleSec: 810,  reward: 230, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 13м 30с (киоск 230$).' },
+        // --- FARM INFRASTRUCTURE BUILDINGS ---
+        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 750,   reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,1300,2600,5200],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
+        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 1100,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,1900,3800,7200],     cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
+        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 3200,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,4800,9500,18500],    bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +15%→+40%, меняющийся Хит дня (+35%) и +8% к доходу фермы за ур.' },
+        // --- HIGH-LEVEL PRODUCTION (LVL 10-15) ---
+        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 6000,  reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,9600,18500,35000],   cycleSec: 900,  reward: 275, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 15 мин (киоск 275$).' },
+        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 7500,  reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,12000,23000,43000],  cycleSec: 960,  reward: 340, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 16 мин (киоск 340$).' },
+        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 9500,  reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,15000,29000,54000],  cycleSec: 1080, reward: 430, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 18 мин (киоск 430$).' },
+        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 12500, reqLvl: 14, maxLvl: 4, maxPerField: 1, upg: [0,0,20000,38000,70000],  cycleSec: 1200, reward: 560, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 20 мин (киоск 560$).' },
+        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 16000, reqLvl: 15, maxLvl: 4, maxPerField: 1, upg: [0,0,26000,49000,90000],  cycleSec: 1320, reward: 720, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 22 мин (киоск 720$).' },
 
-        // --- AUTOMATION (3, ZERO Energy Cost, Per-Field Limits) ---
-        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 420,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,2400,6500,16500],    autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
-        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1200,3200,8500], autoType: 'egg', desc: 'Сам собирает готовые яйца с 3 ближайших курятников без ⚡ (сохраняет бонус ×2/×3, до 2 на поле).' },
-        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 2600, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,6400,16000,38000],   autoType: 'harvest',        desc: 'Сам ездит по полю, подъезжает к спелым грядкам и собирает урожай без ⚡. Уровень ускоряет езду и сбор (до 3 на поле).' },
-        { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 9500, reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,22000,52000,125000], autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +6% к доходу (1 на поле).' },
+        // --- AUTOMATION (ZERO Energy Cost, Per-Field Limits) ---
+        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 380,  reqLvl: 2, maxLvl: 4, maxPerField: 4, upg: [0,0,850,1900,4200],      autoType: 'speed',          desc: 'Автоматически поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет их рост на +20% за ур.!' },
+        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 280, reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,650,1450,3100], autoType: 'egg', desc: 'Сам собирает готовые яйца с 3 ближайших курятников без ⚡ (до 2 на поле).' },
+        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 1800, reqLvl: 5, maxLvl: 4, maxPerField: 3, upg: [0,0,3200,6400,12500],    autoType: 'harvest',        desc: 'Сам ездит по полю, подъезжает к спелым грядкам и собирает урожай без ⚡. Уровень ускоряет езду и сбор (до 3 на поле).' },
+        { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 5500, reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,9200,18000,34000],   autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +6% к доходу (1 на поле).' },
 
         // --- DECOR SHOP (All for Gold, Zero Energy, No Level Locks!) ---
         { id: 'stone_tile', cat: 'decor', name: 'Садовая плитка',     emoji: '🪨', cost: 18,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Каменная тротуарная плитка для уютных дорожек и дворика (+1% к доходу).' },
@@ -3138,21 +3138,21 @@
       if (!Array.isArray(S.fair.shelves)) S.fair.shelves = [];
 
       const GOODS = {
-        wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 8,   reqLvl: 1 },
-        potato:       { id: 'potato',       name: 'Картофель', emoji: '🥔', price: 13,  reqLvl: 1 },
-        carrot:       { id: 'carrot',       name: 'Морковь',   emoji: '🥕', price: 21,  reqLvl: 2 },
-        sunflower:    { id: 'sunflower',    name: 'Подсолнух', emoji: '🌻', price: 33,  reqLvl: 2 },
-        berry:        { id: 'berry',        name: 'Клубника',  emoji: '🍓', price: 52,  reqLvl: 3 },
-        corn:         { id: 'corn',         name: 'Кукуруза',  emoji: '🌽', price: 82,  reqLvl: 5 },
-        grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 116, reqLvl: 6 },
-        pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 155, reqLvl: 7 },
-        egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 19,  reqLvl: 1 },
-        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 38,  reqLvl: 3 },
-        honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 46,  reqLvl: 4 },
+        wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 9,   reqLvl: 1 },
+        potato:       { id: 'potato',       name: 'Картофель', emoji: '🥔', price: 14,  reqLvl: 1 },
+        carrot:       { id: 'carrot',       name: 'Морковь',   emoji: '🥕', price: 22,  reqLvl: 2 },
+        sunflower:    { id: 'sunflower',    name: 'Подсолнух', emoji: '🌻', price: 35,  reqLvl: 2 },
+        berry:        { id: 'berry',        name: 'Клубника',  emoji: '🍓', price: 55,  reqLvl: 3 },
+        corn:         { id: 'corn',         name: 'Кукуруза',  emoji: '🌽', price: 80,  reqLvl: 5 },
+        grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 112, reqLvl: 6 },
+        pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 150, reqLvl: 7 },
+        egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 20,  reqLvl: 1 },
+        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 40,  reqLvl: 3 },
+        honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 50,  reqLvl: 4 },
         milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 95,  reqLvl: 6 },
-        bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 142, reqLvl: 7 },
+        bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 140, reqLvl: 7 },
         cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 185, reqLvl: 8 },
-        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 228, reqLvl: 9 },
+        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 230, reqLvl: 9 },
         wool:         { id: 'wool',         name: 'Шерсть',    emoji: '🧶', price: 275, reqLvl: 10 },
         jam:          { id: 'jam',          name: 'Варенье',   emoji: '🫙', price: 340, reqLvl: 11 },
         wine:         { id: 'wine',         name: 'Вино',      emoji: '🍷', price: 430, reqLvl: 12 },
@@ -15006,8 +15006,8 @@
             } else if (def.autoType === 'harvest') {
               // Autonomous Driving Combine Harvester: drives across the field, approaches ripe plots & harvests them!
               const lvl = tile.lvl || 1;
-              if (isVis && tileMeshes[key] && tileMeshes[key].harvBody && tileMeshes[key].harvAI) {
-                const m = tileMeshes[key];
+              if (isVis && meta && meta.harvBody && meta.harvAI) {
+                const m = meta;
                 const ai = m.harvAI;
                 const home = tileCenterWorld(c, r, 1);
                 if (ai.wx === null) { ai.wx = home.x; ai.wz = home.z; ai.yaw = m.group.rotation.y || 0; }
@@ -15021,7 +15021,7 @@
                   if (siloTotal() >= siloCapacity()) return null;
                   const claimed = new Set();
                   for (const ok in tileMeshes) {
-                    if (ok !== key && tileMeshes[ok].harvAI && tileMeshes[ok].harvAI.targetKey) {
+                    if (ok !== k && tileMeshes[ok] && tileMeshes[ok].harvAI && tileMeshes[ok].harvAI.targetKey) {
                       claimed.add(tileMeshes[ok].harvAI.targetKey);
                     }
                   }
