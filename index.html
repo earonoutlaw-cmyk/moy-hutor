@@ -2704,12 +2704,12 @@
           else if (type === 'cowbarn') this.cow();
           else if (type === 'sheepfold') this.sheep();
           else if (type === 'apiary') this.bees();
-          else if (type === 'house' || type === 'barn' || type === 'fence' || type === 'bench' || type === 'gazebo' || type === 'wagon' || type === 'market_hall') this.woodDoor();
+          else if (type === 'house' || type === 'barn' || type === 'fence' || type === 'bench' || type === 'gazebo' || type === 'wagon' || type === 'market_hall' || type === 'woodpile' || type === 'barrel_stack' || type === 'birdhouse' || type === 'doghouse' || type === 'picnic_table' || type === 'windmill_mini') this.woodDoor();
           else if (type === 'gate') this.gateCreak(true);
           else if (type === 'silo' || type === 'mill') this.siloGrain();
           else if (type === 'sprinkler' || type === 'well' || type === 'pond' || type === 'fountain' || type === 'watertower') this.waterLap();
-          else if (type === 'bakery' || type === 'cheese' || type === 'jam_house' || type === 'winery' || type === 'oil_press' || type === 'pastry_shop') this.ovenSizzle();
-          else if (type === 'egg_collector' || type === 'harvester' || type === 'drone') this.metalGear();
+          else if (type === 'bakery' || type === 'cheese' || type === 'jam_house' || type === 'winery' || type === 'oil_press' || type === 'pastry_shop' || type === 'campfire') this.ovenSizzle();
+          else if (type === 'egg_collector' || type === 'harvester' || type === 'drone' || type === 'weathervane') this.metalGear();
           else if (type === 'stone_tile' || type === 'statue' || type === 'cellar') this.stoneTap();
           else if (type === 'plot') this.dig();
           else this.leafRustle();
@@ -3010,7 +3010,7 @@
         { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 100,  reqLvl: 7, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 1680, reward: 158, desc: 'Семена 100$ • 28 мин → база 158$ (+58$ чистыми). С 7 уровня.' },
 
         // --- BUILDINGS (RPG Long-Term Progression & Earning Multipliers) ---
-        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 450,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,1800,5800,18000],     bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +5% за ур. (макс. 1).' },
+        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 100,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,1800,5800,18000],     bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +5% за ур. (макс. 1).' },
         { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 300,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,1200,3600,10500],     siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
         { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 550,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,2000,6200,18000],     cropBonus: 0.04,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +4% к выручке культур.' },
         { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 360,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,1500,4600,13500],     cycleSec: 150,  reward: 16,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 2м 30с в амбар (база 16$).' },
@@ -3051,8 +3051,18 @@
         { id: 'pond',       cat: 'decor', name: 'Уютный пруд',        emoji: '🦆', cost: 140, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Каменный прудик с кувшинками и плавающей уточкой (+3% к доходу).' },
         { id: 'well',       cat: 'decor', name: 'Колодец',            emoji: '🪣', cost: 160, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Деревенский каменный колодец с навесом (+4% к доходу).' },
         { id: 'gazebo',     cat: 'decor', name: 'Резная беседка',     emoji: '⛩️', cost: 220, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Светлая деревянная беседка с черепичной крышей (+4% к доходу).' },
-        { id: 'fountain',   cat: 'decor', name: 'Фонтан',             emoji: '⛲', cost: 280, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Красивый каменный фонтан с живой водой (+5% к доходу).' },
-        { id: 'statue',     cat: 'decor', name: 'Золотая статуя',     emoji: '🗿', cost: 650, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.10, desc: 'Символ богатого урожая — даёт +10% ко всему доходу!' }
+        { id: 'woodpile',       cat: 'decor', name: 'Поленница дров',      emoji: '🪵', cost: 42,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Аккуратно сложенные берёзовые дрова под навесом и колода с топором (+1% к доходу).' },
+        { id: 'barrel_stack',   cat: 'decor', name: 'Дубовые бочки',       emoji: '🛢️', cost: 58,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Три дубовые бочки с коваными обручами, краником и ящиком яблок (+1% к доходу).' },
+        { id: 'birdhouse',      cat: 'decor', name: 'Скворечник',          emoji: '🐦', cost: 72,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Резной деревянный скворечник на столбе с синичкой и кормушкой (+2% к доходу).' },
+        { id: 'flower_arch',    cat: 'decor', name: 'Цветочная арка',      emoji: '🌸', cost: 115, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Садовая арка с вьющимися розами и тёплым фонариком над дорожкой (+2% к доходу).' },
+        { id: 'campfire',       cat: 'decor', name: 'Кострище с котелком', emoji: '🔥', cost: 135, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Каменный очаг с котелком на треноге и бревенчатыми лавками (+3% к доходу).' },
+        { id: 'doghouse',       cat: 'decor', name: 'Будка для пса',       emoji: '🐶', cost: 155, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Уютная будка с черепичной крышей, миской и верным щенком-сторожем (+3% к доходу).' },
+        { id: 'picnic_table',   cat: 'decor', name: 'Стол для пикника',    emoji: '🧺', cost: 175, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Дубовый стол с лавками, клетчатой скатертью, пирогом и корзинкой (+3% к доходу).' },
+        { id: 'apple_tree_dec', cat: 'decor', name: 'Садовая яблоня',      emoji: '🍎', cost: 185, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Пышная яблоня в каменной клумбе с красными плодами и корзиной урожая (+4% к доходу).' },
+        { id: 'weathervane',    cat: 'decor', name: 'Флюгер-петушок',      emoji: '🐓', cost: 210, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Кованый столб с розой ветров, крутящимся золотым петушком и фонарём (+4% к доходу).' },
+        { id: 'fountain',       cat: 'decor', name: 'Фонтан',              emoji: '⛲', cost: 280, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Красивый каменный фонтан с живой водой (+5% к доходу).' },
+        { id: 'windmill_mini',  cat: 'decor', name: 'Садовая мельница',    emoji: '🎐', cost: 320, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Декоративная деревенская мельница с крутящимися лопастями и светящимся окошком (+5% к доходу).' },
+        { id: 'statue',         cat: 'decor', name: 'Золотая статуя',      emoji: '🗿', cost: 650, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.10, desc: 'Символ богатого урожая — даёт +10% ко всему доходу!' }
       ];
       const ITEM_MAP = Object.fromEntries(ITEMS.map(x => [x.id, x]));
       const isCrop = id => ITEM_MAP[id] && ITEM_MAP[id].cat === 'crops';
@@ -6642,15 +6652,33 @@
             ctx.beginPath(); ctx.moveTo(0, y + rh*0.45); ctx.bezierCurveTo(sz*0.35, y + rh*0.3, sz*0.65, y + rh*0.65, sz, y + rh*0.45); ctx.stroke();
           }
         });
-        // 9) Woven golden hay straw texture (Haystack, Hay Bales, Scarecrow Hat)
-        const straw = mk(256, (ctx, sz) => {
-          ctx.fillStyle = '#eab308'; ctx.fillRect(0, 0, sz, sz);
-          const palette = ['#facc15', '#d97706', '#fde047', '#ca8a04', '#fef08a'];
-          for (let i = 0; i < 360; i++) {
-            const x = (i * 53) % sz, y = (i * 97) % sz, len = 18 + (i % 24);
-            const ang = ((i % 7) - 3) * 0.16;
-            ctx.strokeStyle = palette[i % palette.length]; ctx.lineWidth = 2.2;
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang)*len, y + Math.sin(ang)*len); ctx.stroke();
+        // 9) Rich layered golden hay straw texture (512px, crisp sheaf shadows + sunlit stalks)
+        const straw = mk(512, (ctx, sz) => {
+          const g = ctx.createLinearGradient(0, 0, 0, sz);
+          g.addColorStop(0, '#e3ad24'); g.addColorStop(0.5, '#c98b16'); g.addColorStop(1, '#9e620c');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, sz, sz);
+          // Horizontal layered sheaf shadow bands
+          for (let y = 0; y < sz; y += 36) {
+            ctx.fillStyle = 'rgba(92, 48, 6, 0.28)';
+            ctx.fillRect(0, y, sz, 7);
+            ctx.fillStyle = 'rgba(255, 240, 150, 0.18)';
+            ctx.fillRect(0, y + 7, sz, 5);
+          }
+          // Dense multi-tone vertical/angled straw stalks with dark crevices + bright golden highlights
+          const darks = ['#784208', '#8f520c', '#a16207'];
+          const mids  = ['#ca8a04', '#d99b14', '#eab308'];
+          const highs = ['#facc15', '#fde047', '#fef3a0'];
+          for (let i = 0; i < 950; i++) {
+            const x = (i * 71 + (i % 13) * 19) % sz;
+            const y = (i * 113) % sz;
+            const len = 26 + (i % 34);
+            const ang = Math.PI * 0.5 + ((i % 9) - 4) * 0.11;
+            const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+            ctx.strokeStyle = darks[i % darks.length]; ctx.lineWidth = 3.2;
+            ctx.beginPath(); ctx.moveTo(x + 2, y + 1); ctx.lineTo(x + dx + 2, y + dy + 1); ctx.stroke();
+            ctx.strokeStyle = (i % 3 === 0) ? highs[i % highs.length] : mids[i % mids.length];
+            ctx.lineWidth = (i % 4 === 0) ? 2.6 : 1.9;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.stroke();
           }
         });
         // 10) Sunlit conservatory glass panes with white wooden mullions (Greenhouse)
@@ -7035,16 +7063,26 @@
             ctx.fillRect((i * 73) % sz, (i * 41) % sz, 3, 2);
           }
         });
-        // Burnished antique harvest gold with hammered specular highlights
-        const agedGold = mk(256, (ctx, sz) => {
+        // Radiant burnished royal gold with diagonal specular sheen & fine sculpted patina (512px)
+        const agedGold = mk(512, (ctx, sz) => {
           const g = ctx.createLinearGradient(0, 0, sz, sz);
-          g.addColorStop(0, '#f7d154'); g.addColorStop(0.45, '#e2a926'); g.addColorStop(0.8, '#c28316'); g.addColorStop(1, '#f3c645');
+          g.addColorStop(0.00, '#fff3b0');
+          g.addColorStop(0.22, '#f7c948');
+          g.addColorStop(0.48, '#d48d14');
+          g.addColorStop(0.68, '#ffe98a');
+          g.addColorStop(0.86, '#b8720a');
+          g.addColorStop(1.00, '#f5c23b');
           ctx.fillStyle = g; ctx.fillRect(0, 0, sz, sz);
-          for (let i = 0; i < 200; i++) {
-            const x = (i * 59) % sz, y = (i * 97) % sz, r = 3 + (i % 7);
-            ctx.fillStyle = i % 3 === 0 ? 'rgba(255,248,200,0.20)' : 'rgba(120,66,12,0.14)';
-            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          // Fine horizontal brushed metallic grain
+          for (let y = 0; y < sz; y += 3) {
+            ctx.fillStyle = (y % 6 === 0) ? 'rgba(255,252,225,0.13)' : 'rgba(110,58,6,0.08)';
+            ctx.fillRect(0, y, sz, 1.5);
           }
+          // Crisp specular highlight ribbons
+          ctx.fillStyle = 'rgba(255,253,235,0.28)';
+          ctx.beginPath(); ctx.moveTo(0, sz*0.18); ctx.lineTo(sz*0.42, 0); ctx.lineTo(sz*0.58, 0); ctx.lineTo(0, sz*0.36); ctx.fill();
+          ctx.fillStyle = 'rgba(255,248,200,0.20)';
+          ctx.beginPath(); ctx.moveTo(sz*0.48, sz); ctx.lineTo(sz, sz*0.48); ctx.lineTo(sz, sz*0.64); ctx.lineTo(sz*0.64, sz); ctx.fill();
         });
         // Cozy woven rustic tartan fabric for bench cushion & scarecrow tunic
         const plaidFabric = mk(128, (ctx, sz) => {
@@ -7556,37 +7594,54 @@
             gateWrap.add(gateLeaf);
             meta.gateLeaf = gateLeaf;
           } else if (type === 'haystack') {
-            // Layered Golden Haystack on timber pallet with twin woven rope ties, loose straw sheaves & forged pitchfork
-            const strawMat = tmat(H_TEX.straw, 0xffffff), ropeMat = smat(0x92400e), ironMat = tmat(H_TEX.wroughtIron, 0xd4dde6), oakMat = tmat(H_TEX.carvedOak, 0xe8caa4);
-            // Low wooden pallet slats keeping hay off damp ground
-            [-0.42, 0, 0.42].forEach(pz => {
-              const pal = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.06, 0.24), oakMat);
+            // Sculpted Multi-Tier Golden Haystack with Ruffled Straw Sheaves, Braided Ropes, Rolled Bale & Pitchfork
+            const strawBright = tmat(H_TEX.straw, 0xfff3c4);
+            const strawWarm   = tmat(H_TEX.straw, 0xf7d88b);
+            const strawDeep   = tmat(H_TEX.straw, 0xd9a84e);
+            const ropeMat = smat(0x78350f), ironMat = tmat(H_TEX.wroughtIron, 0xd8e1ea), oakMat = tmat(H_TEX.carvedOak, 0xe8caa4);
+            // Timber pallet base keeping hay off damp soil
+            [-0.44, 0, 0.44].forEach(pz => {
+              const pal = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.06, 0.22), oakMat);
               pal.position.set(0, 0.03, pz); pal.receiveShadow = true; inner.add(pal);
             });
-            const baseH = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.98, 0.56, 16), tmat(H_TEX.straw, 0xf2d99b)));
-            baseH.position.y = 0.32; baseH.castShadow = true; inner.add(baseH);
-            const midH = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.86, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), strawMat));
-            midH.position.y = 0.56; midH.scale.set(1, 1.14, 1); midH.castShadow = true; inner.add(midH);
-            const topH = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.46, 12), strawMat));
-            topH.position.y = 1.52; inner.add(topH);
-            [0.38, 0.66].forEach(ry => {
-              const band = new THREE.Mesh(new THREE.TorusGeometry(ry < 0.5 ? 0.91 : 0.82, 0.034, 6, 18), ropeMat);
+            // 3 distinct stepped conical straw tiers (classic village haystack silhouette instead of smooth blob)
+            const tier1 = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.98, 0.50, 12), strawDeep));
+            tier1.position.y = 0.30; tier1.castShadow = true; inner.add(tier1);
+            const tier2 = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.88, 0.50, 12), strawWarm));
+            tier2.position.y = 0.74; tier2.castShadow = true; inner.add(tier2);
+            const tier3 = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.70, 0.74, 12), strawBright));
+            tier3.position.y = 1.32; tier3.castShadow = true; inner.add(tier3);
+            // Ruffled straw sheaf tufts around the skirt for crisp tactile volume
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2 + 0.2;
+              const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 6), i % 2 === 0 ? strawBright : strawWarm);
+              tuft.position.set(Math.cos(a) * 0.78, 0.52, Math.sin(a) * 0.78);
+              tuft.rotation.z = -Math.cos(a) * 0.45; tuft.rotation.x = Math.sin(a) * 0.45;
+              inner.add(tuft);
+            }
+            // Thick braided rope ties cinching the stack
+            [[0.52, 0.84], [0.96, 0.67]].forEach(([ry, rr]) => {
+              const band = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.038, 6, 18), ropeMat);
               band.rotation.x = Math.PI / 2; band.position.y = ry; inner.add(band);
             });
-            // Side rolled hay bale with twine tie
-            const miniBale = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.48, 12), strawMat));
-            miniBale.rotation.z = Math.PI / 2; miniBale.rotation.y = 0.42; miniBale.position.set(-0.74, 0.25, 0.56); miniBale.castShadow = true; inner.add(miniBale);
-            // Forged steel 3-prong pitchfork with carved oak handle
-            const forkGrp = new THREE.Group(); forkGrp.position.set(0.68, 0.16, 0.54); forkGrp.rotation.z = 0.34; forkGrp.rotation.x = -0.22;
-            const handle = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 1.52, 8), oakMat));
-            handle.position.y = 0.76; forkGrp.add(handle);
-            const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.10, 8), ironMat);
-            ferrule.position.y = 0.19; forkGrp.add(ferrule);
-            const cross = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.045), ironMat);
+            // Front-left rolled hay bale with twin twine bands
+            const miniBale = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.52, 12), strawBright));
+            miniBale.rotation.z = Math.PI / 2; miniBale.rotation.y = 0.38; miniBale.position.set(-0.72, 0.26, 0.56); miniBale.castShadow = true; inner.add(miniBale);
+            [-0.14, 0.14].forEach(bx => {
+              const tw = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.018, 5, 14), ropeMat);
+              tw.rotation.y = Math.PI / 2 + 0.38; tw.position.set(-0.72 + Math.cos(0.38)*bx, 0.26, 0.56 - Math.sin(0.38)*bx); inner.add(tw);
+            });
+            // Prominent forged 3-prong pitchfork leaning on front-right
+            const forkGrp = new THREE.Group(); forkGrp.position.set(0.68, 0.14, 0.58); forkGrp.rotation.z = 0.28; forkGrp.rotation.x = -0.18;
+            const handle = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 1.56, 8), oakMat));
+            handle.position.y = 0.78; forkGrp.add(handle);
+            const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.11, 8), ironMat);
+            ferrule.position.y = 0.20; forkGrp.add(ferrule);
+            const cross = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.05), ironMat);
             cross.position.y = 0.14; forkGrp.add(cross);
-            [-0.14, 0, 0.14].forEach(tx => {
-              const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.28, 6), ironMat);
-              tine.position.set(tx, 0.01, 0); forkGrp.add(tine);
+            [-0.15, 0, 0.15].forEach(tx => {
+              const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.009, 0.30, 6), ironMat);
+              tine.position.set(tx, 0.0, 0); forkGrp.add(tine);
             });
             inner.add(forkGrp);
           } else if (type === 'bench') {
@@ -7844,6 +7899,426 @@
             gRoof2.rotation.y = Math.PI / 6; gRoof2.position.y = 2.72; gRoof2.castShadow = true; inner.add(gRoof2);
             const finial = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), goldM));
             finial.position.y = 3.06; inner.add(finial);
+          } else if (type === 'woodpile') {
+            // Rustic Covered Firewood Rack + Stacked Split Birch/Oak Logs + Chopping Stump with Embedded Steel Axe
+            const oakM = tmat(H_TEX.carvedOak, 0xdfb98a), darkOak = tmat(H_TEX.carvedOak, 0x8f5d34);
+            const barkM = tmat(H_TEX.logs, 0xf2dfc4), cutWood = smat(0xf6dfb8), birchM = smat(0xece7dc);
+            const roofM = tmat(H_TEX.realRoofTile, 0xf2e4d0), ironM = tmat(H_TEX.wroughtIron, 0xd9e2ec);
+            // Stone base sleepers
+            [-0.42, 0.42].forEach(sx => {
+              const st = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.92), tmat(H_TEX.realStoneWall, 0xe8e2d6));
+              st.position.set(sx - 0.18, 0.04, -0.06); st.receiveShadow = true; inner.add(st);
+            });
+            // Timber rack frame & slanted shingle eaves
+            [-0.74, 0.38].forEach(rx => {
+              const pF = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.08, 0.09), darkOak));
+              pF.position.set(rx, 0.56, 0.28); pF.castShadow = true; inner.add(pF);
+              const pB = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.92, 0.09), darkOak));
+              pB.position.set(rx, 0.48, -0.38); pB.castShadow = true; inner.add(pB);
+              const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.72), oakM);
+              sideBar.position.set(rx, 0.46, -0.05); inner.add(sideBar);
+            });
+            const rackRoof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 0.96), roofM));
+            rackRoof.position.set(-0.18, 1.06, -0.05); rackRoof.rotation.x = -0.22; rackRoof.castShadow = true; inner.add(rackRoof);
+            // 3 neat rows of stacked split logs with pale cut ends
+            for (let row = 0; row < 3; row++) {
+              const cnt = row === 2 ? 4 : 5;
+              const y = 0.18 + row * 0.20;
+              for (let i = 0; i < cnt; i++) {
+                const lx = -0.58 + (row === 2 ? 0.10 : 0) + i * 0.21;
+                const isBirch = (i + row) % 2 === 0;
+                const log = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.10, 0.62, 8), isBirch ? birchM : barkM));
+                log.rotation.x = Math.PI / 2; log.position.set(lx, y, -0.05); log.castShadow = true; inner.add(log);
+                const endCap = new THREE.Mesh(new THREE.CircleGeometry(0.085, 8), cutWood);
+                endCap.position.set(lx, y, 0.265); inner.add(endCap);
+              }
+            }
+            // Chopping block stump + embedded forged steel axe
+            const stump = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.46, 10), barkM));
+            stump.position.set(0.68, 0.23, 0.24); stump.castShadow = true; inner.add(stump);
+            const stumpTop = new THREE.Mesh(new THREE.CircleGeometry(0.235, 10), cutWood);
+            stumpTop.rotation.x = -Math.PI / 2; stumpTop.position.set(0.68, 0.465, 0.24); inner.add(stumpTop);
+            const axeGrp = new THREE.Group(); axeGrp.position.set(0.66, 0.47, 0.24); axeGrp.rotation.z = -0.48; axeGrp.rotation.y = 0.35;
+            const axeBlade = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.045), ironM));
+            axeBlade.position.set(0.06, 0.04, 0); axeGrp.add(axeBlade);
+            const axeHandle = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.68, 8), oakM));
+            axeHandle.position.set(-0.02, 0.34, 0); axeGrp.add(axeHandle);
+            inner.add(axeGrp);
+          } else if (type === 'barrel_stack') {
+            // Flagstone Base + 3 Oak Cider/Wine Barrels with Iron Hoops, Brass Spigot & Red Apple Crate
+            const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.02, 0.07, 12), tmat(H_TEX.gardenPaver, 0xede6da));
+            pad.position.y = 0.035; pad.receiveShadow = true; inner.add(pad);
+            const oakM = tmat(H_TEX.carvedOak, 0xd8a36c), darkOak = tmat(H_TEX.carvedOak, 0x8d5a32);
+            const ironM = tmat(H_TEX.wroughtIron, 0xffffff), goldM = tmat(H_TEX.agedGold, 0xffffff);
+            const makeBarrel = (bx, by, bz, horiz = false) => {
+              const bg = new THREE.Group(); bg.position.set(bx, by, bz);
+              const body = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.68, 12), oakM));
+              body.castShadow = true; bg.add(body);
+              const belly = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.36, 12), oakM);
+              bg.add(belly);
+              [-0.24, -0.09, 0.09, 0.24].forEach(hy => {
+                const r = Math.abs(hy) > 0.15 ? 0.295 : 0.325;
+                const hoop = new THREE.Mesh(new THREE.TorusGeometry(r, 0.018, 6, 16), ironM);
+                hoop.rotation.x = Math.PI / 2; hoop.position.y = hy; bg.add(hoop);
+              });
+              if (horiz) {
+                bg.rotation.z = Math.PI / 2; bg.rotation.y = 0.28;
+                const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.14, 6), goldM);
+                tap.position.set(0, 0.38, 0.06); bg.add(tap);
+              }
+              inner.add(bg);
+            };
+            makeBarrel(-0.36, 0.41, -0.22, false);
+            makeBarrel(0.34, 0.41, -0.26, false);
+            // Timber cradle for horizontal front barrel
+            [-0.22, 0.22].forEach(cx => {
+              const cr = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.16, 0.46), darkOak);
+              cr.position.set(cx + 0.06, 0.15, 0.32); inner.add(cr);
+            });
+            makeBarrel(0.06, 0.46, 0.32, true);
+            // Wooden apple crate resting beside barrels
+            const crate = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.36), tmat(H_TEX.carvedOak, 0xf0cfa0)));
+            crate.position.set(-0.52, 0.21, 0.38); crate.rotation.y = 0.25; crate.castShadow = true; inner.add(crate);
+            [[-0.60, 0.39, 0.34], [-0.46, 0.40, 0.36], [-0.52, 0.39, 0.46], [-0.42, 0.38, 0.45]].forEach(([ax, ay, az], idx) => {
+              const ap = new THREE.Mesh(new THREE.SphereGeometry(0.072, 8, 6), smat(idx % 2 === 0 ? 0xdc2626 : 0xef4444));
+              ap.position.set(ax, ay, az); inner.add(ap);
+            });
+          } else if (type === 'birdhouse') {
+            // Mossy Stone Mound + Carved Post + Cozy Shingled Birdhouse + Perched Bluebird + Hanging Seed Feeder
+            const oakM = tmat(H_TEX.carvedOak, 0xe8c496), darkOak = tmat(H_TEX.carvedOak, 0x8f5b30);
+            const roofM = tmat(H_TEX.realRoofTile, 0xffffff), stoneM = tmat(H_TEX.realStoneWall, 0xded9ce);
+            const mound = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.22, 10), stoneM));
+            mound.position.y = 0.11; mound.receiveShadow = true; inner.add(mound);
+            // Wildflower tufts around stone base
+            [[-0.36, 0.18, 0x3b82f6], [0.34, 0.22, 0xfacc15], [0.06, -0.36, 0xf472b6]].forEach(([fx, fz, fc]) => {
+              const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.14, 7, 6), smat(0x4d7c0f));
+              tuft.position.set(fx, 0.12, fz); inner.add(tuft);
+              const fl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), smat(fc));
+              fl.position.set(fx, 0.24, fz); inner.add(fl);
+            });
+            const post = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 1.56, 8), darkOak));
+            post.position.y = 0.94; post.castShadow = true; inner.add(post);
+            // Side feeder arm + hanging seed bell
+            const arm = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.055, 0.055), darkOak));
+            arm.position.set(0.24, 1.38, 0); inner.add(arm);
+            const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.22, 5), smat(0x78350f));
+            cord.position.set(0.42, 1.25, 0); inner.add(cord);
+            const feeder = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.16, 8), smat(0xfde68a)));
+            feeder.position.set(0.42, 1.09, 0); inner.add(feeder);
+            const fCap = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.09, 8), roofM);
+            fCap.position.set(0.42, 1.21, 0); inner.add(fCap);
+            // Cozy timber birdhouse cabin
+            const basePl = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.56), darkOak));
+            basePl.position.y = 1.72; inner.add(basePl);
+            const cabin = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.44), oakM));
+            cabin.position.y = 1.97; cabin.castShadow = true; inner.add(cabin);
+            const hole = new THREE.Mesh(new THREE.CircleGeometry(0.085, 10), new THREE.MeshBasicMaterial({ color: 0x261409 }));
+            hole.position.set(0, 2.00, 0.226); inner.add(hole);
+            const perch = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.18, 6), darkOak);
+            perch.rotation.x = Math.PI / 2; perch.position.set(0, 1.85, 0.28); inner.add(perch);
+            // Pitched gable roof
+            [-1, 1].forEach(side => {
+              const rf = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.06, 0.62), roofM));
+              rf.position.set(side * 0.16, 2.29, 0); rf.rotation.z = -side * 0.68; rf.castShadow = true; inner.add(rf);
+            });
+            // Cute perched bluebird on roof ridge
+            const bBody = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), smat(0x38bdf8)));
+            bBody.scale.set(1.15, 0.9, 0.95); bBody.position.set(-0.08, 2.48, 0.06); inner.add(bBody);
+            const bHead = new THREE.Mesh(new THREE.SphereGeometry(0.058, 7, 6), smat(0x0284c7));
+            bHead.position.set(0.01, 2.55, 0.10); inner.add(bHead);
+            const beak = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 5), smat(0xf59e0b));
+            beak.rotation.z = -Math.PI / 2; beak.position.set(0.08, 2.55, 0.10); inner.add(beak);
+          } else if (type === 'flower_arch') {
+            // Carved Oak Garden Lattice Archway with Climbing Ivy, Blooming Roses & Hanging Warm Lantern
+            const oakM = tmat(H_TEX.carvedOak, 0xf2dbb8), darkOak = tmat(H_TEX.carvedOak, 0x9b683b);
+            const ironM = tmat(H_TEX.wroughtIron, 0xffffff), vineM = smat(0x3f8f29);
+            // Flagstone walkway stones under arch
+            [-0.28, 0.28].forEach(pz => {
+              const st = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.05, 0.44), tmat(H_TEX.gardenPaver, 0xeee8dc));
+              st.position.set(0, 0.025, pz); st.receiveShadow = true; inner.add(st);
+            });
+            // Twin side lattice pillars
+            [-0.86, 0.86].forEach(px => {
+              [-0.22, 0.22].forEach(pz => {
+                const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.92, 0.11), oakM));
+                post.position.set(px, 0.96, pz); post.castShadow = true; inner.add(post);
+              });
+              [0.45, 0.95, 1.45].forEach(ry => {
+                const slat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.50), darkOak);
+                slat.position.set(px, ry, 0); inner.add(slat);
+              });
+            });
+            // Curved timber arch crown
+            const arch = addOutline(new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.09, 8, 18, Math.PI), oakM));
+            arch.position.set(0, 1.90, 0); arch.castShadow = true; inner.add(arch);
+            const arch2 = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.06, 6, 18, Math.PI), darkOak);
+            arch2.position.set(0, 1.90, 0.22); inner.add(arch2);
+            const arch3 = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.06, 6, 18, Math.PI), darkOak);
+            arch3.position.set(0, 1.90, -0.22); inner.add(arch3);
+            // Lush ivy clusters & pink/cream/gold roses wrapping pillars & arch
+            const roseCols = [0xf43f5e, 0xfb7185, 0xfef08a, 0xf9a8d4];
+            for (let i = 0; i <= 10; i++) {
+              const a = (i / 10) * Math.PI;
+              const vx = Math.cos(a) * 0.92, vy = 1.90 + Math.sin(a) * 0.92;
+              const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 7, 6), vineM);
+              leaf.position.set(vx, vy, (i % 2 === 0 ? 0.14 : -0.14)); inner.add(leaf);
+              const rose = new THREE.Mesh(new THREE.SphereGeometry(0.085, 6, 5), smat(roseCols[i % roseCols.length]));
+              rose.position.set(vx * 1.04, vy + 0.05, (i % 2 === 0 ? 0.24 : -0.24)); inner.add(rose);
+            }
+            [-0.86, 0.86].forEach((px, si) => {
+              [0.55, 1.15, 1.65].forEach((py, ri) => {
+                const lf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 6), vineM);
+                lf.position.set(px + (si ? 0.08 : -0.08), py, 0.16); inner.add(lf);
+                const fl = new THREE.Mesh(new THREE.SphereGeometry(0.075, 6, 5), smat(roseCols[(si + ri) % roseCols.length]));
+                fl.position.set(px + (si ? 0.12 : -0.12), py + 0.04, 0.26); inner.add(fl);
+              });
+            });
+            // Warm hanging keystone lantern
+            const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.34, 6), ironM);
+            chain.position.set(0, 2.58, 0); inner.add(chain);
+            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.08, 0.18, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            lamp.position.set(0, 2.34, 0); inner.add(lamp);
+            const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.08, 6), ironM);
+            lCap.position.set(0, 2.46, 0); inner.add(lCap);
+          } else if (type === 'campfire') {
+            // Stone-Ringed Campfire Pit + Glowing Embers & Flame + Forged Tripod with Cast-Iron Cauldron + Twin Log Benches
+            const stoneM = tmat(H_TEX.realStoneWall, 0xd8d3c9), ironM = tmat(H_TEX.wroughtIron, 0x4b5563);
+            const logM = tmat(H_TEX.logs, 0xead2b4), charM = smat(0x3b2314);
+            // Ash bed
+            const ash = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.58, 0.05, 12), smat(0x374151));
+            ash.position.y = 0.025; inner.add(ash);
+            // Ring of 10 river stones
+            for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2;
+              const st = addOutline(new THREE.Mesh(new THREE.DodecahedronGeometry(0.145, 0), stoneM));
+              st.scale.set(1.15, 0.72, 1.0);
+              st.position.set(Math.cos(a) * 0.56, 0.09, Math.sin(a) * 0.56);
+              st.rotation.y = a; inner.add(st);
+            }
+            // Crossed firewood logs inside pit
+            [0.35, 1.45, 2.5].forEach(ang => {
+              const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.72, 7), charM);
+              lg.rotation.z = Math.PI / 2; lg.rotation.y = ang; lg.position.y = 0.10; inner.add(lg);
+            });
+            // Glowing embers + layered stylized warm flames (auto-detected for cozy night halo!)
+            const fireCore = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.44, 7), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            fireCore.position.y = 0.28; inner.add(fireCore);
+            const fireOuter = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.38, 7), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            fireOuter.position.set(0.03, 0.22, -0.02); inner.add(fireOuter);
+            // Forged iron tripod & hanging cast-iron soup cauldron
+            for (let i = 0; i < 3; i++) {
+              const a = (i / 3) * Math.PI * 2 + 0.4;
+              const leg = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 1.48, 6), ironM));
+              leg.position.set(Math.cos(a) * 0.34, 0.68, Math.sin(a) * 0.34);
+              leg.rotation.z = Math.cos(a) * 0.38; leg.rotation.x = -Math.sin(a) * 0.38;
+              inner.add(leg);
+            }
+            const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.46, 5), ironM);
+            hook.position.set(0, 1.06, 0); inner.add(hook);
+            const pot = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), ironM));
+            pot.scale.set(1, 0.86, 1); pot.position.set(0, 0.72, 0); pot.castShadow = true; inner.add(pot);
+            const potRim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 6, 14), ironM);
+            potRim.rotation.x = Math.PI / 2; potRim.position.set(0, 0.88, 0); inner.add(potRim);
+            // Twin cozy log benches on opposite sides
+            [-0.96, 0.96].forEach((bz, bi) => {
+              const seat = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 1.04, 9), logM));
+              seat.rotation.z = Math.PI / 2; seat.position.set(0, 0.26, bz); seat.castShadow = true; inner.add(seat);
+              [-0.36, 0.36].forEach(lx => {
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.18, 7), charM);
+                foot.position.set(lx, 0.09, bz); inner.add(foot);
+              });
+            });
+          } else if (type === 'doghouse') {
+            // Cozy Wooden Doghouse on Deck + Tiled Roof + Bone Sign + Red Bowl + Cute Farm Puppy
+            const oakM = tmat(H_TEX.carvedOak, 0xf2d3a2), darkOak = tmat(H_TEX.carvedOak, 0x996438);
+            const roofM = tmat(H_TEX.realRoofTile, 0xffffff), boneM = smat(0xfffbeb);
+            const deck = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.10, 1.62), darkOak));
+            deck.position.set(0, 0.05, 0.06); deck.receiveShadow = true; inner.add(deck);
+            const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.76, 1.04), oakM));
+            body.position.set(0, 0.48, -0.10); body.castShadow = true; inner.add(body);
+            // Arched dark doorway
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.05), new THREE.MeshBasicMaterial({ color: 0x241208 }));
+            door.position.set(0, 0.34, 0.41); inner.add(door);
+            const doorArch = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.05, 10), new THREE.MeshBasicMaterial({ color: 0x241208 }));
+            doorArch.rotation.x = Math.PI / 2; doorArch.position.set(0, 0.56, 0.41); inner.add(doorArch);
+            // Gable pitched tiled roof
+            [-1, 1].forEach(s => {
+              const rf = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.09, 1.32), roofM));
+              rf.position.set(s * 0.34, 1.12, -0.06); rf.rotation.z = -s * 0.68; rf.castShadow = true; inner.add(rf);
+            });
+            // White bone signboard above entrance
+            const sign = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.05), boneM));
+            sign.position.set(0, 0.90, 0.45); inner.add(sign);
+            [-0.17, 0.17].forEach(bx => {
+              [-0.04, 0.04].forEach(by => {
+                const kn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), boneM);
+                kn.position.set(bx, 0.90 + by, 0.45); inner.add(kn);
+              });
+            });
+            // Cute golden farm puppy sitting on porch
+            const pupM = smat(0xd99142), earM = smat(0x854d0e);
+            const pBody = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.18, 9, 7), pupM));
+            pBody.scale.set(0.95, 1.05, 1.15); pBody.position.set(0.02, 0.28, 0.52); inner.add(pBody);
+            const pHead = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.145, 9, 7), pupM));
+            pHead.position.set(0.02, 0.48, 0.60); inner.add(pHead);
+            [-0.12, 0.12].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.08), earM);
+              ear.position.set(0.02 + ex, 0.48, 0.58); ear.rotation.z = ex > 0 ? -0.25 : 0.25; inner.add(ear);
+            });
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 5), smat(0x1f2937));
+            nose.position.set(0.02, 0.46, 0.74); inner.add(nose);
+            const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 6, 12), smat(0xdc2626));
+            collar.rotation.x = Math.PI / 2; collar.position.set(0.02, 0.38, 0.57); inner.add(collar);
+            // Red food bowl beside porch
+            const bowl = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.10, 10), smat(0xdc2626)));
+            bowl.position.set(-0.48, 0.15, 0.64); inner.add(bowl);
+            const water = new THREE.Mesh(new THREE.CircleGeometry(0.12, 10), smat(0x38bdf8));
+            water.rotation.x = -Math.PI / 2; water.position.set(-0.48, 0.205, 0.64); inner.add(water);
+          } else if (type === 'picnic_table') {
+            // Flagstone Patio + A-Frame Carved Oak Picnic Table + Plaid Runner + Golden Pie + Pitcher + Wicker Basket
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.055, 1.82), tmat(H_TEX.gardenPaver, 0xeee8dc));
+            pad.position.y = 0.028; pad.receiveShadow = true; inner.add(pad);
+            const oakM = tmat(H_TEX.carvedOak, 0xf2d5a8), darkOak = tmat(H_TEX.carvedOak, 0x9b6639);
+            // Tabletop planks
+            [-0.24, 0, 0.24].forEach(tz => {
+              const pl = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.065, 0.21), oakM));
+              pl.position.set(0, 0.72, tz); pl.castShadow = true; inner.add(pl);
+            });
+            // A-frame legs & bench supports
+            [-0.56, 0.56].forEach(lx => {
+              [-1, 1].forEach(s => {
+                const leg = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.80, 0.08), darkOak));
+                leg.position.set(lx, 0.38, s * 0.24); leg.rotation.x = s * 0.34; inner.add(leg);
+              });
+              const cross = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 1.38), darkOak);
+              cross.position.set(lx, 0.36, 0); inner.add(cross);
+            });
+            // Attached benches on both sides
+            [-0.64, 0.64].forEach(bz => {
+              const bn = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.065, 0.24), oakM));
+              bn.position.set(0, 0.42, bz); bn.castShadow = true; inner.add(bn);
+            });
+            // Plaid table runner
+            const runner = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.072, 0.76), tmat(H_TEX.plaidFabric, 0xffffff));
+            runner.position.set(0, 0.724, 0); inner.add(runner);
+            // Fresh golden berry pie + ceramic pitcher + wicker basket
+            const pieDish = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.06, 12), smat(0xfef3c7)));
+            pieDish.position.set(-0.04, 0.79, 0.02); inner.add(pieDish);
+            const pieCrust = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.045, 12), smat(0xd97706));
+            pieCrust.position.set(-0.04, 0.825, 0.02); inner.add(pieCrust);
+            const pitcher = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, 0.22, 10), smat(0x38bdf8)));
+            pitcher.position.set(0.24, 0.86, -0.10); inner.add(pitcher);
+            const basket = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.20, 0.24), tmat(H_TEX.straw, 0xe8c488)));
+            basket.position.set(-0.46, 0.86, -0.04); basket.rotation.y = 0.22; inner.add(basket);
+            const bHandle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 12, Math.PI), darkOak);
+            bHandle.position.set(-0.46, 0.96, -0.04); bHandle.rotation.y = 0.22; inner.add(bHandle);
+          } else if (type === 'apple_tree_dec') {
+            // Ornamental Orchard Apple Tree in Stone Planter Ring with Red Apples, Blossoms & Harvest Basket
+            const stoneM = tmat(H_TEX.realStoneWall, 0xe7e1d5), barkM = tmat(H_TEX.logs, 0xd8b896);
+            const leaf1 = smat(0x2f7d24), leaf2 = smat(0x3d942e), leaf3 = smat(0x4ea836);
+            const ring = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.82, 0.20, 12), stoneM));
+            ring.position.y = 0.10; ring.receiveShadow = true; inner.add(ring);
+            const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.21, 12), smat(0x5c3d22));
+            soil.position.y = 0.105; inner.add(soil);
+            // Sculpted trunk & spreading branches
+            const trunk = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.25, 1.34, 9), barkM));
+            trunk.position.y = 0.84; trunk.castShadow = true; inner.add(trunk);
+            [[-0.24, 1.32, 0.12, 0.45], [0.24, 1.36, -0.10, -0.42]].forEach(([bx, by, bz, rz]) => {
+              const br = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, 0.56, 7), barkM);
+              br.position.set(bx, by, bz); br.rotation.z = rz; inner.add(br);
+            });
+            // Lush 5-lobe orchard canopy
+            const puffs = [
+              [0, 2.02, 0, 0.82, leaf2], [-0.52, 1.82, 0.24, 0.56, leaf1],
+              [0.54, 1.84, 0.16, 0.54, leaf3], [0.06, 1.88, -0.46, 0.58, leaf1], [0, 2.48, 0.04, 0.52, leaf3]
+            ];
+            puffs.forEach(([px, py, pz, pr, pm]) => {
+              const pf = addOutline(new THREE.Mesh(new THREE.DodecahedronGeometry(pr, 1), pm));
+              pf.position.set(px, py, pz); pf.castShadow = true; inner.add(pf);
+            });
+            // Bright red apples & tiny white blossoms dotted around canopy
+            [[-0.54,1.76,0.68],[0.46,1.88,0.62],[-0.16,2.14,0.72],[0.58,1.72,-0.16],[-0.62,1.92,-0.12],[0.18,2.42,0.44],[-0.28,1.62,0.52]].forEach(([ax, ay, az], idx) => {
+              const ap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 7, 6), smat(idx % 3 === 0 ? 0xef4444 : 0xdc2626));
+              ap.position.set(ax, ay, az); inner.add(ap);
+            });
+            // Woven harvest basket brimming with apples at roots
+            const bask = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.24, 10), tmat(H_TEX.straw, 0xe8c488)));
+            bask.position.set(0.48, 0.30, 0.44); bask.castShadow = true; inner.add(bask);
+            [[0.44,0.43,0.42],[0.53,0.44,0.45],[0.47,0.43,0.50]].forEach(([ax, ay, az]) => {
+              const ap = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), smat(0xdc2626));
+              ap.position.set(ax, ay, az); inner.add(ap);
+            });
+          } else if (type === 'weathervane') {
+            // Stone & Timber Pillar + Warm Lantern Bracket + Wrought-Iron Compass Cross + Spinning Gold Rooster Vane
+            const stoneM = tmat(H_TEX.realStoneWall, 0xeee8dc), oakM = tmat(H_TEX.carvedOak, 0xdfb98a);
+            const ironM = tmat(H_TEX.wroughtIron, 0xffffff), goldM = tmat(H_TEX.agedGold, 0xffffff);
+            const plinth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 0.74), stoneM));
+            plinth.position.y = 0.17; plinth.castShadow = true; plinth.receiveShadow = true; inner.add(plinth);
+            const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.56, 0.24), oakM));
+            post.position.y = 1.12; post.castShadow = true; inner.add(post);
+            const cap = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.10, 0.36), stoneM));
+            cap.position.y = 1.94; inner.add(cap);
+            // Warm lantern bracket on front of post
+            const brk = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.30), ironM);
+            brk.position.set(0, 1.62, 0.22); inner.add(brk);
+            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.068, 0.16, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            lamp.position.set(0, 1.48, 0.34); inner.add(lamp);
+            const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.07, 6), ironM);
+            lCap.position.set(0, 1.59, 0.34); inner.add(lCap);
+            // Iron mast & N/E/S/W compass crossbars
+            const mast = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.96, 8), ironM));
+            mast.position.y = 2.46; inner.add(mast);
+            [0, Math.PI / 2].forEach(ry => {
+              const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.78, 6), ironM);
+              bar.rotation.z = Math.PI / 2; bar.rotation.y = ry; bar.position.y = 2.48; inner.add(bar);
+            });
+            // Spinning golden rooster weathervane top (gently turns via meta.spinY!)
+            const vane = new THREE.Group(); vane.position.y = 2.86;
+            const arrow = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.86, 6), goldM));
+            arrow.rotation.z = Math.PI / 2; vane.add(arrow);
+            const tip = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.18, 6), goldM);
+            tip.rotation.z = -Math.PI / 2; tip.position.x = 0.48; vane.add(tip);
+            const rBody = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), goldM));
+            rBody.scale.set(1.3, 0.95, 0.45); rBody.position.set(0.02, 0.14, 0); vane.add(rBody);
+            const rHead = new THREE.Mesh(new THREE.SphereGeometry(0.075, 7, 6), goldM);
+            rHead.position.set(0.16, 0.25, 0); vane.add(rHead);
+            const rComb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), smat(0xdc2626));
+            rComb.position.set(0.16, 0.34, 0); vane.add(rComb);
+            const rTail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.20, 0.05), goldM);
+            rTail.position.set(-0.17, 0.22, 0); rTail.rotation.z = 0.45; vane.add(rTail);
+            inner.add(vane);
+            meta.spinY = vane;
+          } else if (type === 'windmill_mini') {
+            // Charming Decorative Garden Windmill: Stone Base, Timber-Framed Plaster Tower, Glowing Window & Rotating 4 Cloth Sails
+            const stoneM = tmat(H_TEX.realStoneWall, 0xeee8dc), plasterM = tmat(H_TEX.plaster, 0xfff8eb);
+            const oakM = tmat(H_TEX.carvedOak, 0x9b6639), roofM = tmat(H_TEX.realRoofTile, 0xffffff);
+            const sailM = tmat(H_TEX.sailCloth, 0xfffdf5);
+            const base = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.44, 8), stoneM));
+            base.position.y = 0.22; base.castShadow = true; base.receiveShadow = true; inner.add(base);
+            const tower = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.56, 8), plasterM));
+            tower.position.y = 1.22; tower.castShadow = true; inner.add(tower);
+            // Tiny wooden door & glowing cottage window
+            const mDoor = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.40, 0.08), oakM));
+            mDoor.position.set(0, 0.62, 0.56); inner.add(mDoor);
+            const mWin = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.06), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            mWin.position.set(0, 1.32, 0.48); inner.add(mWin);
+            // Conical tiled cap
+            const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.62, 8), roofM));
+            cap.position.y = 2.28; cap.castShadow = true; inner.add(cap);
+            // Rotating 4-sail windmill rotor
+            const hub = new THREE.Group(); hub.position.set(0, 1.92, 0.50);
+            const hubCap = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.16, 8), oakM));
+            hubCap.rotation.x = Math.PI / 2; hub.add(hubCap);
+            for (let i = 0; i < 4; i++) {
+              const armG = new THREE.Group(); armG.rotation.z = (i * Math.PI) / 2;
+              const spar = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.12, 0.045), oakM));
+              spar.position.y = 0.58; armG.add(spar);
+              const cloth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.86, 0.022), sailM));
+              cloth.position.set(0.16, 0.66, 0.01); cloth.castShadow = true; armG.add(cloth);
+              hub.add(armG);
+            }
+            inner.add(hub);
+            meta.rotor = hub;
           } else {
           if (type !== 'coop' && type !== 'pigsty' && type !== 'sprinkler' && type !== 'flowerbed' && type !== 'lantern' && type !== 'well' && type !== 'fountain' && type !== 'statue') {
             const plinth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.22, 1.95), tmat(H_TEX.stone, 0xffffff))); plinth.position.y = 0.11; plinth.castShadow = true; inner.add(plinth);
@@ -9740,43 +10215,56 @@
             }
             meta.fountainAnim = { upperDrops, lowerDrops, ripples, pool, midWat };
           } else if (type === 'statue') {
-            // Monumental Sculpted Marble Pedestal with Burnished Antique Gold Harvest Farmer Statue
-            const marble = tmat(H_TEX.sculptedMarble, 0xffffff);
-            const marbleWarm = tmat(H_TEX.sculptedMarble, 0xede6da);
-            const goldM  = tmat(H_TEX.agedGold, 0xffffff);
-            const goldHi = tmat(H_TEX.agedGold, 0xfff4c2);
-            const apron = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.06, 1.78), tmat(H_TEX.fairCobble, 0xede7dc));
+            // Monumental Carved Marble Pedestal with Gleaming Metallic Gold Harvest Statue
+            const marble = tmat(H_TEX.sculptedMarble, 0xfaf6ee);
+            const marbleWarm = tmat(H_TEX.sculptedMarble, 0xe3dac9);
+            const goldM  = new THREE.MeshStandardMaterial({ map: H_TEX.agedGold, color: 0xffdf6b, metalness: 0.56, roughness: 0.28, emissive: new THREE.Color(0x523405), emissiveIntensity: 0.32 });
+            const goldHi = new THREE.MeshStandardMaterial({ map: H_TEX.agedGold, color: 0xfff3a8, metalness: 0.48, roughness: 0.22, emissive: new THREE.Color(0x6b4508), emissiveIntensity: 0.36 });
+            const apron = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.06, 1.86), tmat(H_TEX.gardenPaver, 0xede7dc));
             apron.position.y = 0.03; apron.receiveShadow = true; inner.add(apron);
-            const pBase = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.22, 1.44), marbleWarm));
+            const pBase = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.22, 1.48), marbleWarm));
             pBase.position.y = 0.16; pBase.castShadow = true; inner.add(pBase);
-            const ped = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.68, 1.06), marble));
-            ped.position.y = 0.60; ped.castShadow = true; inner.add(ped);
-            // 4 corner marble pilasters + gold cornice trim
+            const ped = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.70, 1.06), marble));
+            ped.position.y = 0.61; ped.castShadow = true; inner.add(ped);
+            // 4 corner marble pilasters with gilded capitals + cornice trim
             [[-0.50, -0.50], [0.50, -0.50], [-0.50, 0.50], [0.50, 0.50]].forEach(([cx, cz]) => {
-              const pil = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.14), marbleWarm);
-              pil.position.set(cx, 0.60, cz); inner.add(pil);
+              const pil = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.70, 0.15), marbleWarm);
+              pil.position.set(cx, 0.61, cz); inner.add(pil);
+              const pCap = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.18), goldM);
+              pCap.position.set(cx, 0.94, cz); inner.add(pCap);
             });
-            const pTop = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.13, 1.24), marble));
-            pTop.position.y = 0.98; inner.add(pTop);
-            const gTrim = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.045, 1.14), goldM);
-            gTrim.position.y = 1.06; inner.add(gTrim);
-            const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.30, 0.045), goldM);
-            plaque.position.set(0, 0.60, 0.54); inner.add(plaque);
-            // Burnished gold farmer figure with sculpted cloak, straw hat & wheat sheaf
-            const robe = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.44, 0.98, 12), goldM));
-            robe.position.y = 1.54; robe.castShadow = true; inner.add(robe);
-            const shoulders = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.33, 10, 8), goldHi));
-            shoulders.scale.set(1.25, 0.62, 0.85); shoulders.position.y = 1.98; inner.add(shoulders);
-            const head = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), goldHi));
-            head.position.y = 2.28; inner.add(head);
-            const hatBrim = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.055, 12), goldM));
-            hatBrim.position.y = 2.44; inner.add(hatBrim);
-            const hatCrown = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.30, 10), goldHi));
-            hatCrown.position.y = 2.61; inner.add(hatCrown);
-            const sheaf = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.66, 8), goldHi));
-            sheaf.position.set(0.35, 1.72, 0.16); sheaf.rotation.z = -0.25; inner.add(sheaf);
-            const tie = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.022, 6, 10), smat(0x92400e));
-            tie.rotation.x = Math.PI / 2; tie.position.set(0.35, 1.70, 0.16); inner.add(tie);
+            const pTop = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.13, 1.26), marble));
+            pTop.position.y = 1.01; inner.add(pTop);
+            const gTrim = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.055, 1.14), goldHi);
+            gTrim.position.y = 1.09; inner.add(gTrim);
+            const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.34, 0.04), marbleWarm);
+            plaqueFrame.position.set(0, 0.60, 0.535); inner.add(plaqueFrame);
+            const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.26, 0.045), goldHi);
+            plaque.position.set(0, 0.60, 0.55); inner.add(plaque);
+            // Gleaming metallic gold farmer figure with belted cloak, sculpted hat & fanning wheat sheaf
+            const plinthRound = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.50, 0.10, 14), goldM));
+            plinthRound.position.y = 1.15; inner.add(plinthRound);
+            const robe = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.43, 0.96, 14), goldM));
+            robe.position.y = 1.64; robe.castShadow = true; inner.add(robe);
+            const belt = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.032, 6, 16), goldHi);
+            belt.rotation.x = Math.PI / 2; belt.position.y = 1.62; inner.add(belt);
+            const shoulders = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), goldHi));
+            shoulders.scale.set(1.28, 0.60, 0.86); shoulders.position.y = 2.08; inner.add(shoulders);
+            const head = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), goldHi));
+            head.position.y = 2.38; inner.add(head);
+            const hatBrim = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.055, 14), goldM));
+            hatBrim.position.y = 2.54; inner.add(hatBrim);
+            const hatCrown = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.30, 12), goldHi));
+            hatCrown.position.y = 2.71; inner.add(hatCrown);
+            // Sculpted wheat sheaf held in right arm + golden sickle in left
+            const sheaf = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.11, 0.68, 10), goldHi));
+            sheaf.position.set(0.36, 1.82, 0.16); sheaf.rotation.z = -0.24; inner.add(sheaf);
+            const sheafTop = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.24, 10), goldHi);
+            sheafTop.position.set(0.43, 2.20, 0.16); sheafTop.rotation.z = -0.24; inner.add(sheafTop);
+            const tie = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.024, 6, 12), smat(0x92400e));
+            tie.rotation.x = Math.PI / 2; tie.position.set(0.36, 1.80, 0.16); inner.add(tie);
+            const sickle = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.024, 6, 12, Math.PI * 1.15), goldHi);
+            sickle.position.set(-0.36, 1.88, 0.18); sickle.rotation.z = 0.6; inner.add(sickle);
           }
           }
           if (lvl >= 3) { const st = addOutline(new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), smat(0xfde047))); st.position.y = type==='mill' ? 3.45 : 2.95; inner.add(st); }
@@ -9784,7 +10272,7 @@
         return meta;
       }
 
-      const NIGHT_GLOW_TYPES = new Set(['house','market_hall','lantern','bakery','cheese','mill','barn','cowbarn','greenhouse','jam_house','winery','oil_press','pastry_shop','cellar','gazebo','bench','gate','well','scarecrow']);
+      const NIGHT_GLOW_TYPES = new Set(['house','market_hall','lantern','bakery','cheese','mill','barn','cowbarn','greenhouse','jam_house','winery','oil_press','pastry_shop','cellar','gazebo','bench','gate','well','scarecrow','flower_arch','campfire','weathervane','windmill_mini']);
       const CONTACT_SHADOW_SKIP = new Set(['plot','stone_tile','harvester','fence','gate']);
       function decorateTileLighting(meta, type) {
         const sz = tileSizeOf(type);
@@ -10864,7 +11352,6 @@
           method: 'GET',
           headers: {
             'apikey': SB_SYNC.key,
-            'Authorization': 'Bearer ' + SB_SYNC.key,
             'Accept': 'application/json'
           }
         });
