@@ -756,6 +756,37 @@
       position: absolute; left: 50%; top: 38%; width: 9px; height: 9px; border-radius: 2px;
       pointer-events: none; animation: lvlConfettiFall 1.35s cubic-bezier(0.16, 0.85, 0.32, 1) forwards;
     }
+  
+    /* Collapsible Top-Right HUD Drawer */
+    #rightHudDrawer {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.5rem;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.95);
+      transform-origin: top right;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 0 2px;
+      margin-top: -2px;
+    }
+    #rightHudDrawer.open {
+      max-height: 320px;
+      opacity: 1;
+      overflow: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      padding-top: 4px;
+    }
+    #rightHudArrowSvg {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #btnRightHudToggle.open #rightHudArrowSvg {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body>
@@ -902,21 +933,27 @@
       </div>
     </div>
 
-    <!-- TOP-RIGHT EDGE: Settings + Vertical Right-Edge Column (Rewards, Achievements, Event, Silo) -->
-    <div class="hud-actions flex flex-col items-end gap-2 pointer-events-auto">
-      <!-- Top-Right Time-of-Day Quick Toggle + Gear -->
-      <div class="flex items-center gap-1.5">
-        <button id="btnTimeOfDay" class="hud-min-btn w-10 h-10 rounded-full flex items-center justify-center text-lg leading-none text-[#5c3012]" title="Время суток: По МСК (нажми, чтобы сменить)" aria-label="Время суток">☀️</button>
-        <button id="btnSettings" class="hud-min-btn w-10 h-10 rounded-full flex items-center justify-center text-[#5c3012]" title="Настройки" aria-label="Настройки">
-        <svg viewBox="0 0 24 24" class="w-[19px] h-[19px]" fill="none">
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="#fde68a" stroke="#78350f" stroke-width="1.7" stroke-linejoin="round"/>
-          <circle cx="12" cy="12" r="3" fill="#fffbeb" stroke="#78350f" stroke-width="1.7"/>
+    <!-- TOP-RIGHT EDGE: Compact Collapsible Menu Arrow + Expandable Action Stack -->
+    <div class="hud-actions flex flex-col items-end gap-1.5 pointer-events-auto">
+      <button id="btnRightHudToggle" type="button" class="relative hud-min-btn w-10 h-10 rounded-full flex items-center justify-center text-[#5c3012] cursor-pointer" title="Меню фермы (показать / скрыть)" aria-label="Меню фермы" aria-expanded="false">
+        <svg id="rightHudArrowSvg" viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+          <path d="M6.5 9.5L12 15l5.5-5.5" stroke="#5c2d0c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
+        <span id="rightHudBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-rose-500 border-2 border-white text-[10px] font-black text-white flex items-center justify-center shadow-md">!</span>
       </button>
-      </div>
 
-      <!-- Right-Edge Action Stack: Rewards, Achievements, Events (icon-only), Silo -->
-      <div class="flex flex-col items-end gap-2">
+      <!-- Collapsible Right-Edge Drawer: Time, Settings, Rewards, Achievements, Events -->
+      <div id="rightHudDrawer">
+        <!-- Time-of-Day Quick Toggle + Gear -->
+        <div class="flex items-center gap-1.5">
+          <button id="btnTimeOfDay" class="hud-min-btn w-10 h-10 rounded-full flex items-center justify-center text-lg leading-none text-[#5c3012]" title="Время суток: По МСК (нажми, чтобы сменить)" aria-label="Время суток">☀️</button>
+          <button id="btnSettings" class="hud-min-btn w-10 h-10 rounded-full flex items-center justify-center text-[#5c3012]" title="Настройки" aria-label="Настройки">
+            <svg viewBox="0 0 24 24" class="w-[19px] h-[19px]" fill="none">
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="#fde68a" stroke="#78350f" stroke-width="1.7" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" fill="#fffbeb" stroke="#78350f" stroke-width="1.7"/>
+            </svg>
+          </button>
+        </div>
         <!-- Eye-Catching Daily Rewards & Quests -->
         <button id="btnDaily" class="relative hud-reward-btn h-10 px-2.5 sm:px-3 rounded-2xl flex items-center justify-center gap-1.5 text-white" title="Ежедневные награды и задания">
           <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 drop-shadow-sm" fill="none">
@@ -1242,7 +1279,7 @@
 
       <h2 class="mt-3 text-xl sm:text-2xl font-black text-[#3b1b06] leading-tight">Добро пожаловать на твой хутор! 🌻</h2>
       <p class="mt-2 text-xs sm:text-sm font-bold text-[#6b3410] leading-relaxed">
-        Привет! Я Алёна — помогу тебе освоиться на уютной ферме. Покажу, как собирать урожай, строить первые постройки и зарабатывать монеты.
+        Привет! Я Алёна — помогу освоиться на хуторе. Покажу быстрый сбор и посев, кормёжку животных, стройку и расширение леса — а в конце подарю <b>+350$ и 3💎</b>!
       </p>
 
       <div class="mt-4 grid grid-cols-3 gap-2 text-left">
@@ -1251,12 +1288,12 @@
           <div class="mt-1 text-[11px] font-black text-[#4a260a] leading-tight">Сажай и собирай</div>
         </div>
         <div class="rounded-2xl bg-[#fffaf0]/90 border-2 border-[#e4c384] p-2.5 text-center shadow-sm">
-          <div class="text-xl leading-none">🏠</div>
-          <div class="mt-1 text-[11px] font-black text-[#4a260a] leading-tight">Строй и украшай</div>
+          <div class="text-xl leading-none">🥣</div>
+          <div class="mt-1 text-[11px] font-black text-[#4a260a] leading-tight">Корми животных</div>
         </div>
         <div class="rounded-2xl bg-[#fffaf0]/90 border-2 border-[#e4c384] p-2.5 text-center shadow-sm">
-          <div class="text-xl leading-none">🎁</div>
-          <div class="mt-1 text-[11px] font-black text-[#4a260a] leading-tight">Бонус +350$ и 3💎</div>
+          <div class="text-xl leading-none">🪓</div>
+          <div class="mt-1 text-[11px] font-black text-[#4a260a] leading-tight">Расширяй хутор</div>
         </div>
       </div>
 
@@ -1275,7 +1312,7 @@
       <!-- Glossy Emerald Top Progress Ribbon -->
       <div class="alyona-ribbon-header pl-[92px] sm:pl-[106px] pr-3 py-1.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="miniTutStepBadge" class="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#fef08a] to-[#f59e0b] text-[#451a03] border border-[#78350f]/50 shadow-sm shrink-0">⭐ Шаг 1 из 7</span>
+          <span id="miniTutStepBadge" class="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gradient-to-b from-[#fef08a] to-[#f59e0b] text-[#451a03] border border-[#78350f]/50 shadow-sm shrink-0">⭐ Шаг 1 из 8</span>
           <div id="miniTutDots" class="flex items-center gap-1">
             <span class="w-3 h-1.5 rounded-full bg-[#fef08a]"></span>
             <span class="w-3 h-1.5 rounded-full bg-emerald-950/35"></span>
@@ -1728,9 +1765,9 @@
       </div>
       <div class="p-4 space-y-3">
         <div class="glass-card rounded-2xl p-3 text-xs sm:text-sm font-bold text-slate-700 leading-snug">
-          Посмотрите короткую рекламу, чтобы мгновенно восстановить <b class="text-emerald-700">+25 ⚡</b> и продолжить работу на хуторе!
+          Посмотрите короткую рекламу, чтобы мгновенно восстановить <b class="text-emerald-700">+35 ⚡</b> и продолжить работу на хуторе!
         </div>
-        <button id="btnWatchEnergyAd" class="w-full cartoon-btn py-3 px-4 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-500 to-green-600 text-white text-outline">🎬 Смотреть рекламу (+25⚡)</button>
+        <button id="btnWatchEnergyAd" class="w-full cartoon-btn py-3 px-4 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-500 to-green-600 text-white text-outline">🎬 Смотреть рекламу (+35⚡)</button>
         <button id="btnWaitEnergy" class="w-full cartoon-btn py-2 rounded-2xl text-xs font-black bg-white/80 text-slate-700">Подождать восстановления (1⚡ / мин)</button>
       </div>
     </div>
@@ -3030,7 +3067,7 @@
       const todayKey = () => new Date().toISOString().slice(0, 10);
 
       // Deep RPG Multi-Week Progression XP Curve
-      const xpNeedFor = lvl => lvl <= 4 ? [0, 95, 170, 275, 420][Math.max(1, lvl)] : Math.round(620 * Math.pow(1.40, lvl - 5));
+      const xpNeedFor = lvl => lvl <= 4 ? [0, 65, 125, 210, 320][Math.max(1, lvl)] : Math.round(460 * Math.pow(1.32, lvl - 5));
       const heroRankTitle = lvl => lvl >= 20 ? 'Агро-Барон' : (lvl >= 15 ? 'Хозяин долины' : (lvl >= 10 ? 'Агроном' : (lvl >= 6 ? 'Фермер' : (lvl >= 3 ? 'Земледелец' : 'Новичок'))));
 
       const RPG_SKILLS = [
@@ -3075,46 +3112,46 @@
       const itemIconHtml = def => (def && def.id === 'plot') ? PLOT_ICON_SVG : (def ? def.emoji : '');
       const ITEMS = [
         // --- EMPTY GARDEN BED (Build bed once, upgrade fertility forever, plant any unlocked crop!) ---
-        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🌱', cost: 20,   reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        desc: 'Пустая грядка (1×1). С каждым уровнем бесплатно открываются бонусы почвы!' },
+        { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🌱', cost: 15,   reqLvl: 1, maxLvl: 5, upg: [0,0,55,160,420,1100],        desc: 'Пустая грядка (1×1). С каждым уровнем бесплатно открываются бонусы почвы!' },
 
-        // --- CROPS (8 Varieties • Friendly Early Start + RPG Scaling via Skills & Gear) ---
-        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 5,    reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 120,   reward: 9,   desc: 'Семена 5$ • 45 сек → база 9$ (+4$ чистыми). Посев и сбор без ⚡!' },
-        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 8,    reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 13200,   reward: 15,  desc: 'Семена 8$ • 1м 30с → база 15$ (+7$ чистыми). Посев и сбор без ⚡!' },
-        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 13,   reqLvl: 2, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 600,  reward: 24,  desc: 'Семена 13$ • 2м 30с → база 24$ (+11$ чистыми). Со 2 уровня.' },
-        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 20,   reqLvl: 2, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 5400,  reward: 36,  desc: 'Семена 20$ • 4 мин → база 36$ (+16$ чистыми). Со 2 уровня.' },
-        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 32,   reqLvl: 3, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 28800,  reward: 58,  desc: 'Семена 32$ • 6м 30с → база 58$ (+26$ чистыми). С 3 уровня.' },
-        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 52,   reqLvl: 5, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 300,  reward: 82,  desc: 'Семена 52$ • 15 мин → база 82$ (+30$ чистыми). С 5 уровня.' },
-        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 75,   reqLvl: 6, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 10800, reward: 118, desc: 'Семена 75$ • 21 мин → база 118$ (+43$ чистыми). С 6 уровня.' },
-        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 100,  reqLvl: 7, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 10800, reward: 158, desc: 'Семена 100$ • 28 мин → база 158$ (+58$ чистыми). С 7 уровня.' },
+        // --- CROPS (8 Varieties • Snappy 45s–15m Cozy Session Tempo synced with Workshop Cycles) ---
+        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 2,    reqLvl: 1, maxLvl: 5, upg: [0,0,55,160,420,1100],        growSec: 45,    reward: 8,   desc: 'Семена 2$ • 45 сек → база 8$ (+6$ чистыми). Быстрый старт и корм для кур!' },
+        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 4,    reqLvl: 1, maxLvl: 5, upg: [0,0,55,160,420,1100],        growSec: 120,   reward: 15,  desc: 'Семена 4$ • 2 мин → база 15$ (+11$ чистыми). Быстрый корм и доход!' },
+        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 6,    reqLvl: 2, maxLvl: 5, upg: [0,0,55,160,420,1100],        growSec: 180,   reward: 24,  desc: 'Семена 6$ • 3 мин → база 24$ (+18$ чистыми). Со 2 уровня.' },
+        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 14,   reqLvl: 3, maxLvl: 5, upg: [0,0,65,190,480,1250],        growSec: 300,   reward: 55,  desc: 'Семена 14$ • 5 мин → база 55$ (+41$ чистыми). С 3 уровня.' },
+        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 20,   reqLvl: 4, maxLvl: 5, upg: [0,0,75,220,540,1400],        growSec: 420,   reward: 85,  desc: 'Семена 20$ • 7 мин → база 85$ (+65$ чистыми). С 4 уровня.' },
+        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 24,   reqLvl: 5, maxLvl: 5, upg: [0,0,85,240,600,1550],        growSec: 600,   reward: 95,  desc: 'Семена 24$ • 10 мин → база 95$ (+71$ чистыми). С 5 уровня.' },
+        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 28,   reqLvl: 6, maxLvl: 5, upg: [0,0,90,260,650,1650],        growSec: 720,   reward: 112, desc: 'Семена 28$ • 12 мин → база 112$ (+84$ чистыми). С 6 уровня.' },
+        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 40,   reqLvl: 7, maxLvl: 5, upg: [0,0,100,280,720,1800],       growSec: 900,   reward: 185, desc: 'Семена 40$ • 15 мин → база 185$ (+145$ чистыми). С 7 уровня.' },
 
-        // --- BUILDINGS (RPG Long-Term Progression & Earning Multipliers) ---
-        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 100,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,1800,5800,18000],     bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +5% за ур. (макс. 1).' },
-        { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 160,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,900,3000,9500],       siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
-        { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 320,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,1500,5200,16000],     cropBonus: 0.04,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +4% к выручке культур.' },
-        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 200,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,1100,3800,12000],     cycleSec: 90,   reward: 20,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 1м 30с в амбар (база 20$).' },
-        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 900,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,3400,10000,28000],    cycleSec: 200,  reward: 36,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3м 20с (база 36$).' },
-        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 2600, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,7000,18500,46000],    cycleSec: 300,  reward: 46,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 5 мин в амбар (база 46$).' },
-        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 4200, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,10500,27000,66000],   fieldSpeed: 0.12,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +12% за ур.' },
-        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 5600, reqLvl: 6, maxLvl: 4, maxPerField: 2, upg: [0,0,13500,35000,86000],   cycleSec: 540,  reward: 86,  desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 9 мин (база 86$).' },
-        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 8200, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,20500,51000,125000],  cycleSec: 660,  reward: 128, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 11 мин (база 128$).' },
-        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 11000,reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,27000,66000,160000],  cycleSec: 780,  reward: 168, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 13 мин (база 168$).' },
-        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 14500,reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,35000,85000,205000],  cycleSec: 900,  reward: 210, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 15 мин (база 210$).' },
+        // --- BUILDINGS (Smooth Cozy Progression & Earning Multipliers) ---
+        { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 100,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,750,2400,6500],       bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +8% за ур. (макс. 1).' },
+        { id: 'silo',       cat: 'bldgs', name: 'Силос',        emoji: '🌾', size: 1, cost: 120,  reqLvl: 1, maxLvl: 4, maxPerField: 2, upg: [0,0,450,1400,3800],       siloBonus: 25,            desc: 'Компактная башня (1×1): +25 к вместительности культур огорода за ур.' },
+        { id: 'barn',       cat: 'bldgs', name: 'Амбар',        emoji: '🏚️', size: 2, cost: 240,  reqLvl: 2, maxLvl: 4, maxPerField: 2, upg: [0,0,750,2400,6500],       cropBonus: 0.05,          desc: 'Крупный склад продукции (2×2 • 4 клетки): +25 к вместительности товаров за ур. и +5% к выручке культур.' },
+        { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 150,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,550,1800,5200],       cycleSec: 90,   reward: 24,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 1м 30с в амбар (база 24$).' },
+        { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 600,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,1800,5200,13500],     cycleSec: 180,  reward: 48,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (база 48$).' },
+        { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3500,9200,22000],     cycleSec: 240,  reward: 65,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (база 65$).' },
+        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 2400, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,5200,13000,30000],    fieldSpeed: 0.14,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +14% за ур.' },
+        { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 2800, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,6500,16500,39000],    cycleSec: 360,  reward: 110, desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 6 мин (база 110$).' },
+        { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 4200, reqLvl: 6, maxLvl: 4, maxPerField: 1, upg: [0,0,9500,24000,56000],    cycleSec: 420,  reward: 160, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 7 мин (база 160$).' },
+        { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 5800, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,13000,32000,74000],   cycleSec: 480,  reward: 215, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 8 мин (база 215$).' },
+        { id: 'mill',       cat: 'prod', name: 'Мельница',     emoji: '💨', size: 2, cost: 7600, reqLvl: 8, maxLvl: 4, maxPerField: 1, upg: [0,0,17000,42000,96000],   cycleSec: 540,  reward: 260, desc: 'Большая мельница (2×2 • 4 клетки): мелет 🥖 Муку каждые 9 мин (база 260$).' },
         // --- FARM INFRASTRUCTURE BUILDINGS ---
-        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 2100,  reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,5400,14000,36000],    fieldSpeed: 0.08, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +8% за ур.' },
-        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 3100,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,8000,20500,52000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
-        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 9500,  reqLvl: 8,  maxLvl: 4, maxPerField: 1, upg: [0,0,23000,56000,140000],  bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +10%→+32%, меняющийся Хит дня (+25%) и +5% к доходу фермы за ур.' },
-        // --- HIGH-LEVEL PRODUCTION (LVL 10-15) ---
-        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 18500, reqLvl: 10, maxLvl: 4, maxPerField: 2, upg: [0,0,44000,108000,255000], cycleSec: 960,  reward: 260, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 16 мин (база 260$).' },
-        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 24000, reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,58000,140000,325000], cycleSec: 1080, reward: 325, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 18 мин (база 325$).' },
-        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 31000, reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,74000,180000,420000], cycleSec: 1200, reward: 410, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 20 мин (база 410$).' },
-        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 42000, reqLvl: 14, maxLvl: 4, maxPerField: 1, upg: [0,0,98000,240000,550000], cycleSec: 1320, reward: 530, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 22 мин (база 530$).' },
-        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 56000, reqLvl: 15, maxLvl: 4, maxPerField: 1, upg: [0,0,130000,315000,720000],cycleSec: 1440, reward: 690, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 24 мин (база 690$).' },
+        { id: 'watertower',  cat: 'bldgs', name: 'Водонапорная башня', emoji: '🗼', size: 1, cost: 1200,  reqLvl: 4,  maxLvl: 4, maxPerField: 2, upg: [0,0,2800,7200,17000],     fieldSpeed: 0.10, desc: 'Деревянная башня с резервуаром (1×1): ускоряет рост всех культур на поле на +10% за ур.' },
+        { id: 'cellar',      cat: 'bldgs', name: 'Погреб',             emoji: '🏛️', size: 1, cost: 1800,  reqLvl: 5,  maxLvl: 4, maxPerField: 2, upg: [0,0,4000,10000,24000],    cellarBonus: 30,  desc: 'Прохладный каменный погреб (1×1): +30 к вместительности Силоса и +30 к Амбару за ур.' },
+        { id: 'market_hall', cat: 'bldgs', name: 'Ярмарочный павильон',emoji: '🎪', size: 2, cost: 4800,  reqLvl: 7,  maxLvl: 4, maxPerField: 1, upg: [0,0,11000,26000,62000],   bonus: 0.08,      desc: 'Живой прилавок (2×2): 2–5 полок по ур., наценка +10%→+32%, меняющийся Хит дня (+25%) и +8% к доходу фермы за ур.' },
+        // --- HIGH-LEVEL PRODUCTION (LVL 9-13) ---
+        { id: 'sheepfold',   cat: 'prod',  name: 'Овчарня',            emoji: '🐑', size: 2, cost: 9800,  reqLvl: 9,  maxLvl: 4, maxPerField: 2, upg: [0,0,22000,52000,120000],  cycleSec: 600,  reward: 320, desc: 'Уютный загон с овечками (2×2): даёт 🧶 Шерсть каждые 10 мин (база 320$).' },
+        { id: 'jam_house',   cat: 'prod',  name: 'Вареньеварня',       emoji: '🍓', size: 2, cost: 12500, reqLvl: 10, maxLvl: 4, maxPerField: 1, upg: [0,0,28000,66000,150000],  cycleSec: 660,  reward: 420, desc: 'Домик с медным котлом (2×2): варит 🫙 Варенье каждые 11 мин (база 420$).' },
+        { id: 'winery',      cat: 'prod',  name: 'Винодельня',         emoji: '🍷', size: 2, cost: 16000, reqLvl: 11, maxLvl: 4, maxPerField: 1, upg: [0,0,36000,84000,190000],  cycleSec: 720,  reward: 520, desc: 'Каменная винодельня с бочками (2×2): выдерживает 🍷 Вино каждые 12 мин (база 520$).' },
+        { id: 'oil_press',   cat: 'prod',  name: 'Маслобойня',         emoji: '🌻', size: 2, cost: 21000, reqLvl: 12, maxLvl: 4, maxPerField: 1, upg: [0,0,46000,108000,240000], cycleSec: 780,  reward: 640, desc: 'Бревенчатая маслобойня с жерновом (2×2): отжимает 🫒 Масло каждые 13 мин (база 640$).' },
+        { id: 'pastry_shop', cat: 'prod',  name: 'Кондитерская',       emoji: '🍰', size: 2, cost: 28000, reqLvl: 13, maxLvl: 4, maxPerField: 1, upg: [0,0,60000,140000,310000], cycleSec: 900,  reward: 860, desc: 'Деревенская кондитерская (2×2): печёт 🎂 Хуторской торт каждые 15 мин (база 860$).' },
 
-        // --- AUTOMATION (Online-Only RPG Helpers, ZERO Energy Cost) ---
-        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 700,  reqLvl: 3, maxLvl: 4, maxPerField: 4, upg: [0,0,2800,8600,24000],     autoType: 'speed',          desc: 'Поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет рост на +12% за ур. Работает только пока вы в игре.' },
-        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 600, reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,2200,6600,18000], autoType: 'egg', desc: 'Собирает готовые яйца с 3 ближайших курятников без ⚡ (до 2 на поле). Работает только пока вы в игре.' },
-        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 6800, reqLvl: 6, maxLvl: 4, maxPerField: 1, upg: [0,0,15500,38000,94000],   autoType: 'harvest',        desc: 'Ездит по полю и собирает спелый урожай без ⚡ (макс. 1 на поле; посадка ручная). Работает только пока вы в игре.' },
-        { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 22000,reqLvl: 10,maxLvl: 4, maxPerField: 1, upg: [0,0,48000,115000,275000], autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +4% к доходу (макс. 1 на поле). Работает только пока вы в игре.' },
+        // --- AUTOMATION (Online-Only Helpers, ZERO Energy Cost) ---
+        { id: 'sprinkler',  cat: 'auto',  name: 'Поливалка',    emoji: '💧', cost: 500,  reqLvl: 3, maxLvl: 4, maxPerField: 4, upg: [0,0,1600,4600,12000],     autoType: 'speed',          desc: 'Поливает 8 грядок вокруг себя (3×3) без ⚡ и ускоряет рост на +12% за ур. Работает только пока вы в игре.' },
+        { id: 'egg_collector', cat: 'auto', name: 'Авто-Сборщик яиц', emoji: '🥚', cost: 450, reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,1400,4000,10500], autoType: 'egg', desc: 'Собирает готовые яйца с 3 ближайших курятников без ⚡ (до 2 на поле). Работает только пока вы в игре.' },
+        { id: 'harvester',  cat: 'auto',  name: 'Авто-Комбайн', emoji: '🚜', cost: 3800, reqLvl: 6, maxLvl: 4, maxPerField: 1, upg: [0,0,8500,21000,50000],    autoType: 'harvest',        desc: 'Ездит по полю и собирает спелый урожай без ⚡ (макс. 1 на поле; посадка ручная). Работает только пока вы в игре.' },
+        { id: 'drone',      cat: 'auto',  name: 'Дрон-Сборщик', emoji: '🚁', cost: 11500,reqLvl: 9, maxLvl: 4, maxPerField: 1, upg: [0,0,25000,60000,140000],  autoType: 'drone',          desc: 'Облетает всё поле без ⚡ и даёт +4% к доходу (макс. 1 на поле). Работает только пока вы в игре.' },
 
         // --- DECOR SHOP (All for Gold, Zero Energy, No Level Locks!) ---
         { id: 'stone_tile', cat: 'decor', name: 'Садовая плитка',     emoji: '🪨', cost: 18,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.01, desc: 'Каменная тротуарная плитка для уютных дорожек и дворика (+1% к доходу).' },
@@ -3176,16 +3213,16 @@
           ownedHouseStyles: ['classic'],
           houseRestAt: 0,
           houseBuff: null,
-          gold: 220, gems: 8, xp: 0, level: 1, sp: 0,
+          gold: 300, gems: 15, xp: 0, level: 1, sp: 0,
           energy: 60, energyTimer: 0,
           skills: { agronomy: 0, trade: 0, stamina: 0, luck: 0 },
           gear: { gloves: 0, boots: 0, hat: 0 },
           daily: { date: todayKey(), streak: 1, claimedLogin: false, claimedFreeGems: false, harvests: 0, actions: 0, earned: 0, claimedQ: [] },
           fields: {
             0: {
-              '3,2': { type: 'wheat', lvl: 1, prog: 1, ready: 0, autoTimer: 0, rot: 0 },
               '2,2': { type: 'wheat', lvl: 1, prog: 1, ready: 0, autoTimer: 0, rot: 0 },
-              '4,2': { type: 'plot',  lvl: 1, prog: 0, ready: 0, autoTimer: 0, rot: 0 },
+              '3,2': { type: 'wheat', lvl: 1, prog: 1, ready: 0, autoTimer: 0, rot: 0 },
+              '4,2': { type: 'wheat', lvl: 1, prog: 1, ready: 0, autoTimer: 0, rot: 0 },
               '3,3': { type: 'plot',  lvl: 1, prog: 0, ready: 0, autoTimer: 0, rot: 0 }
             },
             1: {}, 2: {}, 3: {}
@@ -3295,42 +3332,42 @@
       if (!Array.isArray(S.fair.shelves)) S.fair.shelves = [];
 
       const GOODS = {
-        wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 9,   reqLvl: 1 },
-        potato:       { id: 'potato',       name: 'Картофель', emoji: '🥔', price: 15,  reqLvl: 1 },
+        wheat:        { id: 'wheat',        name: 'Пшеница',   emoji: '🌾', price: 8,   reqLvl: 1 },
+        corn:         { id: 'corn',         name: 'Кукуруза',  emoji: '🌽', price: 15,  reqLvl: 1 },
         carrot:       { id: 'carrot',       name: 'Морковь',   emoji: '🥕', price: 24,  reqLvl: 2 },
-        sunflower:    { id: 'sunflower',    name: 'Подсолнух', emoji: '🌻', price: 36,  reqLvl: 2 },
-        berry:        { id: 'berry',        name: 'Клубника',  emoji: '🍓', price: 58,  reqLvl: 3 },
-        corn:         { id: 'corn',         name: 'Кукуруза',  emoji: '🌽', price: 82,  reqLvl: 5 },
-        grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 118, reqLvl: 6 },
-        pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 158, reqLvl: 7 },
-        egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 20,  reqLvl: 1 },
-        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 36,  reqLvl: 3 },
-        honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 46,  reqLvl: 4 },
-        milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 86,  reqLvl: 6 },
-        bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 128, reqLvl: 7 },
-        cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 168, reqLvl: 8 },
-        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 210, reqLvl: 9 },
-        wool:         { id: 'wool',         name: 'Шерсть',    emoji: '🧶', price: 260, reqLvl: 10 },
-        jam:          { id: 'jam',          name: 'Варенье',   emoji: '🫙', price: 325, reqLvl: 11 },
-        wine:         { id: 'wine',         name: 'Вино',      emoji: '🍷', price: 410, reqLvl: 12 },
-        oil:          { id: 'oil',          name: 'Масло',     emoji: '🫒', price: 530, reqLvl: 14 },
-        cake:         { id: 'cake',         name: 'Торт',      emoji: '🎂', price: 690, reqLvl: 15 }
+        sunflower:    { id: 'sunflower',    name: 'Подсолнух', emoji: '🌻', price: 55,  reqLvl: 3 },
+        potato:       { id: 'potato',       name: 'Картофель', emoji: '🥔', price: 85,  reqLvl: 4 },
+        grape:        { id: 'grape',        name: 'Виноград',  emoji: '🍇', price: 95,  reqLvl: 5 },
+        pumpkin:      { id: 'pumpkin',      name: 'Тыква',     emoji: '🎃', price: 112, reqLvl: 6 },
+        berry:        { id: 'berry',        name: 'Клубника',  emoji: '🍓', price: 185, reqLvl: 7 },
+        egg:          { id: 'egg',          name: 'Яйца',      emoji: '🥚', price: 24,  reqLvl: 1 },
+        truffle:      { id: 'truffle',      name: 'Трюфель',   emoji: '🍄', price: 48,  reqLvl: 3 },
+        honey:        { id: 'honey',        name: 'Мёд',       emoji: '🍯', price: 65,  reqLvl: 4 },
+        milk:         { id: 'milk',         name: 'Молоко',    emoji: '🥛', price: 110, reqLvl: 5 },
+        bread:        { id: 'bread',        name: 'Хлеб',      emoji: '🍞', price: 160, reqLvl: 6 },
+        cheese_wheel: { id: 'cheese_wheel', name: 'Сыр',       emoji: '🧀', price: 215, reqLvl: 7 },
+        flour:        { id: 'flour',        name: 'Мука',      emoji: '🥖', price: 260, reqLvl: 8 },
+        wool:         { id: 'wool',         name: 'Шерсть',    emoji: '🧶', price: 320, reqLvl: 9 },
+        jam:          { id: 'jam',          name: 'Варенье',   emoji: '🫙', price: 420, reqLvl: 10 },
+        wine:         { id: 'wine',         name: 'Вино',      emoji: '🍷', price: 520, reqLvl: 11 },
+        oil:          { id: 'oil',          name: 'Масло',     emoji: '🫒', price: 640, reqLvl: 12 },
+        cake:         { id: 'cake',         name: 'Торт',      emoji: '🎂', price: 860, reqLvl: 13 }
       };
       const BLDG_PRODUCT = { coop: 'egg', pigsty: 'truffle', apiary: 'honey', cowbarn: 'milk', bakery: 'bread', cheese: 'cheese_wheel', mill: 'flour', sheepfold: 'wool', jam_house: 'jam', winery: 'wine', oil_press: 'oil', pastry_shop: 'cake' };
       const ANIMAL_PROD_TYPES = new Set(['coop', 'pigsty', 'apiary', 'cowbarn', 'sheepfold']);
       const PROD_RECIPES = {
-        coop:        { verb: 'Покормить кур',     xp: 6,  inputs: [{ id: 'wheat', qty: 2 }] },
-        pigsty:      { verb: 'Покормить поросят', xp: 10, inputs: [{ id: 'potato', qty: 2 }] },
-        apiary:      { verb: 'Запустить сбор',    xp: 12, inputs: [{ id: 'sunflower', qty: 2 }] },
-        cowbarn:     { verb: 'Покормить коров',   xp: 15, inputs: [{ id: 'corn', qty: 2 }] },
-        bakery:      { verb: 'Испечь хлеб',       xp: 18, inputs: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 1 }] },
-        cheese:      { verb: 'Сварить сыр',       xp: 22, inputs: [{ id: 'milk', qty: 2 }] },
-        mill:        { verb: 'Смолоть муку',      xp: 24, inputs: [{ id: 'wheat', qty: 3 }] },
-        sheepfold:   { verb: 'Покормить овец',    xp: 26, inputs: [{ id: 'carrot', qty: 2 }] },
-        jam_house:   { verb: 'Сварить варенье',   xp: 30, inputs: [{ id: 'berry', qty: 3 }] },
-        winery:      { verb: 'Запустить отжим',   xp: 34, inputs: [{ id: 'grape', qty: 3 }] },
-        oil_press:   { verb: 'Отжать масло',      xp: 38, inputs: [{ id: 'sunflower', qty: 3 }] },
-        pastry_shop: { verb: 'Испечь торт',       xp: 48, inputs: [{ id: 'flour', qty: 1 }, { id: 'egg', qty: 1 }, { id: 'berry', qty: 2 }] }
+        coop:        { verb: 'Покормить кур',     xp: 8,  inputs: [{ id: 'wheat', qty: 2 }] },
+        pigsty:      { verb: 'Покормить поросят', xp: 12, inputs: [{ id: 'carrot', qty: 2 }] },
+        apiary:      { verb: 'Запустить сбор',    xp: 14, inputs: [{ id: 'corn', qty: 2 }] },
+        cowbarn:     { verb: 'Покормить коров',   xp: 18, inputs: [{ id: 'corn', qty: 2 }] },
+        bakery:      { verb: 'Испечь хлеб',       xp: 22, inputs: [{ id: 'wheat', qty: 2 }, { id: 'egg', qty: 1 }] },
+        cheese:      { verb: 'Сварить сыр',       xp: 26, inputs: [{ id: 'milk', qty: 2 }] },
+        mill:        { verb: 'Смолоть муку',      xp: 28, inputs: [{ id: 'wheat', qty: 3 }] },
+        sheepfold:   { verb: 'Покормить овец',    xp: 30, inputs: [{ id: 'carrot', qty: 2 }] },
+        jam_house:   { verb: 'Сварить варенье',   xp: 36, inputs: [{ id: 'berry', qty: 2 }] },
+        winery:      { verb: 'Запустить отжим',   xp: 40, inputs: [{ id: 'grape', qty: 2 }] },
+        oil_press:   { verb: 'Отжать масло',      xp: 44, inputs: [{ id: 'sunflower', qty: 2 }] },
+        pastry_shop: { verb: 'Испечь торт',       xp: 55, inputs: [{ id: 'flour', qty: 1 }, { id: 'egg', qty: 1 }, { id: 'berry', qty: 1 }] }
       };
       function getProdQueue(tile) {
         if (!tile) return 0;
@@ -3356,7 +3393,7 @@
       function siloCapacity() {
         let extra = 0;
         S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t.type === 'silo') extra += 25 * (t.lvl || 1); if (t.type === 'cellar') extra += 30 * (t.lvl || 1); }));
-        return 35 + extra;
+        return 50 + extra;
       }
       function barnProdTotal() {
         return Object.entries(S.inv || {}).reduce((a, [k, v]) => a + (!isSiloGood(k) ? (v || 0) : 0), 0);
@@ -3364,7 +3401,7 @@
       function barnProdCapacity() {
         let extra = 0;
         S.zones.forEach(fid => Object.values(S.fields[fid] || {}).forEach(t => { if (t.type === 'barn') extra += 25 * (t.lvl || 1); if (t.type === 'cellar') extra += 30 * (t.lvl || 1); }));
-        return 25 + extra;
+        return 40 + extra;
       }
       function barnTotal() { return siloTotal() + barnProdTotal(); }
       function barnCapacity() { return siloCapacity() + barnProdCapacity(); }
@@ -3442,11 +3479,11 @@
       }
       ensureOrders();
 
-      // Special-Actions Energy Pool (60 base ⚡, 1⚡ per 35s; basic planting & harvest are FREE!)
+      // Balanced ~15-min Active Play Energy Pool (60 base ⚡, 1⚡/min regen; harvest & feed 1⚡, build/upgrade 3⚡, Rewarded Ad +35⚡)
       const maxEnergy = () => 60 + (S.skills.stamina || 0) * 8 + RPG_GEAR[1].vals[S.gear.boots || 0];
       const activeHouseBuffId = () => (S.houseBuff && S.houseBuff.until > Date.now()) ? S.houseBuff.id : null;
       const energyRegenSec = () => {
-        let sec = Math.max(16, 35 / (1 + (S.skills.stamina || 0) * 0.08));
+        let sec = Math.max(25, 60 / (1 + (S.skills.stamina || 0) * 0.08));
         if (activeHouseBuffId() === 'kvass') sec /= 1.5;
         return sec;
       };
@@ -3666,7 +3703,7 @@
 
       // Shared warm evening point-light pool (6 steady world-locked lights — never shift or swap on camera rotation!)
       const eveningPointLights = Array.from({ length: 6 }, () => {
-        const pl = new THREE.PointLight(0xffb44c, 0, 12.5, 1.75);
+        const pl = new THREE.PointLight(0xffaa44, 0, 7.5, 2.0);
         pl.visible = true;
         pl.userData.tx = 0; pl.userData.ty = 2; pl.userData.tz = 0; pl.userData.active = false;
         scene.add(pl);
@@ -3872,8 +3909,8 @@
             for (let i = 0; i < tm.nightHalos.length; i++) {
               const h = tm.nightHalos[i];
               h.sprite.visible = glowAmt > 0.02;
-              h.sprite.material.opacity = glowAmt * h.maxOp;
-              const sc = h.baseScale * (0.85 + 0.28 * glowAmt);
+              h.sprite.material.opacity = glowAmt * h.maxOp * 0.44;
+              const sc = h.baseScale * (0.70 + 0.16 * glowAmt);
               h.sprite.scale.set(sc, sc, 1);
             }
           }
@@ -3883,7 +3920,7 @@
               w.mat.color.copy(w.dayCol).lerp(_winNightCol, glowAmt * 0.92);
               if (w.mat.emissive) {
                 w.mat.emissive.copy(_winNightEmissive);
-                w.mat.emissiveIntensity = glowAmt * 1.15;
+                w.mat.emissiveIntensity = glowAmt * 0.65;
               }
             }
           }
@@ -3926,7 +3963,7 @@
               pl.position.x += (pl.userData.tx - pl.position.x) * posLerp;
               pl.position.y += (pl.userData.ty - pl.position.y) * posLerp;
               pl.position.z += (pl.userData.tz - pl.position.z) * posLerp;
-              pl.intensity += (glowAmt * 1.15 - pl.intensity) * posLerp;
+              pl.intensity += (glowAmt * 0.36 - pl.intensity) * posLerp;
             } else {
               pl.intensity += (0 - pl.intensity) * posLerp;
             }
@@ -5364,6 +5401,7 @@
       const forestGroup = new THREE.Group();
       env.add(forestGroup);
       let forestClickables = [];
+      let forestSignPos = null;
 
       // Real seamless hand-painted realistic-cartoon foliage & bark textures!
       const _tTex = (path, rx = 2, ry = 2) => {
@@ -6328,20 +6366,22 @@
         _instPool = { shadows: [], ferns: [], rocks: [], mushStems: [], mushRed: [], mushBrown: [] };
         const hw = curGridW() / 2, hh = curGridH() / 2;
         const canExpand = (S.fieldSizes[S.activeField] || 0) < FIELD_TIERS.length - 1;
+        const signX = hw + 2.35, signZ = -1.15;
+        forestSignPos = canExpand ? { x: signX, y: 2.05, z: signZ } : null;
         const spots = [];
         // Inner lush ring + slightly wider outer forest spacing (cuts draw calls & GPU fill-rate by ~45% with identical fullness!)
         for (let z = -hh - 4.5; z <= hh + 1.6; z += 3.6) {
           for (let dx = 3.0; dx <= 20.5; dx += (dx < 9.5 ? 3.5 : 4.6)) {
-            const isFarForest = dx >= 5.5 && dx <= 15.0;
-            spots.push([-(hw + dx) + (hash(z*3.1+dx)-0.5)*1.3, z + (hash(dx*5.3+z)-0.5)*1.2, isFarForest]);
-            spots.push([ (hw + dx) + (hash(z*4.7+dx)-0.5)*1.3, z + (hash(dx*2.9+z)-0.5)*1.2, isFarForest]);
+            const isClearable = dx >= 3.0 && dx <= 15.0;
+            spots.push([-(hw + dx) + (hash(z*3.1+dx)-0.5)*1.3, z + (hash(dx*5.3+z)-0.5)*1.2, isClearable]);
+            spots.push([ (hw + dx) + (hash(z*4.7+dx)-0.5)*1.3, z + (hash(dx*2.9+z)-0.5)*1.2, isClearable]);
           }
         }
         for (let x = -hw - 9.5; x <= hw + 9.5; x += 3.8) {
           for (let dz = 2.0; dz <= 14.0; dz += (dz < 8.0 ? 3.5 : 4.5)) {
             const fz = -(hh + dz) + (hash(x*2.3+dz)-0.5)*1.2;
             if (fz < -25.5) continue;
-            spots.push([x + (hash(x*6.1+dz)-0.5)*1.2, fz, dz >= 5.5 && dz <= 13.0]);
+            spots.push([x + (hash(x*6.1+dz)-0.5)*1.2, fz, dz >= 2.0 && dz <= 13.0]);
           }
         }
         for (let x = -38; x <= 38; x += 6.2) {
@@ -6351,6 +6391,7 @@
         }
         spots.forEach(([tx, tz, isClearable], idx) => {
           if (Math.hypot(tx - 7.65, tz - (hh + 4.95)) < 4.5) return;
+          if (canExpand && Math.hypot(tx - signX, tz - signZ) < 2.25) return;
           const sc = 0.86 + hash(idx * 11.7) * 0.36;
           const m = idx % 7;
           // Cast real directional shadows only for inner edge trees whose shadows reach the farm/road
@@ -6364,6 +6405,70 @@
           }
           forestGroup.add(tree);
         });
+        // Cozy 3D Woodcutter's Stump with Stuck Axe + Rustic Signpost at the forest edge (makes territory expansion obvious!)
+        if (canExpand && forestSignPos) {
+          const lm = new THREE.Group();
+          lm.position.set(signX, -0.32, signZ);
+          const barkM = new THREE.MeshStandardMaterial({ color: 0x6e472b, roughness: 0.92 });
+          const ringM = new THREE.MeshStandardMaterial({ color: 0xe6c38d, roughness: 0.85 });
+          const woodM = new THREE.MeshStandardMaterial({ color: 0x9c6233, roughness: 0.88 });
+          const boardM = new THREE.MeshStandardMaterial({ color: 0xd9a86c, roughness: 0.84 });
+          const steelM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.65 });
+          const edgeM  = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.8 });
+          const handleM = new THREE.MeshStandardMaterial({ color: 0xb97a45, roughness: 0.8 });
+          // Ground shadow under stump & signpost
+          const sh = new THREE.Mesh(_unitPlaneGeo, treeShadowMat);
+          sh.rotation.x = -Math.PI / 2; sh.scale.set(2.5, 2.2, 1); sh.position.set(0.05, 0.02, 0.05);
+          lm.add(sh);
+          // Tree stump
+          const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.54, 0.56, 10), barkM);
+          stump.position.set(-0.22, 0.28, 0.14); stump.castShadow = true; stump.receiveShadow = true;
+          lm.add(stump);
+          const stumpTop = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.04, 10), ringM);
+          stumpTop.position.set(-0.22, 0.56, 0.14);
+          lm.add(stumpTop);
+          // 3D Axe stuck into the stump
+          const axeGrp = new THREE.Group();
+          axeGrp.position.set(-0.18, 0.56, 0.12);
+          axeGrp.rotation.set(0.18, 0.55, -0.48);
+          const axeHead = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.07), steelM);
+          axeHead.position.set(0.06, 0.08, 0); axeHead.castShadow = true;
+          axeGrp.add(axeHead);
+          const axeEdge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.23, 0.04), edgeM);
+          axeEdge.position.set(0.20, 0.08, 0);
+          axeGrp.add(axeEdge);
+          const axeHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 0.88, 7), handleM);
+          axeHandle.position.set(-0.08, 0.42, 0); axeHandle.rotation.z = 0.22; axeHandle.castShadow = true;
+          axeGrp.add(axeHandle);
+          lm.add(axeGrp);
+          // Rustic wooden signpost pointing toward the forest
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 1.55, 7), woodM);
+          post.position.set(0.46, 0.77, -0.18); post.castShadow = true; post.receiveShadow = true;
+          lm.add(post);
+          const signBoard = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.34, 0.08), boardM);
+          signBoard.position.set(0.54, 1.32, -0.16); signBoard.rotation.set(0, -0.32, 0.04); signBoard.castShadow = true;
+          lm.add(signBoard);
+          // Little green emblem bar on signpost
+          const signAccent = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.095), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 }));
+          signAccent.position.set(0.54, 1.32, -0.16); signAccent.rotation.set(0, -0.32, 0.04);
+          lm.add(signAccent);
+          // Small pile of cut firewood logs beside stump
+          for (let li = 0; li < 3; li++) {
+            const logM = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.11, 0.52, 7), barkM);
+            logM.rotation.z = Math.PI / 2; logM.rotation.y = 0.35;
+            logM.position.set(0.22 + (li === 2 ? 0.0 : (li - 0.5) * 0.19), li === 2 ? 0.25 : 0.10, 0.54);
+            logM.castShadow = true;
+            lm.add(logM);
+          }
+          lm.traverse(obj => {
+            if (obj.isMesh) {
+              obj.userData.landmark = 'forest';
+              obj.userData.isForestSign = true;
+              forestClickables.push(obj);
+            }
+          });
+          forestGroup.add(lm);
+        }
         // Flush all batched shadows & root details in just 6 InstancedMesh draw calls!
         _flushInstMesh(_unitPlaneGeo, treeShadowMat, _instPool.shadows);
         _flushInstMesh(TREE3D_ASSETS.fernGeo, TREE3D_ASSETS.fernMat, _instPool.ferns);
@@ -9349,8 +9454,7 @@
             // Warm glowing barn lantern on shelter front beam (lights up at night)
             const bLantern = new THREE.Mesh(new THREE.SphereGeometry(0.065, 7, 7), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
             bLantern.position.set(0, 0.95, -0.09); inner.add(bLantern);
-            // Cozy flower box on right side wall of shelter
-            if (typeof addFlowerBox === 'function') addFlowerBox(inner, 0.98, 0.62, -0.58, Math.PI / 2);
+            // Clean shelter side wall (no protruding flower box)
 
             // Stacked golden hay bales inside shelter corner + wooden hay feeding trough + water trough
             const hay1 = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.32), strawMat));
@@ -11044,9 +11148,6 @@
         meta._mergedGeos = [];
         buckets.forEach(list => {
           if (list.length < 2) {
-            const single = list[0];
-            single.matrixAutoUpdate = false;
-            single.updateMatrix();
             return;
           }
           const sample = list[0];
@@ -11064,8 +11165,6 @@
             const mergedMesh = new THREE.Mesh(mergedGeo, sample.material);
             mergedMesh.castShadow = sample.castShadow;
             mergedMesh.receiveShadow = sample.receiveShadow;
-            mergedMesh.matrixAutoUpdate = false;
-            mergedMesh.updateMatrix();
             meta.group.add(mergedMesh);
             meta._mergedGeos.push(mergedGeo);
           }
@@ -11081,6 +11180,7 @@
           meta._mergedGeos = null;
         }
       }
+
 
       function rebuildTile(key, pop = false) {
         if (tileMeshes[key]) {
@@ -12048,7 +12148,7 @@
         document.getElementById('energyAdSub').textContent = `Сейчас: ${S.energy} / ${maxEnergy()} ⚡`;
         const btn = document.getElementById('btnWatchEnergyAd');
         btn.disabled = false;
-        btn.textContent = '🎬 Смотреть рекламу (+25⚡)';
+        btn.textContent = '🎬 Смотреть рекламу (+35⚡)';
         document.getElementById('energyAdModal').classList.remove('hidden');
       }
       function closeEnergyAdModal() {
@@ -12066,10 +12166,10 @@
         btn.disabled = true;
         const grantReward = () => {
           adWatching = false;
-          S.energy = Math.min(maxEnergy(), S.energy + 25);
+          S.energy = Math.min(maxEnergy(), S.energy + 35);
           SFX.fanfare();
           spawnBurst(0, 1.4, 0, 0x38bdf8, 16);
-          toast('⚡ Энергия восстановлена (+25⚡) за просмотр рекламы!');
+          toast('⚡ Энергия восстановлена (+35⚡) за просмотр рекламы!');
           document.getElementById('energyAdModal').classList.add('hidden');
           save();
         };
@@ -12085,7 +12185,7 @@
         if (VK.ready && window.vkBridge && typeof window.vkBridge.send === 'function') {
           btn.textContent = '🎬 Загрузка рекламы VK...';
           window.vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
-            .then(res => { if (res && res.result) grantReward(); else { adWatching = false; btn.disabled = false; btn.textContent = '🎬 Смотреть рекламу (+25⚡)'; toast('Реклама не была досмотрена до конца'); } })
+            .then(res => { if (res && res.result) grantReward(); else { adWatching = false; btn.disabled = false; btn.textContent = '🎬 Смотреть рекламу (+35⚡)'; toast('Реклама не была досмотрена до конца'); } })
             .catch(() => runSimulatedAd());
         } else {
           runSimulatedAd();
@@ -12113,7 +12213,7 @@
         let lvlBonusGems = 0;
         while (S.xp >= xpNeedFor(S.level)) {
           S.xp -= xpNeedFor(S.level); S.level++; S.sp++;
-          const g = 60 + S.level * 30;
+          const g = 80 + S.level * 40;
           const gm = 2;
           S.gold += g; S.stats.totalEarned = (S.stats.totalEarned || 0) + g;
           S.gems = (S.gems || 0) + gm;
@@ -12394,6 +12494,8 @@
         document.getElementById('hudGold').textContent = S.gold;
         document.getElementById('hudGems').textContent = S.gems;
         document.getElementById('hudEnergy').textContent = `${S.energy}/${maxEnergy()}`;
+        const _ePill = document.getElementById('btnEnergyPill');
+        if (_ePill) _ePill.classList.toggle('hud-cta-pulse', S.tutFullDone && S.energy <= 10);
         const eCd = document.getElementById('hudEnergyCd');
         if (S.energy < maxEnergy()) {
           eCd.textContent = `${Math.max(1, Math.ceil(energyRegenSec() - (S.energyTimer || 0)))}с`;
@@ -12416,6 +12518,7 @@
         const aCount = countClaimableAch(), aDot = document.getElementById('achDot'), aBtn = document.getElementById('btnAch');
         if (aCount > 0) { aDot.textContent = aCount; aDot.classList.remove('hidden'); if (aBtn) aBtn.classList.add('hud-cta-pulse'); }
         else { aDot.classList.add('hidden'); if (aBtn) aBtn.classList.remove('hud-cta-pulse'); }
+        if (typeof syncRightHudBadge === 'function') syncRightHudBadge(dCount + aCount);
         ensureOrders();
         const readyOrd = S.orders.filter(canFillOrder).length;
         const oDot = document.getElementById('ordersDot');
@@ -12475,6 +12578,44 @@
         SFX.unlock(); SFX.ui(); resetArmed = false; renderSettingsModal();
         document.getElementById('settingsModal').classList.remove('hidden');
       });
+
+      let rightHudOpen = false;
+      try { rightHudOpen = localStorage.getItem('mf_right_hud_open') === '1'; } catch (_) {}
+      let _lastRightNotifCount = 0;
+      function syncRightHudBadge(totalCount) {
+        if (typeof totalCount === 'number') _lastRightNotifCount = totalCount;
+        const b = document.getElementById('rightHudBadge');
+        if (!b) return;
+        if (!rightHudOpen && _lastRightNotifCount > 0) {
+          b.textContent = _lastRightNotifCount > 9 ? '9+' : String(_lastRightNotifCount);
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      }
+      function setRightHudOpen(open, persist = true) {
+        rightHudOpen = Boolean(open);
+        const dr = document.getElementById('rightHudDrawer');
+        const btn = document.getElementById('btnRightHudToggle');
+        if (dr) dr.classList.toggle('open', rightHudOpen);
+        if (btn) {
+          btn.classList.toggle('open', rightHudOpen);
+          btn.setAttribute('aria-expanded', rightHudOpen ? 'true' : 'false');
+        }
+        if (persist) {
+          try { localStorage.setItem('mf_right_hud_open', rightHudOpen ? '1' : '0'); } catch (_) {}
+        }
+        syncRightHudBadge();
+      }
+      const _btnRightHud = document.getElementById('btnRightHudToggle');
+      if (_btnRightHud) {
+        _btnRightHud.addEventListener('click', ev => {
+          ev.stopPropagation();
+          SFX.ui();
+          setRightHudOpen(!rightHudOpen, true);
+        });
+      }
+      setRightHudOpen(rightHudOpen, false);
 
       let _miniTutBtnFn = null;
       document.getElementById('btnMiniTutAction').addEventListener('click', () => {
@@ -12745,19 +12886,21 @@
         const emptyBedEntry = curTileEntries.find(([, t]) => t.type === 'plot');
         const ripeEntry = curTileEntries.find(([, t]) => isCrop(t.type) && t.prog >= 1);
 
-        const TOTAL_STEPS = 7;
+        const coopEntry = curTileEntries.find(([, t]) => t && t.type === 'coop');
+        const hasFedCoop = Boolean(S.tutFedCoop || field0Vals.some(t => t && t.type === 'coop' && (getProdQueue(t) > 0 || (t.ready || 0) > 0)));
+        const TOTAL_STEPS = 8;
         let stepNum = 1;
         let nextBadge = '', nextTitle = '', nextSub = '', nextProg = '';
         let nextBtnHtml = '', nextBtnFn = null, focusTarget = null;
         _tutWorldTarget = null;
         _tutDragDemo = null;
 
-        if (harvestsCount < 1 && ripeEntry) {
+        if (harvestsCount < 3 && ripeEntry) {
           stepNum = 1;
           nextBadge = `⭐ Шаг 1 из ${TOTAL_STEPS}`;
           nextTitle = '🧺 Собери первый урожай!';
-          nextSub = 'Привет! Я Алёна. Зажми корзинку «Сбор» справа снизу и потяни её прямо на спелую пшеницу!';
-          nextProg = '0/1';
+          nextSub = 'Привет! Я Алёна. Зажми корзинку «Сбор» справа снизу и проведи по всем трём спелым грядкам!';
+          nextProg = `${harvestsCount}/3`;
           const [rc, rr] = ripeEntry[0].split(',').map(Number);
           const p = tileToWorld(rc, rr);
           tutRing.scale.set(1, 1, 1);
@@ -12770,7 +12913,7 @@
           stepNum = 2;
           nextBadge = `⭐ Шаг 2 из ${TOTAL_STEPS}`;
           nextTitle = '🌱 Посей новые грядки';
-          nextSub = 'Отлично! Нажми «Саженец» справа снизу (или сразу потяни его) и проведи по пустым грядкам!';
+          nextSub = 'Отлично! Нажми «Саженец» справа снизу (или потяни его) и проведи по пустым грядкам — пшеница вырастет за 45 сек!';
           nextProg = `${cropsCount}/2`;
           setTutorialUiTarget('btnQuickSeed', 'Выбери и тяни!');
           if (emptyBedEntry) {
@@ -12803,7 +12946,7 @@
           clearIconTourHighlight();
           nextBadge = `⭐ Шаг 4 из ${TOTAL_STEPS}`;
           nextTitle = '🏠 Построй свой Дом (2×2)';
-          nextSub = 'Пора обживаться! Кликни по подсвеченной полянке, открой «🏠 Постройки» и поставь Дом за 100$.';
+          nextSub = 'Пора обживаться! Нажми на подсвеченную полянку, открой вкладку «🏠 Ферма» и поставь Дом за 100$.';
           nextProg = `${Math.min(100, S.gold)}/100$`;
           const spot = findFreePlotNear(0, 0, 2);
           if (spot) {
@@ -12822,8 +12965,8 @@
           clearIconTourHighlight();
           nextBadge = `⭐ Шаг 5 из ${TOTAL_STEPS}`;
           nextTitle = '🐔 Поставь первый Курятник';
-          nextSub = 'Заведи курочек! Кликни по свободной клетке, открой «🐔 Производство» и поставь Курятник (200$) — он сам несёт яйца!';
-          nextProg = `${Math.min(200, S.gold)}/200$`;
+          nextSub = 'Заведи курочек! Кликни по свободной клетке, открой «🐄 Цеха» и поставь Курятник за 150$.';
+          nextProg = `${Math.min(150, S.gold)}/150$`;
           const spot = findFreePlotNear(2, 0, 1);
           if (spot) {
             const p = tileToWorld(spot.c, spot.r);
@@ -12836,10 +12979,24 @@
           } else {
             tutRing.visible = false;
           }
-        } else if (!S.tutShippedOrder) {
+        } else if (!hasFedCoop && coopEntry) {
           stepNum = 6;
-          clearIconTourHighlight();
           nextBadge = `⭐ Шаг 6 из ${TOTAL_STEPS}`;
+          nextTitle = '🥣 Покорми курочек!';
+          nextSub = 'Нажми кнопку «🥣 Корм» справа снизу (или потяни её на курятник) — курочки сразу начнут нести яйца!';
+          nextProg = '0/1';
+          const [cc, cr] = coopEntry[0].split(',').map(Number);
+          const p = tileToWorld(cc, cr);
+          tutRing.scale.set(1, 1, 1);
+          tutRing.position.set(p.x, -0.26, p.z); tutRing.visible = true;
+          setTutorialUiTarget('btnQuickFeed', 'Нажми или тяни!');
+          _tutWorldTarget = { x: p.x, y: 1.05, z: p.z, label: '🐔 Покорми курочек!' };
+          _tutDragDemo = { uiId: 'btnQuickFeed', wx: p.x, wy: 0.65, wz: p.z, emoji: '🥣' };
+          focusTarget = { x: p.x, z: p.z };
+        } else if (!S.tutShippedOrder) {
+          stepNum = 7;
+          clearIconTourHighlight();
+          nextBadge = `⭐ Шаг 7 из ${TOTAL_STEPS}`;
           nextTitle = '📋 Выполни заказ на Доске';
           nextSub = 'Заказы дают больше монет и опыта! Открой Доску заказов у ворот (или кнопку справа) и отправь первый заказ.';
           nextProg = '0/1';
@@ -12851,12 +13008,13 @@
           nextBtnHtml = '📋 Заказы';
           nextBtnFn = () => { closeAllPopups(); if (typeof renderOrdersModal === 'function') renderOrdersModal(); document.getElementById('ordersModal').classList.remove('hidden'); SFX.ui(); };
         } else {
-          stepNum = 7;
-          nextBadge = `⭐ Шаг 7 из ${TOTAL_STEPS}`;
+          stepNum = 8;
+          nextBadge = `⭐ Шаг 8 из ${TOTAL_STEPS}`;
           nextTitle = '🎉 Хутор готов! Забери подарок';
-          nextSub = 'Ты освоил все основы! Прокачивай навыки фермера, заходи в «🎁 Награды» и забери стартовый подарок от Алёны!';
+          nextSub = 'Отличная работа! Заглядывай в «🎁 Награды», а на 3 уровне нажми на пень с топором у забора, чтобы рубить лес и расширять хутор!';
           nextProg = 'Готово!';
           tutRing.visible = false;
+          if (typeof setRightHudOpen === 'function') setRightHudOpen(true, false);
           setTutorialUiTarget('btnDaily', 'Ежедневные награды!');
           nextBtnHtml = '🎁 +350<span class="coin-ico" style="width:14px;height:14px;font-size:8px;vertical-align:-2px">$</span> и +3💎';
           nextBtnFn = () => {
@@ -12884,7 +13042,12 @@
             S.gold += stepGold;
             S.stats.totalEarned = (S.stats.totalEarned || 0) + stepGold;
             SFX.coin();
-            toast(`✅ Шаг ${prevStep} выполнен! Бонус +${stepGold}$`);
+            if (prevStep === 5 && (S.inv.wheat || 0) < 2) {
+              S.inv.wheat = (S.inv.wheat || 0) + 2;
+              toast(`✅ Шаг ${prevStep} выполнен! Бонус +${stepGold}$ и +2🌾 корма для курочек!`);
+            } else {
+              toast(`✅ Шаг ${prevStep} выполнен! Бонус +${stepGold}$`);
+            }
           }
           bar.classList.remove('tut-collapsed');
           if (_toggleTutBtn) _toggleTutBtn.textContent = '▴';
@@ -13562,8 +13725,10 @@
           }
           return false;
         }
+        if (!spendEnergy(1)) { quickToolStopToastShown = true; return false; }
         rec.inputs.forEach(inp => { S.inv[inp.id] = Math.max(0, (S.inv[inp.id] || 0) - inp.qty); });
         tile.queue = qCount + 1;
+        if (tile.type === 'coop') S.tutFedCoop = true;
         addXp(rec.xp);
         triggerTileBounce(key, 0.16);
         SFX.playForTile(tile.type);
@@ -13574,6 +13739,7 @@
         updateLabels();
         if (!deferSave) save();
         else updateHUD();
+        if (typeof updateTutorialUI === 'function') updateTutorialUI();
         return true;
       }
 
@@ -14974,6 +15140,7 @@
               startBtn.onclick = () => {
                 if (!canQueue) { toast('Очередь заполнена — улучши постройку для новых слотов!'); return; }
                 if (!hasAllInputs) { SFX.err(); toast('Не хватает сырья — вырасти на грядках или купи в Газете соседей!'); return; }
+                if (!spendEnergy(1)) return;
                 rec.inputs.forEach(inp => { S.inv[inp.id] = Math.max(0, (S.inv[inp.id] || 0) - inp.qty); });
                 tile.queue = getProdQueue(tile) + 1;
                 addXp(rec.xp);
@@ -15683,6 +15850,7 @@
             if (!isAuto && isVis) { SFX.err(); toast('🌾 Склад огорода (Силос) заполнен! Продай урожай в киоске или построй Силос!'); }
             return false;
           }
+          if (!isAuto && !spendEnergy(1)) return false;
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
           const _hPlotLvl = tile.lvl || 1;
@@ -15977,6 +16145,9 @@
         const m = tileMeshes[key];
         if (m && m.group) {
           m.group.rotation.y = tile.rot * (Math.PI / 2);
+          m.group.updateMatrix();
+          m.group.updateMatrixWorld(true);
+          renderer.shadowMap.needsUpdate = true;
           spawnBurst(m.group.position.x, m.group.position.y + 1.0, m.group.position.z, 0xfbbf24, 6);
         } else {
           rebuildTile(key, false);
@@ -16485,6 +16656,7 @@
         // Floating badge above the 3D Wheel of Fortune next to the Kiosk
         if (typeof wheelSpr !== 'undefined' && typeof updateWheelWorldBadge === 'function') {
           updateWheelWorldBadge();
+        if (typeof updateForestWorldBadge === 'function') updateForestWorldBadge();
         }
         for (const k in tiles) {
           const tile = tiles[k];
@@ -16583,7 +16755,9 @@
                 el._lastRem = pRemSec;
                 el._lastPct = pPct;
               } else {
-                const idleTxt = ANIMAL_PROD_TYPES.has(tile.type) ? '🌾 Покормить' : '⚙️ Запустить';
+                const _recIdle = PROD_RECIPES[tile.type];
+                const _feedIco = (_recIdle && _recIdle.inputs && _recIdle.inputs[0] && GOODS[_recIdle.inputs[0].id]) ? GOODS[_recIdle.inputs[0].id].emoji : '🌾';
+                const idleTxt = ANIMAL_PROD_TYPES.has(tile.type) ? `${_feedIco} Покормить` : '⚙️ Запустить';
                 el.innerHTML = `<div class="bg-[#fff7e0]/95 border border-amber-500/85 px-2 py-0.5 rounded-xl shadow-md text-[9.5px] font-black text-[#4a2208] whitespace-nowrap">${idleTxt}</div>`;
                 el._tSpan = null; el._bDiv = null;
               }
@@ -16659,7 +16833,7 @@
 
       // Ultra-fast per-frame position-only sync during camera movement (prevents 30fps vs 60fps label jitter!)
       function syncLabelPositions() {
-        camera.updateMatrixWorld();
+        camera.updateMatrixWorld(true);
         for (const k in labelEls) {
           const el = labelEls[k];
           if (!el || el._wx === undefined) continue;
@@ -16671,6 +16845,7 @@
         }
         if (typeof wheelSpr !== 'undefined' && typeof updateWheelWorldBadge === 'function') {
           updateWheelWorldBadge();
+        if (typeof updateForestWorldBadge === 'function') updateForestWorldBadge();
         }
       }
 
@@ -16793,6 +16968,9 @@
         const m = td.isBorder ? borderMeshes[td.borderKey] : tileMeshes[td.key];
         if (m && m.group) {
           m.group.rotation.y = td.dragRot * (Math.PI / 2);
+          m.group.updateMatrix();
+          m.group.updateMatrixWorld(true);
+          renderer.shadowMap.needsUpdate = true;
           spawnBurst(m.group.position.x, m.group.position.y + 1.0, m.group.position.z, 0xfbbf24, 6);
         }
         SFX.move();
@@ -16870,11 +17048,9 @@
       renderer.domElement.addEventListener('pointerdown', e => {
         if (inStartMenu) return;
         SFX.unlock(); if (!BGM.muted && !BGM.timer) BGM.start();
-        // PC shortcut: Right-click while dragging or moving an object rotates it 90° on the fly!
+        // PC shortcut: Right-click while moving an object rotates it 90° on the fly (mousedown handles RMB while LMB drag is held!)
         if (e.pointerType !== 'touch' && e.button === 2 && (touchDragMove || movingKey)) {
           e.preventDefault();
-          if (touchDragMove) rotateActiveDrag(1);
-          else if (movingKey) rotateTileByKey(movingKey, 1, false);
           return;
         }
         refreshCanvasRect();
@@ -17375,13 +17551,15 @@
                 onTileTap(gRes.tile, tapX, tapY);
               } else {
                 const forestHits = raycaster.intersectObjects(forestClickables, false);
-                let farEnoughFromFarm = true;
-                if (forestHits.length && Math.abs(raycaster.ray.direction.y) > 0.001) {
+                const hitForestSign = forestHits.some(h => h.object && h.object.userData && h.object.userData.isForestSign);
+                let farEnoughFromFarm = hitForestSign;
+                if (!farEnoughFromFarm && forestHits.length && Math.abs(raycaster.ray.direction.y) > 0.001) {
+                  farEnoughFromFarm = true;
                   const tPlane = (-0.33 - raycaster.ray.origin.y) / raycaster.ray.direction.y;
                   if (tPlane > 0) {
                     const gx = raycaster.ray.origin.x + raycaster.ray.direction.x * tPlane;
                     const gz = raycaster.ray.origin.z + raycaster.ray.direction.z * tPlane;
-                    const buf = 4.2;
+                    const buf = 1.65;
                     if (Math.abs(gx) < curGridW() / 2 + buf && Math.abs(gz) < curGridH() / 2 + buf) {
                       farEnoughFromFarm = false;
                     }
@@ -17407,17 +17585,29 @@
       const resetTouchPointers = () => { cancelLongPressTimer(); if (touchDragMove) revertTouchDragMove(false, true); activePtrs.clear(); if (typeof keysDown !== 'undefined') keysDown.clear(); renderer.domElement.style.cursor = ''; ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; lastPinchAngle = null; twistAccum = 0; twistUnlocked = false; panVelX = 0; panVelZ = 0; angVel = 0; camHoldDir = 0; };
       window.addEventListener('blur', resetTouchPointers);
       document.addEventListener('visibilitychange', () => { if (document.hidden) { resetTouchPointers(); if (typeof SB_SYNC !== 'undefined') SB_SYNC.push(true); } });
+      let _lastWheelRotTs = 0;
+      renderer.domElement.addEventListener('mousedown', e => {
+        if (inStartMenu || e.button !== 2) return;
+        if (touchDragMove || movingKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (touchDragMove) rotateActiveDrag(1);
+          else if (movingKey) rotateTileByKey(movingKey, 1, false);
+        }
+      });
       renderer.domElement.addEventListener('wheel', e => {
         if (inStartMenu) return;
         e.preventDefault();
         if (touchDragMove || movingKey) {
+          const nowTs = performance.now();
+          if (nowTs - _lastWheelRotTs < 140) return;
+          _lastWheelRotTs = nowTs;
           const dir = e.deltaY > 0 ? 1 : -1;
           if (touchDragMove) rotateActiveDrag(dir);
           else if (movingKey) rotateTileByKey(movingKey, dir, false);
           return;
         }
         camZoom = Math.max(0.42, Math.min(1.55, camZoom * (e.deltaY > 0 ? 1.07 : 0.93)));
-        updateCamera();
       }, { passive: false });
       var keysDown = new Set();
       window.addEventListener('keydown', e => {
@@ -17435,7 +17625,7 @@
           if (sm && !sm.classList.contains('hidden')) { resetArmed = false; sm.classList.add('hidden'); return; }
         }
         if (inStartMenu) return;
-        if (k === 'KeyR') {
+        if (k === 'KeyR' && !e.repeat) {
           const blockingModals = ['settingsModal','leaderboardModal','wheelModal','levelUpModal','ordersModal','barnModal','houseModal','siloModal','barnBldgModal','cellarModal','prodModal','heroModal','dailyModal','achModal','zonesModal','gemsShopModal','tutModal','tutWelcomeModal','forestModal','boatModal','visitorModal','eventsModal','sellConfirmModal','renameFarmModal'];
           const anyModalOpen = blockingModals.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
           if (!anyModalOpen) {
@@ -17795,6 +17985,7 @@
       let wheelSpinning = false;
       let wheelCdTimer = null;
       let wheelBadgeEl = null;
+      let forestBadgeEl = null;
 
       const WHEEL_MIN_LVL = 2;
       function isWheelUnlocked() {
@@ -17831,9 +18022,9 @@
         }
         wheelBadgeEl.style.display = inStartMenu ? 'none' : '';
         const pt = project(wheelSpr.position.x, wheelSpr.position.y + 3.85, wheelSpr.position.z);
-        if (wheelBadgeEl._lx === undefined || Math.abs(pt.x - wheelBadgeEl._lx) > 0.45 || Math.abs(pt.y - wheelBadgeEl._ly) > 0.45) {
+        if (wheelBadgeEl._lx !== pt.x || wheelBadgeEl._ly !== pt.y) {
           wheelBadgeEl._lx = pt.x; wheelBadgeEl._ly = pt.y;
-          wheelBadgeEl.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+          wheelBadgeEl.style.transform = `translate3d(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px, 0) translate(-50%, -100%)`;
         }
         const unlocked = isWheelUnlocked();
         const ready = isWheelReady();
@@ -17848,6 +18039,52 @@
           } else {
             const hh = Math.floor(remMin / 60), mm = remMin % 60;
             wheelBadgeEl.innerHTML = `<div class="bg-[#291608]/82 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-amber-100 whitespace-nowrap cursor-pointer">🎡 ${hh}ч ${String(mm).padStart(2, '0')}м</div>`;
+          }
+        }
+      }
+
+      function updateForestWorldBadge() {
+        if (!labelsLayer) return;
+        const curIdx = S.fieldSizes[S.activeField] || 0;
+        const canExpand = curIdx < FIELD_TIERS.length - 1;
+        if (!canExpand || !forestSignPos || inStartMenu) {
+          if (forestBadgeEl) forestBadgeEl.style.display = 'none';
+          return;
+        }
+        if (!forestBadgeEl) {
+          forestBadgeEl = document.createElement('div');
+          forestBadgeEl.className = 'world-bubble';
+          forestBadgeEl.style.pointerEvents = 'auto';
+          forestBadgeEl.style.zIndex = '20';
+          forestBadgeEl.addEventListener('pointerdown', ev => ev.stopPropagation());
+          forestBadgeEl.addEventListener('click', ev => {
+            ev.stopPropagation();
+            spawnTapRipple(ev.clientX, ev.clientY);
+            SFX.leafRustle(); closeAllPopups();
+            renderForestModal();
+            document.getElementById('forestModal').classList.remove('hidden');
+          });
+          labelsLayer.appendChild(forestBadgeEl);
+        }
+        forestBadgeEl.style.display = '';
+        const pt = project(forestSignPos.x, forestSignPos.y, forestSignPos.z);
+        if (forestBadgeEl._lx !== pt.x || forestBadgeEl._ly !== pt.y) {
+          forestBadgeEl._lx = pt.x; forestBadgeEl._ly = pt.y;
+          forestBadgeEl.style.transform = `translate3d(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px, 0) translate(-50%, -100%)`;
+        }
+        const nextT = FIELD_TIERS[curIdx + 1];
+        const cost = FOREST_CLEAR_COSTS[curIdx] || { reqLvl: 12, gold: 18000, energy: 50, xp: 110, label: 'Расчистить лес' };
+        const hasLvl = S.level >= cost.reqLvl;
+        const canPay = hasLvl && S.gold >= cost.gold && S.energy >= cost.energy;
+        const sig = `${curIdx}:${hasLvl ? (canPay ? 'ready' : 'save') : 'lock'}`;
+        if (forestBadgeEl._sig !== sig) {
+          forestBadgeEl._sig = sig;
+          if (canPay) {
+            forestBadgeEl.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-emerald-950 text-white px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">🪓 Расширить ${nextT.cols}×${nextT.rows}!</div>`;
+          } else if (hasLvl) {
+            forestBadgeEl.innerHTML = `<div class="bg-[#291608]/88 border border-emerald-400/80 px-2.5 py-0.5 rounded-xl text-[10px] font-black text-emerald-200 whitespace-nowrap flex items-center gap-1 cursor-pointer shadow">🪓 Вырубить лес • ${cost.gold.toLocaleString('ru-RU')}$</div>`;
+          } else {
+            forestBadgeEl.innerHTML = `<div class="bg-[#291608]/82 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-amber-200 whitespace-nowrap cursor-pointer">🪓 Расширить лес • Ур. ${cost.reqLvl}</div>`;
           }
         }
       }
@@ -18020,11 +18257,22 @@
           <span class="px-2.5 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-900 font-black text-xs">⚡ Полная</span>
         `;
         const unlocked = ITEMS.filter(it => (it.reqLvl || 1) > prevLvl && (it.reqLvl || 1) <= newLvl && it.cat !== 'decor');
+        const forestUnlocked = (typeof FOREST_CLEAR_COSTS !== 'undefined')
+          ? FOREST_CLEAR_COSTS.find(c => c.reqLvl > prevLvl && c.reqLvl <= newLvl)
+          : null;
         const listEl = document.getElementById('lvlUpUnlockList');
         const hdrEl = document.getElementById('lvlUpUnlockHeader');
-        if (unlocked.length > 0) {
-          hdrEl.innerHTML = `<span>🔓</span><span>Открыты новые возможности (${unlocked.length})</span>`;
-          listEl.innerHTML = `<div class="grid grid-cols-2 gap-2">${unlocked.map(it => {
+        const totalUnlocked = unlocked.length + (forestUnlocked ? 1 : 0);
+        if (totalUnlocked > 0) {
+          hdrEl.innerHTML = `<span>🔓</span><span>Открыты новые возможности (${totalUnlocked})</span>`;
+          const forestCardHtml = forestUnlocked ? `
+              <div class="relative bg-gradient-to-b from-emerald-50 to-emerald-100/90 border-2 border-emerald-500 rounded-2xl p-2.5 flex flex-col items-center text-center shadow-sm">
+                <span class="absolute -top-2 -right-1.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-green-600 text-white text-[9px] font-black shadow">ЛЕС!</span>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-b from-emerald-100 to-emerald-200 border-2 border-emerald-400 flex items-center justify-center text-2xl mb-1.5 shadow-inner">🪓</div>
+                <div class="font-black text-xs text-emerald-950 leading-tight">Вырубка леса</div>
+                <div class="mt-1 text-[10px] font-black text-emerald-900 bg-emerald-200/90 px-2 py-0.5 rounded-lg">Нажми на пень у забора</div>
+              </div>` : '';
+          listEl.innerHTML = `<div class="grid grid-cols-2 gap-2">${forestCardHtml}${unlocked.map(it => {
             const priceStr = it.costGems ? `${it.costGems} 💎` : `${it.cost}$`;
             return `
               <div class="relative bg-gradient-to-b from-[#fffef6] to-[#fdf1ce] border-2 border-amber-400/90 rounded-2xl p-2.5 flex flex-col items-center text-center shadow-sm">
@@ -18131,6 +18379,7 @@
             toast(`🎡 Колесо фортуны: ${msg}`);
             renderWheelModalUI();
             updateWheelWorldBadge();
+        if (typeof updateForestWorldBadge === 'function') updateForestWorldBadge();
           }
         }
         requestAnimationFrame(stepSpin);
@@ -19451,12 +19700,13 @@
         if (typeof wheelSpr !== 'undefined' && wheelSpr.userData.rotor && typeof isWheelReady === 'function') {
           if (isWheelReady()) wheelSpr.userData.rotor.rotation.z -= dt * 0.85;
         }
+        const camMovingNow = camMovedThisFrame || isCamInteracting;
         animate._lblTick = (animate._lblTick || 0) + 1;
-        if ((animate._lblTick % 240) === 0 && !isCamInteracting) {
+        if ((animate._lblTick % 240) === 0 && !camMovingNow) {
           renderer.shadowMap.needsUpdate = true;
         }
         renderer.render(scene, camera);
-        if (isCamInteracting) {
+        if (camMovingNow) {
           syncLabelPositions();
         } else if ((animate._lblTick % (isMobileInit ? 6 : 5)) === 0) {
           updateLabels();
