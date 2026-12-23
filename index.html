@@ -1594,14 +1594,19 @@
           <button id="btnCloseFair" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
-      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
-        <button id="btnFairUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
-      </div>
-      <div class="shrink-0 px-3.5 pt-2 pb-1.5 bg-[#fdf4df]/80 border-b border-[#e5c994]/70 grid grid-cols-2 gap-2">
-        <button id="tabFairSell" type="button" class="py-1.5 px-2.5 rounded-xl text-xs font-black bg-amber-500 text-white border-2 border-amber-700/40 shadow-sm cursor-pointer">🎪 Моя ярмарка</button>
-        <button id="tabFairNews" type="button" class="py-1.5 px-2.5 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">📰 Газета соседей</button>
+      <div class="shrink-0 px-3.5 pt-2.5 pb-2 bg-[#fdf4df]/85 border-b border-[#e5c994]/70 grid grid-cols-3 gap-1.5">
+        <button id="tabFairSell" type="button" class="py-1.5 px-2 rounded-xl text-xs font-black bg-amber-500 text-white border-2 border-amber-700/40 shadow-sm cursor-pointer">🎪 Ярмарка</button>
+        <button id="tabFairNews" type="button" class="py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">📰 Газета</button>
+        <button id="tabFairManage" type="button" class="py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">⬆️ Здание</button>
       </div>
       <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
+        <!-- Tab 3: Building Upgrade & Manage -->
+        <div id="fairManageSection" class="hidden space-y-2.5">
+          <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
+            <div class="text-xs font-black text-[#3b1b06]">⬆️ Улучшение и управление</div>
+            <button id="btnFairUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+          </div>
+        </div>
         <!-- P2P Neighbor Marketplace (Buy missing resources for Coins) -->
         <div id="fairNewsSection" class="hidden space-y-2.5">
           <div class="rounded-2xl bg-gradient-to-r from-sky-50 via-amber-50 to-emerald-50 border-2 border-amber-400/80 p-3 flex items-center justify-between gap-2">
@@ -1672,29 +1677,45 @@
           <button id="btnCloseProd" class="w-8 h-8 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
-      <div class="shrink-0 px-3.5 pt-2.5 pb-1 bg-[#fdf4df]/70 border-b border-[#e5c994]/60">
-        <button id="btnProdUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+      <div class="shrink-0 px-3.5 pt-2.5 pb-2 bg-[#fdf4df]/85 border-b border-[#e5c994]/70 grid grid-cols-3 gap-1.5">
+        <button id="tabProdWork" type="button" class="py-1.5 px-2 rounded-xl text-xs font-black bg-amber-500 text-white border-2 border-amber-700/40 shadow-sm cursor-pointer">⚙️ Работа</button>
+        <button id="tabProdCare" type="button" class="py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">✨ Уход</button>
+        <button id="tabProdManage" type="button" class="py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer">⬆️ Здание</button>
       </div>
       <div class="scroll-touch overflow-y-auto p-3.5 space-y-2.5">
-        <!-- Live Production Status -->
-        <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
-          <div class="flex items-center justify-between text-xs font-black text-[#3b1b06]">
-            <span id="prodStatusLabel">⏳ Производство...</span>
-            <span id="prodTimerText" class="text-emerald-700 tabular-nums">1м 20с</span>
+        <!-- TAB 1: WORK (Clean Status + Recipe/Feed Launch only!) -->
+        <div id="prodWorkSection" class="space-y-2.5">
+          <!-- Live Production Status -->
+          <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-black text-[#3b1b06]">
+              <span id="prodStatusLabel">⏳ Производство...</span>
+              <span id="prodTimerText" class="text-emerald-700 tabular-nums">1м 20с</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-amber-200/75 overflow-hidden border border-amber-400/60">
+              <div id="prodProgBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all" style="width:0%"></div>
+            </div>
+            <button id="btnProdCollect" class="hidden w-full cartoon-btn py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] border-2 border-[#9a551a] shadow-[0_3px_0_#78350f] cursor-pointer">🥚 Собрать продукцию!</button>
           </div>
-          <div class="w-full h-3 rounded-full bg-amber-200/75 overflow-hidden border border-amber-400/60">
-            <div id="prodProgBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all" style="width:0%"></div>
-          </div>
-          <button id="btnProdCollect" class="hidden w-full cartoon-btn py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-b from-amber-300 to-amber-500 text-[#3b1b06] border-2 border-[#9a551a] shadow-[0_3px_0_#78350f] cursor-pointer">🥚 Собрать продукцию!</button>
+
+          <!-- Core Loop Recipe & Queue Launch Card -->
+          <div id="prodWorkCraftSlot" class="space-y-2"></div>
         </div>
 
-        <!-- Coop Special Bonus Card -->
-        <div id="prodCoopPerk" class="hidden rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400/80 px-3 py-2 text-[11px] font-extrabold text-[#5c2d0c] leading-snug">
-          🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">12.5%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">6.25%</b> получить <b>×3 🥚</b> сразу!
+        <!-- TAB 2: CARE & BOOSTS -->
+        <div id="prodCareSection" class="hidden space-y-2">
+          <div id="prodCoopPerk" class="hidden rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400/80 px-3 py-2 text-[11px] font-extrabold text-[#5c2d0c] leading-snug">
+            🍀 <b>Счастливые несушки:</b> при сборе есть шанс <b class="text-emerald-700">12.5%</b> получить <b>×2 🥚</b> и <b class="text-amber-700">6.25%</b> получить <b>×3 🥚</b> сразу!
+          </div>
+          <div id="prodCoopPanel" class="space-y-2"></div>
         </div>
 
-        <!-- Dedicated Reworked Coop Panel (Level-Gated Care & Flock) -->
-        <div id="prodCoopPanel" class="hidden space-y-2"></div>
+        <!-- TAB 3: UPGRADE & MANAGE -->
+        <div id="prodManageSection" class="hidden space-y-2.5">
+          <div class="rounded-2xl bg-[#fffdf8] border-2 border-[#e2c289] p-3 space-y-2">
+            <div class="text-xs font-black text-[#3b1b06]">⬆️ Улучшение и управление</div>
+            <button id="btnProdUpgrade" class="w-full cartoon-btn py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm cursor-pointer">⬆️ Улучшить</button>
+          </div>
+        </div>
 
         <!-- Interactive Actions (other production buildings) -->
         <div id="prodGenericActions" class="space-y-2">
@@ -3131,7 +3152,6 @@
         { id: 'coop',       cat: 'prod', name: 'Курятник',     emoji: '🐔', size: 1, cost: 150,  reqLvl: 1, maxLvl: 4, maxPerField: 6, upg: [0,0,550,1800,5200],       cycleSec: 90,   reward: 24,  desc: 'Открытый загон (1×1): даёт 🥚 Яйца каждые 1м 30с в амбар (база 24$).' },
         { id: 'pigsty',     cat: 'prod', name: 'Свинарник',    emoji: '🐷', size: 2, cost: 600,  reqLvl: 3, maxLvl: 4, maxPerField: 2, upg: [0,0,1800,5200,13500],     cycleSec: 180,  reward: 48,  desc: 'Уютный загон (2×2): хрюшки находят 🍄 Трюфели каждые 3 мин (база 48$).' },
         { id: 'apiary',     cat: 'prod', name: 'Пасека',       emoji: '🐝', size: 1, cost: 1400, reqLvl: 4, maxLvl: 4, maxPerField: 2, upg: [0,0,3500,9200,22000],     cycleSec: 240,  reward: 65,  desc: 'Компактные ульи (1×1): даёт 🍯 Мёд каждые 4 мин в амбар (база 65$).' },
-        { id: 'greenhouse', cat: 'bldgs', name: 'Теплица',      emoji: '🏡', size: 2, cost: 2400, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,5200,13000,30000],    fieldSpeed: 0.14,          desc: 'Просторная теплица (2×2 • 4 клетки): ускоряет рост всех грядок на +14% за ур.' },
         { id: 'cowbarn',    cat: 'prod', name: 'Коровник',     emoji: '🐄', size: 2, cost: 2800, reqLvl: 5, maxLvl: 4, maxPerField: 2, upg: [0,0,6500,16500,39000],    cycleSec: 360,  reward: 110, desc: 'Просторный коровник (2×2 • 4 клетки): даёт 🥛 Молоко каждые 6 мин (база 110$).' },
         { id: 'bakery',     cat: 'prod', name: 'Пекарня',      emoji: '🥐', size: 2, cost: 4200, reqLvl: 6, maxLvl: 4, maxPerField: 1, upg: [0,0,9500,24000,56000],    cycleSec: 420,  reward: 160, desc: 'Деревенская пекарня (2×2 • 4 клетки): печёт 🍞 Хлеб каждые 7 мин (база 160$).' },
         { id: 'cheese',     cat: 'prod', name: 'Сыроварня',    emoji: '🧀', size: 2, cost: 5800, reqLvl: 7, maxLvl: 4, maxPerField: 1, upg: [0,0,13000,32000,74000],   cycleSec: 480,  reward: 215, desc: 'Сыроварня (2×2 • 4 клетки): варит 🧀 Сыр каждые 8 мин (база 215$).' },
@@ -3259,6 +3279,15 @@
             if (t && (t.type === 'doghouse' || t.type === 'apple_tree_dec' || t.type === 'windmill_mini')) {
               const refMap = { doghouse: 155, apple_tree_dec: 185, windmill_mini: 320 };
               s.gold = (s.gold || 0) + (refMap[t.type] || 0);
+              delete s.fields[id][k];
+              continue;
+            }
+            if (t && t.type === 'greenhouse') {
+              const ghUpg = [0, 0, 5200, 13000, 30000];
+              let ghRefund = 2400;
+              const ghLvl = Math.min(4, Math.max(1, Number(t.lvl) || 1));
+              for (let u = 2; u <= ghLvl; u++) ghRefund += (ghUpg[u] || 0);
+              s.gold = (s.gold || 0) + ghRefund;
               delete s.fields[id][k];
               continue;
             }
@@ -3593,19 +3622,18 @@
         let mult = 1 + (S.skills.agronomy || 0) * 0.05;
         const selfTile = fieldTiles[`${c},${r}`];
         Object.entries(fieldTiles).forEach(([k, t]) => {
-          if (t.type === 'greenhouse') mult += 0.12 * t.lvl;
           if (t.type === 'watertower') mult += 0.08 * t.lvl;
           if (t.type !== 'sprinkler') return;
           const [sc, sr] = k.split(',').map(Number);
           const rad = t.lvl >= 4 ? 2 : 1;
           if (Math.abs(sc - c) <= rad && Math.abs(sr - r) <= rad) mult += 0.12 * t.lvl;
         });
-        const PLOT_SPEED_MULT = [1.0, 1.0, 1.12, 1.26, 1.42, 1.60];
-        if (selfTile && selfTile.lvl > 1) mult *= (PLOT_SPEED_MULT[Math.min(5, selfTile.lvl)] || 1.60);
+        const PLOT_SPEED_MULT = [1.0, 1.0, 1.05, 1.12, 1.20, 1.30];
+        if (selfTile && selfTile.lvl > 1) mult *= (PLOT_SPEED_MULT[Math.min(5, selfTile.lvl)] || 1.30);
         if (selfTile && selfTile.watered) mult *= 1.30;
         const _pLvl = (selfTile && selfTile.lvl) ? selfTile.lvl : 1;
-        if (_pLvl >= 4) mult *= 1.12;
-        else if (_pLvl >= 3) mult *= 1.08;
+        if (_pLvl >= 4) mult *= 1.06;
+        else if (_pLvl >= 3) mult *= 1.04;
         if (typeof getActiveEvent === 'function' && getActiveEvent().id === 'fast_grow') mult *= 1.2;
         if (activeHouseBuffId() === 'tea') mult *= 1.20;
         if (activeHouseBuffId() === 'soup') mult *= 1.15;
@@ -9661,52 +9689,6 @@
             hay.position.set(0.76, 0.38, 0.86); inner.add(hay);
             addFlowerBox(inner, 0, 1.32, 0.90, 0.50, 0xfb7185, 0xfacc15, 0);
             addFlowerBox(inner, -0.74, 0.30, 0.90, 0.44, 0xf43f5e, 0xfde047, 0);
-          } else if (type === 'greenhouse') {
-            // Cozy Cream-Timber & Glass Conservatory with stone plinth, arched door, 3D berry planters & watering can
-            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.16), tmat(H_TEX.fairCobble, 0xeee6d8));
-            pad.position.set(0, 0.04, 0.02); pad.receiveShadow = true; inner.add(pad);
-            const base = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.40, 1.72), tmat(H_TEX.realStoneWall, 0xede7dc));
-            base.position.set(0, 0.28, -0.06); base.castShadow = true; base.receiveShadow = true; inner.add(base);
-            const trimMat = smat(0xfef3c7);
-            const oakMat = tmat(H_TEX.oakWood, 0xc8915c);
-            const glassMat = new THREE.MeshLambertMaterial({ map: H_TEX.glassGrid, color: 0xdff8ff, transparent: true, opacity: 0.72 });
-            // Interior lush 3D planter beds with berry bushes & bright red berries (zero 2D sprites!)
-            [-0.44, 0.44].forEach(bx => {
-              const bed = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.24, 1.22), oakMat);
-              bed.position.set(bx, 0.54, -0.06); inner.add(bed);
-              const soil = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 1.12), smat(0x5c3a21));
-              soil.position.set(bx, 0.67, -0.06); inner.add(soil);
-              [-0.36, 0.0, 0.36].forEach((bz, bi) => {
-                const bush = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), smat(bi % 2 === 0 ? 0x22c55e : 0x16a34a));
-                bush.scale.set(1.05, 0.85, 1.05); bush.position.set(bx, 0.82, -0.06 + bz); inner.add(bush);
-                const br = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 5), smat(bi === 1 ? 0xfacc15 : 0xf43f5e));
-                br.position.set(bx + (bx > 0 ? -0.06 : 0.06), 0.92, -0.02 + bz); inner.add(br);
-              });
-            });
-            // Glass conservatory walls + cream mullions
-            const glass = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.06, 1.62), glassMat);
-            glass.position.set(0, 1.01, -0.06); inner.add(glass);
-            [[-0.94, -0.86], [0.94, -0.86], [-0.94, 0.74], [0.94, 0.74], [0, -0.86], [-0.94, -0.06], [0.94, -0.06]].forEach(([px, pz]) => {
-              const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.12, 0.09), trimMat);
-              post.position.set(px, 1.02, pz); inner.add(post);
-            });
-            // Pitched glass roof + cream ridge & gable trim
-            const roofL = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.07, 1.76), glassMat);
-            roofL.position.set(-0.49, 1.80, -0.06); roofL.rotation.z = 0.44; roofL.castShadow = true; inner.add(roofL);
-            const roofR = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.07, 1.76), glassMat);
-            roofR.position.set(0.49, 1.80, -0.06); roofR.rotation.z = -0.44; roofR.castShadow = true; inner.add(roofR);
-            const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.82), trimMat);
-            ridge.position.set(0, 2.08, -0.06); inner.add(ridge);
-            // Cute front framed garden door + watering can by the steps
-            const dFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.96, 0.08), trimMat);
-            dFrame.position.set(0, 0.68, 0.78); inner.add(dFrame);
-            const dPanel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.84, 0.10), oakMat);
-            dPanel.position.set(0, 0.66, 0.79); inner.add(dPanel);
-            const can = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.22, 8), smat(0x38bdf8));
-            can.position.set(0.66, 0.20, 0.92); inner.add(can);
-            const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.18, 6), smat(0x38bdf8));
-            spout.position.set(0.76, 0.24, 0.92); spout.rotation.z = -0.7; inner.add(spout);
-            if (typeof addFlowerBox === 'function') addFlowerBox(inner, -0.62, 0.50, 0.82, 0.48, 0xf472b6, 0xfef08a, 0);
           } else if (type === 'bakery') {
             // REALISTIC HALF-TIMBERED VILLAGE BAKERY WITH BRICK DOME OVEN, CHIMNEY, DISPLAY SHELF & STRIPED AWNING
             const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.10, 2.12), tmat(H_TEX.fairCobble, 0xede7dc)));
@@ -10998,7 +10980,7 @@
         return meta;
       }
 
-      const NIGHT_GLOW_TYPES = new Set(['house','market_hall','lantern','bakery','cheese','mill','barn','cowbarn','greenhouse','jam_house','winery','oil_press','pastry_shop','cellar','gazebo','bench','gate','well','scarecrow','flower_arch','campfire','weathervane']);
+      const NIGHT_GLOW_TYPES = new Set(['house','market_hall','lantern','bakery','cheese','mill','barn','cowbarn','jam_house','winery','oil_press','pastry_shop','cellar','gazebo','bench','gate','well','scarecrow','flower_arch','campfire','weathervane']);
       const CONTACT_SHADOW_SKIP = new Set(['plot','stone_tile','harvester','fence','gate']);
       function decorateTileLighting(meta, type) {
         const sz = tileSizeOf(type);
@@ -13234,7 +13216,6 @@
         if (it.id === 'silo') return '+25 склад культур';
         if (it.id === 'barn') return '+25 склад товаров';
         if (it.id === 'house') return 'Уют и баффы';
-        if (it.id === 'greenhouse') return '+25% рост рядом';
         if (it.id === 'watertower') return '+20% рост на поле';
         if (it.id === 'cellar') return '+30 склад и заказы';
         if (it.id === 'market_hall') return 'Киоск и Газета';
@@ -13481,7 +13462,7 @@
         if (!plotTile || plotTile.type !== 'plot') { closeBuildPopup(); return; }
         const plotLvl = plotTile.lvl || 1;
         const plotDef = ITEM_MAP.plot;
-        const PLOT_BONUS_PCT = [0, 0, 20, 45, 75, 115];
+        const PLOT_BONUS_PCT = [0, 0, 5, 12, 20, 30];
         const curBonus = PLOT_BONUS_PCT[Math.min(5, plotLvl)] || 0;
         const activeCare = plotTile.soilCare || (plotTile.goldenSoil ? 'goldenSoil' : (plotTile.fertilized ? 'fertilize' : (plotTile.tilled ? 'till' : null)));
 
@@ -13497,9 +13478,9 @@
         if (plotLvl < 2) {
           statusRow.innerHTML = `<div class="text-[11px] font-bold text-[#6b3410]/85 leading-snug">Улучшай грядку, чтобы бесплатно и навсегда открывать бонусы почвы — покупать их не нужно!</div>`;
         } else {
-          const activeBadges = ['<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">⛏️ +12% XP</span>'];
-          if (plotLvl >= 4) activeBadges.push('<span class="px-2 py-0.5 rounded-full bg-yellow-500 text-[#3b1b06] text-[10px] font-black">✨ +12% рост • 12% +1 плод</span>');
-          else if (plotLvl >= 3) activeBadges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">🌿 +8% рост • 6% +1 плод</span>');
+          const activeBadges = ['<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">⛏️ +6% XP</span>'];
+          if (plotLvl >= 4) activeBadges.push('<span class="px-2 py-0.5 rounded-full bg-yellow-500 text-[#3b1b06] text-[10px] font-black">✨ +6% рост • 6% +1 плод</span>');
+          else if (plotLvl >= 3) activeBadges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">🌿 +4% рост • 3% +1 плод</span>');
           statusRow.innerHTML = `<div class="w-full text-[10px] font-black text-[#5c2d0c] mb-0.5">Постоянные бесплатные бонусы этой грядки:</div>${activeBadges.join('')}`;
         }
         box.appendChild(statusRow);
@@ -13511,21 +13492,21 @@
             reqPlotLvl: 2,
             emoji: '⛏️',
             name: 'Рыхление почвы',
-            desc: '+12% к опыту за сбор урожая с этой грядки'
+            desc: '+6% к опыту за сбор урожая с этой грядки'
           },
           {
             id: 'fertilize',
             reqPlotLvl: 3,
             emoji: '🌿',
             name: 'Органический перегной',
-            desc: '+8% к скорости роста и 6% шанс на +1 плод'
+            desc: '+4% к скорости роста и 3% шанс на +1 плод'
           },
           {
             id: 'goldenSoil',
             reqPlotLvl: 4,
             emoji: '✨',
             name: 'Плодородный чернозём',
-            desc: '+12% к скорости роста и 12% шанс на +1 плод (усиливает перегной)'
+            desc: '+6% к скорости роста и 6% шанс на +1 плод (усиливает перегной)'
           }
         ];
 
@@ -15098,6 +15079,8 @@
         const genericActions = document.getElementById('prodGenericActions');
         if (genericActions) genericActions.classList.add('hidden');
 
+        const workSlot = document.getElementById('prodWorkCraftSlot');
+        if (workSlot) workSlot.innerHTML = '';
         const panel = document.getElementById('prodCoopPanel');
         if (panel) {
           panel.classList.remove('hidden');
@@ -15154,7 +15137,7 @@
             if (mktBtn) {
               mktBtn.onclick = () => { closeProdModal(); openNeighborMarketDirectly(); };
             }
-            panel.appendChild(craftCard);
+            (workSlot || panel).appendChild(craftCard);
           }
 
           const statusCard = document.createElement('div');
@@ -15332,9 +15315,36 @@
         document.getElementById('prodInfoLine').textContent = `Цикл: ${fmtGrowTime(Math.round(effCycleSec))} • Склад амбара: ${barnProdTotal()}/${barnProdCapacity()}`;
       }
 
+      let activeProdTab = 'work';
+      function setProdTab(tab) {
+        activeProdTab = (tab === 'care' || tab === 'manage') ? tab : 'work';
+        const wSec = document.getElementById('prodWorkSection');
+        const cSec = document.getElementById('prodCareSection');
+        const mSec = document.getElementById('prodManageSection');
+        const tW = document.getElementById('tabProdWork');
+        const tC = document.getElementById('tabProdCare');
+        const tM = document.getElementById('tabProdManage');
+        if (wSec) wSec.classList.toggle('hidden', activeProdTab !== 'work');
+        if (cSec) cSec.classList.toggle('hidden', activeProdTab !== 'care');
+        if (mSec) mSec.classList.toggle('hidden', activeProdTab !== 'manage');
+        if (tW) tW.className = activeProdTab === 'work'
+          ? 'py-1.5 px-2 rounded-xl text-xs font-black bg-amber-500 text-white border-2 border-amber-700/40 shadow-sm cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
+        if (tC) tC.className = activeProdTab === 'care'
+          ? 'py-1.5 px-2 rounded-xl text-xs font-black bg-sky-500 text-white border-2 border-sky-700/40 shadow-sm cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
+        if (tM) tM.className = activeProdTab === 'manage'
+          ? 'py-1.5 px-2 rounded-xl text-xs font-black bg-emerald-600 text-white border-2 border-emerald-800/40 shadow-sm cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
+      }
+      document.getElementById('tabProdWork').addEventListener('click', () => { SFX.ui(); setProdTab('work'); });
+      document.getElementById('tabProdCare').addEventListener('click', () => { SFX.ui(); setProdTab('care'); });
+      document.getElementById('tabProdManage').addEventListener('click', () => { SFX.ui(); setProdTab('manage'); });
+
       function openProdModal(key, sx, sy) {
         closeAllPopups();
         activeProdKey = key; activeProdSx = sx; activeProdSy = sy;
+        setProdTab('work');
         renderProdModal();
         document.getElementById('prodModal').classList.remove('hidden');
         SFX.ui();
@@ -15747,19 +15757,25 @@
         return S.neighborMarket;
       }
       function setFairTab(tab) {
-        activeFairTab = tab === 'news' ? 'news' : 'sell';
+        activeFairTab = (tab === 'news' || tab === 'manage') ? tab : 'sell';
         const sellSec = document.getElementById('fairSellSection');
         const newsSec = document.getElementById('fairNewsSection');
+        const mngSec = document.getElementById('fairManageSection');
         const tSell = document.getElementById('tabFairSell');
         const tNews = document.getElementById('tabFairNews');
+        const tMng = document.getElementById('tabFairManage');
         if (sellSec) sellSec.classList.toggle('hidden', activeFairTab !== 'sell');
         if (newsSec) newsSec.classList.toggle('hidden', activeFairTab !== 'news');
+        if (mngSec) mngSec.classList.toggle('hidden', activeFairTab !== 'manage');
         if (tSell) tSell.className = activeFairTab === 'sell'
-          ? 'py-1.5 px-2.5 rounded-xl text-xs font-black bg-amber-500 text-white border-2 border-amber-700/40 shadow-sm cursor-pointer'
-          : 'py-1.5 px-2.5 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
+          ? 'py-1.5 px-2 rounded-xl text-xs font-black bg-amber-500 text-white border-2 border-amber-700/40 shadow-sm cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
         if (tNews) tNews.className = activeFairTab === 'news'
-          ? 'py-1.5 px-2.5 rounded-xl text-xs font-black bg-sky-500 text-white border-2 border-sky-700/40 shadow-sm cursor-pointer'
-          : 'py-1.5 px-2.5 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
+          ? 'py-1.5 px-2 rounded-xl text-xs font-black bg-sky-500 text-white border-2 border-sky-700/40 shadow-sm cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
+        if (tMng) tMng.className = activeFairTab === 'manage'
+          ? 'py-1.5 px-2 rounded-xl text-xs font-black bg-emerald-600 text-white border-2 border-emerald-800/40 shadow-sm cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-black bg-[#fffdf8] text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer';
         if (activeFairTab === 'news') renderNeighborMarket();
       }
       function renderNeighborMarket() {
@@ -15825,6 +15841,7 @@
       }
       document.getElementById('tabFairSell').addEventListener('click', () => { SFX.ui(); setFairTab('sell'); });
       document.getElementById('tabFairNews').addEventListener('click', () => { SFX.ui(); setFairTab('news'); });
+      document.getElementById('tabFairManage').addEventListener('click', () => { SFX.ui(); setFairTab('manage'); });
       document.getElementById('btnFairNewsRefresh').addEventListener('click', () => {
         if ((S.gems || 0) < 1) { SFX.err(); toast('Нужен 1💎 для мгновенного обновления газеты!'); return; }
         S.gems -= 1;
@@ -15854,8 +15871,8 @@
           const isCrit = Math.random() < luckChance;
           const evBonus = (typeof getActiveEvent === 'function' && getActiveEvent().id === 'harvest_x2' && Math.random() < 0.25) ? 1 : 0;
           const _hPlotLvl = tile.lvl || 1;
-          const fertBonus = (_hPlotLvl === 3 && Math.random() < 0.06) ? 1 : 0;
-          const goldSoilBonus = (_hPlotLvl >= 4 && Math.random() < 0.12) ? 1 : 0;
+          const fertBonus = (_hPlotLvl === 3 && Math.random() < 0.03) ? 1 : 0;
+          const goldSoilBonus = (_hPlotLvl >= 4 && Math.random() < 0.06) ? 1 : 0;
           const wasTilled = _hPlotLvl >= 2;
           const yMult = cropYieldMult(tile.lvl);
           const baseQty = Math.floor(yMult) + (Math.random() < (yMult - Math.floor(yMult)) ? 1 : 0);
@@ -15877,7 +15894,7 @@
           if (typeof bumpEventProgress === 'function') { bumpEventProgress('harvest_x2', 1); bumpEventProgress('fast_grow', 1); }
           const cropXpBase = Math.max(2, Math.round(2 + (def.reqLvl || 1) * 0.8));
           let cropXp = isAuto ? Math.max(1, Math.round(cropXpBase * 0.35)) : cropXpBase;
-          if (wasTilled) cropXp = Math.max(cropXp + 1, Math.round(cropXp * 1.12));
+          if (wasTilled) cropXp = Math.max(cropXp + 1, Math.round(cropXp * 1.06));
           addXp(isCrit ? Math.round(cropXp * 1.5) : cropXp);
           save(); return true;
         }
@@ -16060,7 +16077,7 @@
         if (isCrop(tile.type)) {
           const qtyNow = Math.max(1, Math.round(cropYieldMult(tile.lvl)));
           const gPrice = GOODS[tile.type] ? GOODS[tile.type].price : def.reward;
-          const spdBonus = [0, 0, 20, 45, 75, 115][Math.min(5, tile.lvl || 1)];
+          const spdBonus = [0, 0, 5, 12, 20, 30][Math.min(5, tile.lvl || 1)];
           const [cc, cr] = key.split(',').map(Number);
           const progPct = Math.min(100, Math.max(0, Math.round((tile.prog || 0) * 100)));
           const remSec = (tile.prog || 0) >= 1 ? 0 : Math.max(1, Math.ceil(((1 - (tile.prog || 0)) * def.growSec) / Math.max(0.1, cropSpeedMult(curTiles(), cc, cr))));
@@ -16940,8 +16957,12 @@
         if (m && m.group) {
           m.group.position.set(td.origX, -0.335, td.origZ);
           if (td.isBorder && td.origRotY !== undefined) m.group.rotation.y = td.origRotY;
-          else if (!td.isBorder && td.origRotY !== undefined) m.group.rotation.y = td.origRotY;
+          else if (!td.isBorder && restoreRot && td.origRotY !== undefined) m.group.rotation.y = td.origRotY;
+          else if (!td.isBorder && !restoreRot) m.group.rotation.y = ((td.dragRot || 0) % 4) * (Math.PI / 2);
           m.group.scale.setScalar(1);
+          m.group.updateMatrix();
+          m.group.updateMatrixWorld(true);
+          renderer.shadowMap.needsUpdate = true;
         }
         hoverMesh.scale.set(1, 1, 1);
         hoverMesh.visible = false;
