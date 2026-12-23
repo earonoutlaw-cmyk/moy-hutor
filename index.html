@@ -635,6 +635,10 @@
       background: radial-gradient(circle at 35% 30%, #f0fdf4, #86efac);
       border-color: #065f46;
     }
+    #quickToolCursor.tool-feed {
+      background: radial-gradient(circle at 35% 30%, #fff7ed, #fdba74);
+      border-color: #9a3412;
+    }
     #quickToolCursor.visible { display: flex; }
     #quickToolCursor.tool-mouse { transform: translate(-50%, -50%) scale(1); }
     #quickToolCursor.tool-pop { transform: translate(-50%, -122%) scale(1.22) rotate(-10deg); }
@@ -1141,9 +1145,9 @@
   </div>
 
   <!-- COZY FARM CONTEXTUAL BUILD & PLANT POPUP -->
-  <div id="buildPopup" class="hidden fixed z-40 pop-in farm-popup rounded-[26px] w-[345px] sm:w-[390px] max-w-[94vw] mobile-sheet overflow-hidden">
+  <div id="buildPopup" class="hidden fixed z-40 pop-in farm-popup rounded-[26px] w-[356px] sm:w-[404px] max-w-[94vw] mobile-sheet overflow-hidden">
     <div class="bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-yellow-100/95 border-b-2 border-[#d4a359] px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <span id="buildPopupTitle" class="font-black text-sm text-[#3b1b06] leading-tight">Что построить? <span class="text-xs text-emerald-700 font-extrabold">(1–2⚡)</span></span>
+      <span id="buildPopupTitle" class="font-black text-sm text-[#3b1b06] leading-tight">🔨 Стройка</span>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btnUpgradePlot" class="hidden px-2.5 py-1 rounded-full bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white font-black text-[11px] border-2 border-emerald-200 shadow-[0_2px_0_#14532d] active:translate-y-0.5 transition leading-tight cursor-pointer inline-flex items-center gap-1 whitespace-nowrap" title="Улучшить грядку — ускоряет рост всех саженцев"></button>
         <button id="btnCloseBuild" class="w-7 h-7 rounded-full bg-[#fffaf0] hover:bg-rose-500 hover:text-white text-[#5c2d0c] font-black text-xs border-2 border-[#d4a359] transition flex items-center justify-center shadow-sm cursor-pointer">✕</button>
@@ -1151,14 +1155,13 @@
     </div>
     <div class="p-3">
       <div id="plotQuickActions" class="hidden grid grid-cols-3 gap-1.5 mb-2.5"></div>
-      <div id="buildPopupTabs" class="flex flex-wrap gap-1.5 mb-2.5">
-        <button id="tabCrops" class="build-tab flex-1 min-w-[82px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" class="inline-block w-[1.2em] h-[1.2em] align-[-0.22em] shrink-0" fill="none" aria-hidden="true"><rect x="2.5" y="11" width="19" height="9.5" rx="2.4" fill="#9a5b25" stroke="#5c2d0c" stroke-width="1.6"/><rect x="4.5" y="13" width="15" height="5.5" rx="1.2" fill="#5b3417"/><path d="M5.5 15.8h13" stroke="#7c4720" stroke-width="1.2" stroke-linecap="round"/><path d="M12 13V7.5" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/><path d="M12 8.5C9.5 8.5 8 6.8 8 4.8c2.2 0 4 1.3 4 3.7Z" fill="#4ade80" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9.5c2.5 0 4-1.7 4-3.7-2.2 0-4 1.3-4 3.7Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/></svg> Грядки</button>
-        <button id="tabBldgs" class="build-tab flex-1 min-w-[92px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🏠 Постройки</button>
-        <button id="tabProd" class="build-tab flex-1 min-w-[106px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🏭 Производство</button>
-        <button id="tabAuto" class="build-tab flex-1 min-w-[74px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">⚙️ Авто</button>
-        <button id="tabDecor" class="build-tab flex-1 min-w-[78px] cartoon-btn py-1.5 px-2 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap">🌸 Декор</button>
+      <div id="buildPopupTabs" class="grid grid-cols-4 gap-1.5 mb-2.5">
+        <button id="tabCrops" class="build-tab cartoon-btn py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap flex flex-col items-center justify-center leading-tight gap-0.5"><span class="text-sm leading-none">🏠</span><span>Ферма</span></button>
+        <button id="tabProd" class="build-tab cartoon-btn py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap flex flex-col items-center justify-center leading-tight gap-0.5"><span class="text-sm leading-none">🐄</span><span>Цеха</span></button>
+        <button id="tabAuto" class="build-tab cartoon-btn py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap flex flex-col items-center justify-center leading-tight gap-0.5"><span class="text-sm leading-none">⚙️</span><span>Авто</span></button>
+        <button id="tabDecor" class="build-tab cartoon-btn py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-[#fffaf0] hover:bg-amber-100 text-[#5c2d0c] border-2 border-[#d4a359] cursor-pointer whitespace-nowrap flex flex-col items-center justify-center leading-tight gap-0.5"><span class="text-sm leading-none">🌸</span><span>Декор</span></button>
       </div>
-      <div id="buildChoices" class="scroll-touch space-y-1.5 max-h-[42dvh] sm:max-h-[268px] overflow-y-auto pr-0.5"></div>
+      <div id="buildChoices" class="scroll-touch grid grid-cols-2 gap-2 max-h-[46dvh] sm:max-h-[304px] overflow-y-auto pr-0.5"></div>
     </div>
   </div>
 
@@ -1166,7 +1169,7 @@
   <div id="pcControlsHint" class="fixed z-20 pointer-events-none select-none rounded-2xl bg-[#291608]/80 backdrop-blur-sm border-2 border-[#b47228]/85 px-3 py-2.5 shadow-[0_6px_18px_rgba(30,12,2,0.42)] text-amber-50 text-[11px] leading-snug max-w-[265px]" style="bottom: 14px; left: 14px;">
     <div class="font-black text-[11px] text-amber-300 tracking-wide mb-1.5 flex items-center gap-1">⌨️ Управление на ПК</div>
     <div class="space-y-1 font-bold text-amber-100/92">
-      <div><kbd>Потянуть 🧺 / 🌱</kbd> — сбор и посадка</div>
+      <div><kbd>Потянуть 🧺 / 🥣 / 🌱</kbd> — сбор, корм и посадка</div>
       <div><kbd>Зажать ЛКМ</kbd> — перетащить объект</div>
       <div><kbd>R</kbd> / <kbd>ПКМ</kbd> / <kbd>Колёсико</kbd> — повернуть 90°</div>
       <div><kbd>ЛКМ</kbd> или <kbd>WASD</kbd> — двигать камеру</div>
@@ -1199,6 +1202,13 @@
         <span class="text-[26px] sm:text-[28px] leading-none drop-shadow-sm">🧺</span>
         <span id="quickHarvestLabel" class="text-[10px] font-black text-[#4a260a] leading-tight mt-0.5">Сбор</span>
         <span id="quickHarvestBadge" class="hidden absolute -top-2 -right-2 min-w-[24px] h-[24px] px-1.5 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 border-2 border-[#fff8e7] text-white text-[11px] font-black flex items-center justify-center shadow-md tabular-nums">0</span>
+      </button>
+
+      <!-- Quick-Feed Hand-Tool Button (tap to feed hungry animals or drag across pens) -->
+      <button id="btnQuickFeed" type="button" class="quick-dock-btn relative w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] rounded-[20px] bg-gradient-to-b from-[#fff7ed] via-[#fed7aa] to-[#fb923c] border-[3px] border-[#9a3412] shadow-[0_8px_18px_rgba(92,38,6,0.38),0_4px_0_#7c2d12,inset_0_2px_0_rgba(255,255,255,0.85)] flex flex-col items-center justify-center cursor-pointer touch-none" title="Покормить животных: нажми для быстрой кормёжки или потяни на загоны" aria-label="Покормить животных">
+        <span class="text-[25px] sm:text-[27px] leading-none drop-shadow-sm">🥣</span>
+        <span id="quickFeedLabel" class="text-[10px] font-black text-[#7c2d12] leading-tight mt-0.5">Корм</span>
+        <span id="quickFeedBadge" class="hidden absolute -top-2 -right-2 min-w-[24px] h-[24px] px-1.5 rounded-full bg-gradient-to-b from-amber-400 to-orange-600 border-2 border-[#fff8e7] text-white text-[11px] font-black flex items-center justify-center shadow-md tabular-nums">0</span>
       </button>
 
       <!-- Seed Picker / Quick-Plant Hand-Tool Button -->
@@ -3068,14 +3078,14 @@
         { id: 'plot',      cat: 'plots', name: 'Грядка',        emoji: '🌱', cost: 20,   reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        desc: 'Пустая грядка (1×1). С каждым уровнем бесплатно открываются бонусы почвы!' },
 
         // --- CROPS (8 Varieties • Friendly Early Start + RPG Scaling via Skills & Gear) ---
-        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 5,    reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 45,   reward: 9,   desc: 'Семена 5$ • 45 сек → база 9$ (+4$ чистыми). Посев и сбор без ⚡!' },
-        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 8,    reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 90,   reward: 15,  desc: 'Семена 8$ • 1м 30с → база 15$ (+7$ чистыми). Посев и сбор без ⚡!' },
-        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 13,   reqLvl: 2, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 150,  reward: 24,  desc: 'Семена 13$ • 2м 30с → база 24$ (+11$ чистыми). Со 2 уровня.' },
-        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 20,   reqLvl: 2, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 240,  reward: 36,  desc: 'Семена 20$ • 4 мин → база 36$ (+16$ чистыми). Со 2 уровня.' },
-        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 32,   reqLvl: 3, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 390,  reward: 58,  desc: 'Семена 32$ • 6м 30с → база 58$ (+26$ чистыми). С 3 уровня.' },
-        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 52,   reqLvl: 5, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 900,  reward: 82,  desc: 'Семена 52$ • 15 мин → база 82$ (+30$ чистыми). С 5 уровня.' },
-        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 75,   reqLvl: 6, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 1260, reward: 118, desc: 'Семена 75$ • 21 мин → база 118$ (+43$ чистыми). С 6 уровня.' },
-        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 100,  reqLvl: 7, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 1680, reward: 158, desc: 'Семена 100$ • 28 мин → база 158$ (+58$ чистыми). С 7 уровня.' },
+        { id: 'wheat',     cat: 'crops', name: 'Пшеница',       emoji: '🌾', cost: 5,    reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 120,   reward: 9,   desc: 'Семена 5$ • 45 сек → база 9$ (+4$ чистыми). Посев и сбор без ⚡!' },
+        { id: 'potato',    cat: 'crops', name: 'Картофель',     emoji: '🥔', cost: 8,    reqLvl: 1, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 13200,   reward: 15,  desc: 'Семена 8$ • 1м 30с → база 15$ (+7$ чистыми). Посев и сбор без ⚡!' },
+        { id: 'carrot',    cat: 'crops', name: 'Морковь',       emoji: '🥕', cost: 13,   reqLvl: 2, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 600,  reward: 24,  desc: 'Семена 13$ • 2м 30с → база 24$ (+11$ чистыми). Со 2 уровня.' },
+        { id: 'sunflower', cat: 'crops', name: 'Подсолнух',     emoji: '🌻', cost: 20,   reqLvl: 2, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 5400,  reward: 36,  desc: 'Семена 20$ • 4 мин → база 36$ (+16$ чистыми). Со 2 уровня.' },
+        { id: 'berry',     cat: 'crops', name: 'Клубника',      emoji: '🍓', cost: 32,   reqLvl: 3, maxLvl: 5, upg: [0,0,85,260,720,1900],        growSec: 28800,  reward: 58,  desc: 'Семена 32$ • 6м 30с → база 58$ (+26$ чистыми). С 3 уровня.' },
+        { id: 'corn',      cat: 'crops', name: 'Кукуруза',      emoji: '🌽', cost: 52,   reqLvl: 5, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 300,  reward: 82,  desc: 'Семена 52$ • 15 мин → база 82$ (+30$ чистыми). С 5 уровня.' },
+        { id: 'grape',     cat: 'crops', name: 'Виноград',      emoji: '🍇', cost: 75,   reqLvl: 6, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 10800, reward: 118, desc: 'Семена 75$ • 21 мин → база 118$ (+43$ чистыми). С 6 уровня.' },
+        { id: 'pumpkin',   cat: 'crops', name: 'Тыква',         emoji: '🎃', cost: 100,  reqLvl: 7, maxLvl: 5, upg: [0,0,120,340,850,2100],       growSec: 10800, reward: 158, desc: 'Семена 100$ • 28 мин → база 158$ (+58$ чистыми). С 7 уровня.' },
 
         // --- BUILDINGS (RPG Long-Term Progression & Earning Multipliers) ---
         { id: 'house',      cat: 'bldgs', name: 'Дом',          emoji: '🏠', size: 2, cost: 100,  reqLvl: 1, maxLvl: 4, maxPerField: 1, upg: [0,0,1800,5800,18000],     bonus: 0.08,                desc: 'Главный дом хутора (2×2 • 4 клетки). Повышает доход всей фермы на +5% за ур. (макс. 1).' },
@@ -3331,9 +3341,11 @@
         return Math.min(5, 1 + ((tile && tile.lvl) || 1));
       }
       function gemSkipCostForSec(sec) {
-        if (sec <= 90) return 1;
-        if (sec <= 240) return 2;
-        return 3;
+        if (sec <= 120) return 1;
+        if (sec <= 600) return 2;
+        if (sec <= 3600) return 3;
+        if (sec <= 14400) return 4;
+        return 5;
       }
       const ORDER_CUSTOMERS = ['Пекарь Иван', 'Фермерша Мария', 'Сельская ярмарка', 'Лавка у дороги', 'Шеф Антон', 'Соседняя усадьба', 'Трактир «Колос»'];
 
@@ -7730,30 +7742,39 @@
               lBulb.position.set(lx, ly, lz); inner.add(lBulb);
             });
           } else if (type === 'stone_tile') {
-            // Realistic Interlocking Garden Flagstone Path: mossy earth bed, staggered warm sandstone pavers & clover tufts
-            const fullSz = TILE - 0.004;
-            const mortar = new THREE.Mesh(new THREE.BoxGeometry(fullSz, 0.034, fullSz), smat(0x635d52));
-            mortar.position.y = 0.017; mortar.receiveShadow = true; inner.add(mortar);
-            const paverTones = [0xf5efe4, 0xe8dfd1, 0xddd4c5, 0xefe7da, 0xe3dacb, 0xf2ebe0];
-            // 6 cleanly separated interlocking flagstones (zero overlap, zero Z-fighting)
-            const slabs = [
-              [-0.64, -0.68, 0.94, 0.86, 0, 0.056],
-              [ 0.34, -0.72, 0.94, 0.78, 1, 0.052],
-              [ 0.96, -0.34, 0.24, 1.54, 2, 0.050],
-              [-0.78,  0.34, 0.66, 1.06, 3, 0.054],
-              [ 0.06,  0.14, 0.92, 0.84, 4, 0.058],
-              [ 0.28,  0.84, 1.38, 0.48, 5, 0.052]
+            // Cozy Warm Sunlit Garden Cobblestone Walkway: flush mossy-earth base + neat rounded warm sandstone flagstones
+            const fullSz = TILE - 0.01;
+            const bed = new THREE.Mesh(new THREE.BoxGeometry(fullSz, 0.028, fullSz), smat(0x7c8c54));
+            bed.position.y = 0.014; bed.receiveShadow = true; inner.add(bed);
+            // Warm sand-mortar inner pad
+            const sandBed = new THREE.Mesh(new THREE.BoxGeometry(fullSz - 0.08, 0.032, fullSz - 0.08), smat(0xc9b38c));
+            sandBed.position.y = 0.018; sandBed.receiveShadow = true; inner.add(sandBed);
+            // Neat warm-cream & honey-sandstone stepping stones (flush, low-profile, tile seamlessly!)
+            const stoneCols = [0xf5e8cf, 0xead6b3, 0xe4cca4, 0xf1e2c5, 0xdfc499];
+            const pavers = [
+              // [x, z, radiusX, radiusZ, rotY, colIdx]
+              [-0.56, -0.56, 0.44, 0.38,  0.08, 0],
+              [ 0.44, -0.54, 0.48, 0.36, -0.06, 1],
+              [-0.52,  0.34, 0.46, 0.40, -0.09, 2],
+              [ 0.48,  0.42, 0.46, 0.38,  0.07, 3],
+              [ 0.00, -0.06, 0.34, 0.30,  0.14, 4]
             ];
-            slabs.forEach(([sx, sz, sw, sd, ci, sh]) => {
-              const st = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), tmat(H_TEX.gardenPaver, paverTones[ci]));
-              st.position.set(sx, 0.032 + sh * 0.5 - 0.006, sz);
-              st.receiveShadow = true; inner.add(st);
+            pavers.forEach(([px, pz, rx, rz, rot, ci]) => {
+              const st = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.06, 0.042, 8), smat(stoneCols[ci]));
+              st.scale.set(rx, 1, rz);
+              st.position.set(px, 0.038, pz);
+              st.rotation.y = rot;
+              st.receiveShadow = true;
+              inner.add(st);
             });
-            // Subtle mossy clover tufts & tiny gravel pebbles tucked in mortar seams
-            const mossMat = smat(0x558b3e);
-            [[-0.14, -0.24, 0.08], [0.80, 0.48, 0.07], [-0.42, 0.86, 0.065]].forEach(([mx, mz, mr]) => {
-              const mf = new THREE.Mesh(new THREE.SphereGeometry(mr, 6, 5), mossMat);
-              mf.scale.set(1.2, 0.32, 1.1); mf.position.set(mx, 0.044, mz); inner.add(mf);
+            // Tiny warm corner pebbles & soft grass tufts for seamless meadow blend
+            [[-0.94, -0.04, 0.09], [0.94, 0.02, 0.085], [-0.04, 0.92, 0.09], [0.02, -0.92, 0.085]].forEach(([gx, gz, gr]) => {
+              const peb = new THREE.Mesh(new THREE.CylinderGeometry(gr, gr * 1.1, 0.036, 7), smat(0xdfd0b4));
+              peb.position.set(gx, 0.035, gz); peb.receiveShadow = true; inner.add(peb);
+            });
+            [[-0.92, -0.88], [0.92, 0.88], [-0.88, 0.88], [0.88, -0.88]].forEach(([mx, mz]) => {
+              const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.075, 6, 5), smat(0x669b42));
+              tuft.scale.set(1.2, 0.38, 1.2); tuft.position.set(mx, 0.036, mz); inner.add(tuft);
             });
           } else if (type === 'fence') {
             // Detailed 4-Neighbor Auto-Connecting Carved Oak Fence with stone plinths, iron brackets & pointed pickets
@@ -9263,89 +9284,227 @@
               });
             }
           } else if (type === 'cowbarn') {
-            // REALISTIC GAMBREL-ROOF RED TIMBER COWBARN WITH CUPOLA, HAYLOFT HOIST, FEED TROUGH & MILK CANS
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.10, 2.12), tmat(H_TEX.fairCobble, 0xe8e2d8)));
-            pad.position.set(0, 0.05, 0.04); pad.receiveShadow = true; inner.add(pad);
-            const plinth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.24, 1.66), tmat(H_TEX.realStoneWall, 0xeae5dc)));
-            plinth.position.set(-0.06, 0.22, -0.14); inner.add(plinth);
+            // Cozy Open Wooden Cow Pasture & Timber Hay Shelter (2x2):
+            // sunlit clover meadow, rustic timber fence with open front gate, half-open red-shingle shelter,
+            // hay & water troughs, milk churns & sculpted 3D spotted dairy cows with cowbells!
+            const meadowMat = smat(0x7ca94f);
+            const pathDirtMat = smat(0xc6a06d);
+            const fenceWood = tmat(H_TEX.oakWood, 0xedd0a3);
+            const darkWood = tmat(H_TEX.oakWood, 0x9e6c3f);
+            const barnRedMat = tmat(H_TEX.redBarn, 0xffffff);
+            const trimCream = smat(0xfef3c7);
+            const roofMat = tmat(H_TEX.roofRed, 0xffffff);
+            const strawMat = tmat(H_TEX.straw, 0xfff0a8);
 
-            const barnMat = tmat(H_TEX.realBarnPlanks, 0xffffff);
-            const trimMat = smat(0xfef3c7);
-            const roofMat = tmat(H_TEX.realRoofTile, 0x8f5646);
-            const darkWood = tmat(H_TEX.fairTimber, 0xa87a50);
-            const ironMat = smat(0x27272a);
-            const winGlassMat = new THREE.MeshLambertMaterial({ map: H_TEX.win, color: 0x93c5fd });
-
-            const shed = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.96, 1.24, 1.58), barnMat));
-            shed.position.set(-0.06, 0.94, -0.14); shed.castShadow = true; inner.add(shed);
-
-            // Crisp cream corner trim boards
-            [[-1.02,-0.91],[0.90,-0.91],[-1.02,0.63],[0.90,0.63]].forEach(([cx, cz]) => {
-              const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.28, 0.10), trimMat);
-              post.position.set(cx, 0.94, cz); inner.add(post);
+            // Sunlit grassy pasture base + worn dirt path by gate & trough + clover/daisy tufts
+            const yard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.08, 2.26), meadowMat));
+            yard.position.set(0, 0.04, 0); yard.receiveShadow = true; inner.add(yard);
+            const gateDirt = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.025, 12), pathDirtMat);
+            gateDirt.scale.set(1.15, 1, 0.72); gateDirt.position.set(0.05, 0.082, 0.78); inner.add(gateDirt);
+            const shelterDirt = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.025, 0.88), pathDirtMat);
+            shelterDirt.position.set(0, 0.082, -0.56); inner.add(shelterDirt);
+            [[0.62, 0.25, 0.36], [-0.46, -0.35, 0.34]].forEach(([sx, sz, sr]) => {
+              const st = new THREE.Mesh(new THREE.CylinderGeometry(sr, sr * 1.06, 0.025, 10), strawMat);
+              st.position.set(sx, 0.088, sz); inner.add(st);
+            });
+            // Tiny meadow daisies inside pasture
+            [[-0.74, 0.42, 0xffffff], [-0.52, 0.72, 0xfef08a], [0.76, -0.05, 0xffffff], [0.64, 0.68, 0xfde047]].forEach(([fx, fz, fcol]) => {
+              const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), smat(fcol));
+              fl.scale.set(1.1, 0.55, 1.1); fl.position.set(fx, 0.10, fz); inner.add(fl);
             });
 
-            // Classic Gambrel (4-slope Dutch barn) roof + triangular/gambrel front & back gables
-            const gShape = new THREE.Shape();
-            gShape.moveTo(-0.98, 0); gShape.lineTo(0.98, 0);
-            gShape.lineTo(0.62, 0.62); gShape.lineTo(0, 0.92); gShape.lineTo(-0.62, 0.62); gShape.closePath();
-            const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 1.54, bevelEnabled: false });
-            gGeo.translate(0, 0, -0.77);
-            const gable = addOutline(new THREE.Mesh(gGeo, barnMat));
-            gable.position.set(-0.06, 1.54, -0.14); inner.add(gable);
-
-            // Lower steep slopes + upper gentle slopes
-            [-1, 1].forEach(side => {
-              const lowS = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.11, 1.88), roofMat));
-              lowS.position.set(-0.06 + side * 0.84, 1.84, -0.14); lowS.rotation.z = -side * 1.02; lowS.castShadow = true; inner.add(lowS);
-              const hiS = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.11, 1.88), roofMat));
-              hiS.position.set(-0.06 + side * 0.34, 2.34, -0.14); hiS.rotation.z = -side * 0.44; hiS.castShadow = true; inner.add(hiS);
+            // Rustic wooden post-and-rail pasture fence around perimeter (open front gate gap)
+            [[-1.08,-1.08],[0,-1.08],[1.08,-1.08],[-1.08,0],[1.08,0],[-1.08,1.08],[-0.42,1.08],[0.42,1.08],[1.08,1.08]].forEach(([px, pz]) => {
+              const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.58, 0.10), darkWood));
+              post.position.set(px, 0.33, pz); post.castShadow = true; inner.add(post);
+              const cap = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.04, 0.125), trimCream);
+              cap.position.set(px, 0.63, pz); inner.add(cap);
             });
-            // Roof cupola vent with tiny pitched cap
-            const cupola = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.42), trimMat));
-            cupola.position.set(-0.06, 2.60, -0.14); inner.add(cupola);
-            const cupCap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.24, 4), roofMat));
-            cupCap.position.set(-0.06, 2.88, -0.14); cupCap.rotation.y = Math.PI / 4; inner.add(cupCap);
-
-            // Hayloft hoist beam + upper hayloft door + side window
-            const hoist = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.56), darkWood));
-            hoist.position.set(-0.06, 2.30, 0.82); inner.add(hoist);
-            const loftFrame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.46, 0.08), trimMat));
-            loftFrame.position.set(-0.06, 1.88, 0.65); inner.add(loftFrame);
-            const loftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.36, 0.10), tmat(H_TEX.door, 0xd48e78));
-            loftDoor.position.set(-0.06, 1.88, 0.66); inner.add(loftDoor);
-            // Side glowing window
-            const sWinF = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.40, 0.42), trimMat);
-            sWinF.position.set(0.93, 1.02, -0.14); inner.add(sWinF);
-            const sWin = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.30, 0.32), winGlassMat);
-            sWin.position.set(0.94, 1.02, -0.14); inner.add(sWin);
-
-            // Sliding double barn door with iron rail + X-braces + warm barn lantern
-            const rail = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.06, 0.08), ironMat);
-            rail.position.set(-0.06, 1.24, 0.68); inner.add(rail);
-            const doorFrame = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.94, 0.10), trimMat));
-            doorFrame.position.set(-0.06, 0.72, 0.64); inner.add(doorFrame);
-            const door = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.82, 0.12), tmat(H_TEX.door, 0xd48e78));
-            door.position.set(-0.06, 0.68, 0.65); inner.add(door);
-            [-0.72, 0.72].forEach(ang => {
-              const xb = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.88, 0.14), trimMat);
-              xb.position.set(-0.06, 0.68, 0.66); xb.rotation.z = ang; inner.add(xb);
+            [0.25, 0.46].forEach(ry => {
+              const rBack = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.065, 0.05), fenceWood); rBack.position.set(0, ry, -1.08); inner.add(rBack);
+              const rL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.065, 2.16), fenceWood); rL.position.set(-1.08, ry, 0); inner.add(rL);
+              const rR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.065, 2.16), fenceWood); rR.position.set(1.08, ry, 0); inner.add(rR);
+              const rFL = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.065, 0.05), fenceWood); rFL.position.set(-0.75, ry, 1.08); inner.add(rFL);
+              const rFR = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.065, 0.05), fenceWood); rFR.position.set(0.75, ry, 1.08); inner.add(rFR);
             });
-            const bLantern = new THREE.Mesh(new THREE.SphereGeometry(0.075, 7, 7), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-            bLantern.position.set(-0.06, 1.40, 0.72); inner.add(bLantern);
 
-            // Wooden feed trough with golden hay + stacked hay bales + 2 steel milk cans
-            const trough = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.28), darkWood));
-            trough.position.set(-0.74, 0.24, 0.82); inner.add(trough);
-            const hayFill = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 0.22), tmat(H_TEX.straw, 0xfff3b0));
-            hayFill.position.set(-0.74, 0.36, 0.82); inner.add(hayFill);
-            const hay = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.32), tmat(H_TEX.straw, 0xffffff)));
-            hay.position.set(-0.96, 0.28, 0.44); hay.rotation.y = 0.25; inner.add(hay);
-            [0.44, 0.64].forEach(mx => {
-              const can = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.30, 10), tmat(H_TEX.metalBand, 0xf1f5f9)));
-              can.position.set(mx, 0.26, 0.84); inner.add(can);
+            // Cozy half-open timber & red-shingle cow shelter at back of paddock
+            const sBack = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.96, 0.12), barnRedMat));
+            sBack.position.set(0, 0.56, -0.98); sBack.castShadow = true; inner.add(sBack);
+            [-0.89, 0.89].forEach(sx => {
+              const sSide = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.88), barnRedMat));
+              sSide.position.set(sx, 0.54, -0.58); sSide.castShadow = true; inner.add(sSide);
+              const trimPost = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.02, 0.11), trimCream);
+              trimPost.position.set(sx, 0.59, -0.16); trimPost.castShadow = true; inner.add(trimPost);
             });
-            const cow = new THREE.Sprite(cowSprMat); cow.scale.set(0.95, 0.95, 1); cow.position.set(0.70, 0.58, 0.72); inner.add(cow); meta.critters.push({ mesh: cow, baseY: 0.58, phase: 1.2 });
+            const sBeam = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.10, 0.11), trimCream));
+            sBeam.position.set(0, 1.04, -0.16); inner.add(sBeam);
+            // Pitched shingle roof over the shelter (warm red shingles + cream ridge)
+            const roofBack = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.11, 0.72), roofMat));
+            roofBack.position.set(0, 1.24, -0.84); roofBack.rotation.x = -0.34; roofBack.castShadow = true; inner.add(roofBack);
+            const roofFront = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.11, 0.76), roofMat));
+            roofFront.position.set(0, 1.24, -0.26); roofFront.rotation.x = 0.34; roofFront.castShadow = true; inner.add(roofFront);
+            const ridge = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.08, 0.10), trimCream);
+            ridge.position.set(0, 1.38, -0.55); inner.add(ridge);
+            // Warm glowing barn lantern on shelter front beam (lights up at night)
+            const bLantern = new THREE.Mesh(new THREE.SphereGeometry(0.065, 7, 7), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            bLantern.position.set(0, 0.95, -0.09); inner.add(bLantern);
+            // Cozy flower box on right side wall of shelter
+            if (typeof addFlowerBox === 'function') addFlowerBox(inner, 0.98, 0.62, -0.58, Math.PI / 2);
+
+            // Stacked golden hay bales inside shelter corner + wooden hay feeding trough + water trough
+            const hay1 = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.32), strawMat));
+            hay1.position.set(-0.62, 0.22, -0.68); hay1.rotation.y = 0.14; hay1.castShadow = true; inner.add(hay1);
+            const hay2 = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.28), tmat(H_TEX.straw, 0xfde68a)));
+            hay2.position.set(-0.60, 0.47, -0.70); hay2.rotation.y = -0.18; hay2.castShadow = true; inner.add(hay2);
+
+            const feedTrough = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.28), darkWood));
+            feedTrough.position.set(-0.62, 0.20, 0.72); feedTrough.castShadow = true; inner.add(feedTrough);
+            const hayFill = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.11, 0.22), strawMat);
+            hayFill.position.set(-0.62, 0.33, 0.72); inner.add(hayFill);
+
+            const waterTrough = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.28), smat(0x78716c)));
+            waterTrough.position.set(0.66, 0.19, 0.74); waterTrough.castShadow = true; inner.add(waterTrough);
+            const waterSurf = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.04, 0.20), smat(0x38bdf8));
+            waterSurf.position.set(0.66, 0.29, 0.74); inner.add(waterSurf);
+
+            // Two shiny silver milk churns waiting by the front gate
+            [[0.28, 0.94], [0.46, 0.98]].forEach(([mx, mz], idx) => {
+              const can = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.26, 10), tmat(H_TEX.metalBand, 0xf8fafc)));
+              can.position.set(mx, 0.21, mz); can.castShadow = true; inner.add(can);
+              const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.04, 8), smat(idx === 0 ? 0x38bdf8 : 0x60a5fa));
+              lid.position.set(mx, 0.355, mz); inner.add(lid);
+            });
+
+            // Sculpted 3D Spotted Dairy Cows: plump cream body, organic spots, rosy snout, horns, cowbell & swishing tail!
+            function make3DCow(sc = 1.0, spotHex = 0x262322, creamHex = 0xfdfaf3) {
+              const cg = new THREE.Group();
+              const coatMat = smat(creamHex);
+              const spotMat = smat(spotHex);
+              const muzzleMat = smat(0xf4a9ba);
+              const nostrilMat = smat(0x7c3a4b);
+              const hornMat = smat(0xe7d3ad);
+              const hoofMat = smat(0x2d2420);
+              const eyeMat = smat(0x181312);
+              const glintMat = smat(0xffffff);
+              const collarMat = smat(0xdc2626);
+              const bellMat = smat(0xfbbf24);
+
+              // Rounded plump torso + organic spots + pink udder
+              const torso = new THREE.Group();
+              const body = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 11), coatMat));
+              body.scale.set(0.88, 0.90, 1.38);
+              body.position.set(0, 0.42, 0);
+              body.castShadow = true;
+              torso.add(body);
+
+              // Classic dairy cow patches
+              const patch1 = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 8), spotMat);
+              patch1.scale.set(1.08, 0.86, 1.05); patch1.position.set(0.08, 0.48, -0.04); torso.add(patch1);
+              const patch2 = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), spotMat);
+              patch2.scale.set(1.05, 0.85, 0.95); patch2.position.set(-0.09, 0.46, 0.11); torso.add(patch2);
+              const patch3 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 7), spotMat);
+              patch3.scale.set(1.02, 0.82, 0.92); patch3.position.set(-0.06, 0.44, -0.20); torso.add(patch3);
+
+              // Cute pink udder underneath
+              const udder = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 7), muzzleMat);
+              udder.scale.set(1.0, 0.78, 1.05); udder.position.set(0, 0.24, -0.09); torso.add(udder);
+              cg.add(torso);
+
+              // Red collar + golden cowbell around neck
+              const collar = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.022, 6, 12), collarMat);
+              collar.position.set(0, 0.45, 0.27); collar.rotation.x = 0.42; cg.add(collar);
+              const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.036, 0.055, 8), bellMat);
+              bell.position.set(0, 0.32, 0.34); cg.add(bell);
+
+              // Articulated Head Group: cranium, head spot, wide rosy muzzle, expressive eyes, floppy ears & little curved horns
+              const headGrp = new THREE.Group();
+              headGrp.position.set(0, 0.49, 0.31);
+
+              const skull = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), coatMat));
+              skull.scale.set(0.95, 0.96, 1.08); skull.position.set(0, 0.04, 0.06); skull.castShadow = true; headGrp.add(skull);
+
+              const headSpot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 7), spotMat);
+              headSpot.scale.set(0.95, 0.85, 0.95); headSpot.position.set(0.055, 0.095, 0.075); headGrp.add(headSpot);
+
+              const muzzle = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.115, 11, 9), muzzleMat));
+              muzzle.scale.set(1.16, 0.82, 0.88); muzzle.position.set(0, -0.025, 0.17); headGrp.add(muzzle);
+
+              [-0.048, 0.048].forEach(nx => {
+                const nos = new THREE.Mesh(new THREE.SphereGeometry(0.017, 6, 5), nostrilMat);
+                nos.position.set(nx, -0.015, 0.255); headGrp.add(nos);
+              });
+
+              [-0.076, 0.076].forEach(ex => {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 7, 6), eyeMat);
+                eye.position.set(ex, 0.065, 0.165); headGrp.add(eye);
+                const gl = new THREE.Mesh(new THREE.SphereGeometry(0.009, 5, 5), glintMat);
+                gl.position.set(ex + (ex > 0 ? 0.008 : -0.008), 0.075, 0.184); headGrp.add(gl);
+              });
+
+              // Cute horizontal cow ears + little cream horns
+              const ears = [];
+              [-1, 1].forEach(side => {
+                const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), side > 0 ? spotMat : coatMat);
+                ear.scale.set(1.45, 0.55, 0.65);
+                ear.position.set(side * 0.155, 0.095, 0.03);
+                ear.rotation.z = -side * 0.25;
+                headGrp.add(ear);
+                ears.push(ear);
+
+                const horn = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.095, 7), hornMat);
+                horn.position.set(side * 0.085, 0.17, 0.035);
+                horn.rotation.z = -side * 0.42;
+                horn.rotation.x = 0.15;
+                headGrp.add(horn);
+              });
+              cg.add(headGrp);
+
+              // Swishing tail with dark tuft
+              const tailGrp = new THREE.Group();
+              tailGrp.position.set(0, 0.44, -0.31);
+              const tailStem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.22, 6), coatMat);
+              tailStem.position.set(0, -0.10, -0.03); tailStem.rotation.x = 0.26; tailGrp.add(tailStem);
+              const tailTuft = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 5), spotMat);
+              tailTuft.scale.set(0.85, 1.35, 0.85); tailTuft.position.set(0, -0.22, -0.06); tailGrp.add(tailTuft);
+              cg.add(tailGrp);
+
+              // 4 sturdy dairy legs with dark hooves
+              const legs = [];
+              [[-0.105, 0.175], [0.105, 0.175], [-0.108, -0.175], [0.108, -0.175]].forEach(([lx, lz]) => {
+                const legGrp = new THREE.Group();
+                legGrp.position.set(lx, 0.26, lz);
+                const upper = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.034, 0.19, 8), coatMat));
+                upper.position.y = -0.09; upper.castShadow = true; legGrp.add(upper);
+                const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.040, 0.07, 8), hoofMat);
+                hoof.position.y = -0.215; legGrp.add(hoof);
+                cg.add(legGrp);
+                legs.push(legGrp);
+              });
+
+              cg.scale.setScalar(sc);
+              return { root: cg, torso, head: headGrp, ears, tail: tailGrp, legs };
+            }
+
+            meta.cows = [];
+            const cowCount = Math.min(3, 1 + lvl);
+            const cowSpots = [
+              [-0.28,  0.22,  0.55, 1.02, 0x262322, 0xfdfaf3],
+              [ 0.42,  0.14, -0.82, 0.94, 0x7c4a2d, 0xfff8eb],
+              [ 0.08, -0.34,  0.18, 0.88, 0x2b2826, 0xfaf6ee]
+            ];
+            for (let i = 0; i < cowCount; i++) {
+              const [cx, cz, crot, csc, spotHex, creamHex] = cowSpots[i];
+              const cowObj = make3DCow(csc, spotHex, creamHex);
+              cowObj.root.position.set(cx, 0.08, cz);
+              cowObj.root.rotation.y = crot;
+              inner.add(cowObj.root);
+              meta.cows.push({
+                ...cowObj,
+                baseX: cx, baseZ: cz, baseRot: crot,
+                phase: i * 2.1
+              });
+            }
           } else if (type === 'silo') {
             // Iconic Russian Red Planked Grain Silo with Riveted Iron Hoops, Side Ladder, Upper Window, Shingled Cap & Hay Bale
             const tower = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.82, 2.28, 14), tmat(H_TEX.redBarn, 0xffffff)));
@@ -9399,21 +9558,51 @@
             addFlowerBox(inner, 0, 1.32, 0.90, 0.50, 0xfb7185, 0xfacc15, 0);
             addFlowerBox(inner, -0.74, 0.30, 0.90, 0.44, 0xf43f5e, 0xfde047, 0);
           } else if (type === 'greenhouse') {
-            // Timber-framed sunlit glass conservatory with stone base, mullioned glass panes & lush interior plants
-            const base = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.44, 1.7), tmat(H_TEX.stone, 0xffffff)));
-            base.position.y = 0.42; inner.add(base);
-            const glassMat = new THREE.MeshToonMaterial({ map: H_TEX.glassGrid, color: 0xe6faff, transparent: true, opacity: 0.78, gradientMap: toonGrad });
-            const glass = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.84, 1.12, 1.58), glassMat));
-            glass.position.y = 1.18; inner.add(glass);
-            [[-0.9, -0.78], [0.9, -0.78], [-0.9, 0.78], [0.9, 0.78]].forEach(([px, pz]) => {
-              const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.18, 0.12), smat(0xfef3c7));
-              post.position.set(px, 1.18, pz); inner.add(post);
+            // Cozy Cream-Timber & Glass Conservatory with stone plinth, arched door, 3D berry planters & watering can
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.16), tmat(H_TEX.fairCobble, 0xeee6d8));
+            pad.position.set(0, 0.04, 0.02); pad.receiveShadow = true; inner.add(pad);
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.40, 1.72), tmat(H_TEX.realStoneWall, 0xede7dc));
+            base.position.set(0, 0.28, -0.06); base.castShadow = true; base.receiveShadow = true; inner.add(base);
+            const trimMat = smat(0xfef3c7);
+            const oakMat = tmat(H_TEX.oakWood, 0xc8915c);
+            const glassMat = new THREE.MeshLambertMaterial({ map: H_TEX.glassGrid, color: 0xdff8ff, transparent: true, opacity: 0.72 });
+            // Interior lush 3D planter beds with berry bushes & bright red berries (zero 2D sprites!)
+            [-0.44, 0.44].forEach(bx => {
+              const bed = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.24, 1.22), oakMat);
+              bed.position.set(bx, 0.54, -0.06); inner.add(bed);
+              const soil = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 1.12), smat(0x5c3a21));
+              soil.position.set(bx, 0.67, -0.06); inner.add(soil);
+              [-0.36, 0.0, 0.36].forEach((bz, bi) => {
+                const bush = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), smat(bi % 2 === 0 ? 0x22c55e : 0x16a34a));
+                bush.scale.set(1.05, 0.85, 1.05); bush.position.set(bx, 0.82, -0.06 + bz); inner.add(bush);
+                const br = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 5), smat(bi === 1 ? 0xfacc15 : 0xf43f5e));
+                br.position.set(bx + (bx > 0 ? -0.06 : 0.06), 0.92, -0.02 + bz); inner.add(br);
+              });
             });
-            const roofL = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 1.72), glassMat));
-            roofL.position.set(-0.48, 2.02, 0); roofL.rotation.z = 0.48; inner.add(roofL);
-            const roofR = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 1.72), glassMat));
-            roofR.position.set(0.48, 2.02, 0); roofR.rotation.z = -0.48; inner.add(roofR);
-            const plant = new THREE.Sprite(cropMats.berry); plant.scale.set(1.05, 1.05, 1); plant.position.set(0, 0.96, 0); inner.add(plant);
+            // Glass conservatory walls + cream mullions
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.06, 1.62), glassMat);
+            glass.position.set(0, 1.01, -0.06); inner.add(glass);
+            [[-0.94, -0.86], [0.94, -0.86], [-0.94, 0.74], [0.94, 0.74], [0, -0.86], [-0.94, -0.06], [0.94, -0.06]].forEach(([px, pz]) => {
+              const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.12, 0.09), trimMat);
+              post.position.set(px, 1.02, pz); inner.add(post);
+            });
+            // Pitched glass roof + cream ridge & gable trim
+            const roofL = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.07, 1.76), glassMat);
+            roofL.position.set(-0.49, 1.80, -0.06); roofL.rotation.z = 0.44; roofL.castShadow = true; inner.add(roofL);
+            const roofR = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.07, 1.76), glassMat);
+            roofR.position.set(0.49, 1.80, -0.06); roofR.rotation.z = -0.44; roofR.castShadow = true; inner.add(roofR);
+            const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.82), trimMat);
+            ridge.position.set(0, 2.08, -0.06); inner.add(ridge);
+            // Cute front framed garden door + watering can by the steps
+            const dFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.96, 0.08), trimMat);
+            dFrame.position.set(0, 0.68, 0.78); inner.add(dFrame);
+            const dPanel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.84, 0.10), oakMat);
+            dPanel.position.set(0, 0.66, 0.79); inner.add(dPanel);
+            const can = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.22, 8), smat(0x38bdf8));
+            can.position.set(0.66, 0.20, 0.92); inner.add(can);
+            const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.18, 6), smat(0x38bdf8));
+            spout.position.set(0.76, 0.24, 0.92); spout.rotation.z = -0.7; inner.add(spout);
+            if (typeof addFlowerBox === 'function') addFlowerBox(inner, -0.62, 0.50, 0.82, 0.48, 0xf472b6, 0xfef08a, 0);
           } else if (type === 'bakery') {
             // REALISTIC HALF-TIMBERED VILLAGE BAKERY WITH BRICK DOME OVEN, CHIMNEY, DISPLAY SHELF & STRIPED AWNING
             const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.10, 2.12), tmat(H_TEX.fairCobble, 0xede7dc)));
@@ -9971,103 +10160,220 @@
             const flag = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.03), smat(lvl >= 4 ? 0xfacc15 : 0xdc2626)));
             flag.position.set(0.20, 2.72, 0); inner.add(flag);
           } else if (type === 'sheepfold') {
-            const yard = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 2.24), smat(0x84cc16)));
+            // Cozy Open Wooden Sheep Pasture & Shingled Shelter (matches pigsty & cowbarn!)
+            const yard = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.08, 2.26), smat(0x7fb052));
             yard.position.y = 0.04; yard.receiveShadow = true; inner.add(yard);
-            const wood = tmat(H_TEX.oakWood, 0xd4a373);
-            [[-1.04,-1.04],[1.04,-1.04],[-1.04,1.04],[1.04,1.04]].forEach(([px, pz]) => {
-              const post = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.54, 0.11), wood));
+            const dirtPad = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.024, 0.84), smat(0xc9a875));
+            dirtPad.position.set(0, 0.082, -0.58); inner.add(dirtPad);
+            const fenceWood = tmat(H_TEX.oakWood, 0xedd3a7);
+            const darkWood = tmat(H_TEX.oakWood, 0xa17043);
+            const trimCream = smat(0xfef3c7);
+            const roofMat = tmat(H_TEX.shingleOrange, 0xffffff);
+            const strawMat = tmat(H_TEX.straw, 0xfff0a8);
+
+            // Post-and-rail pasture fence with open front gate
+            [[-1.08,-1.08],[0,-1.08],[1.08,-1.08],[-1.08,0],[1.08,0],[-1.08,1.08],[-0.40,1.08],[0.40,1.08],[1.08,1.08]].forEach(([px, pz]) => {
+              const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.54, 0.10), darkWood);
               post.position.set(px, 0.31, pz); inner.add(post);
             });
             [0.24, 0.44].forEach(ry => {
-              const rb = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.05), wood); rb.position.set(0, ry, -1.04); inner.add(rb);
-              const rl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.1), wood); rl.position.set(-1.04, ry, 0); inner.add(rl);
-              const rr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.1), wood); rr.position.set(1.04, ry, 0); inner.add(rr);
+              const rb = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.06, 0.05), fenceWood); rb.position.set(0, ry, -1.08); inner.add(rb);
+              const rl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.16), fenceWood); rl.position.set(-1.08, ry, 0); inner.add(rl);
+              const rr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 2.16), fenceWood); rr.position.set(1.08, ry, 0); inner.add(rr);
+              const rfl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.05), fenceWood); rfl.position.set(-0.74, ry, 1.08); inner.add(rfl);
+              const rfr = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.05), fenceWood); rfr.position.set(0.74, ry, 1.08); inner.add(rfr);
             });
-            const shed = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.78, 0.78), tmat(H_TEX.oakWood, 0xb08056)));
-            shed.position.set(0, 0.47, -0.62); shed.castShadow = true; inner.add(shed);
-            const sRoof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.12, 1.06), tmat(H_TEX.shingleOrange, 0xffffff)));
-            sRoof.position.set(0, 0.98, -0.58); sRoof.rotation.x = 0.22; sRoof.castShadow = true; inner.add(sRoof);
-            const woolM = smat(0xfefce8), faceM = smat(0x44403c);
-            [[-0.42, 0.36, 0.5], [0.40, 0.28, -0.7], [0.02, 0.66, 0.1]].slice(0, Math.min(3, 1 + lvl)).forEach(([sx, sz, srot]) => {
+
+            // Half-open timber sheep shelter with shingled roof, hay bale & wool basket
+            const sBack = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.86, 0.12), darkWood);
+            sBack.position.set(0, 0.51, -0.96); sBack.castShadow = true; inner.add(sBack);
+            [-0.86, 0.86].forEach(sx => {
+              const sSide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.86, 0.84), fenceWood);
+              sSide.position.set(sx, 0.51, -0.58); inner.add(sSide);
+            });
+            const sRoof = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.12, 1.14), roofMat);
+            sRoof.position.set(0, 1.04, -0.54); sRoof.rotation.x = 0.24; sRoof.castShadow = true; inner.add(sRoof);
+            const sBeam = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.09, 0.09), trimCream);
+            sBeam.position.set(0, 0.88, -0.15); inner.add(sBeam);
+            const hay = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 0.30), strawMat);
+            hay.position.set(-0.58, 0.21, -0.68); hay.rotation.y = 0.15; inner.add(hay);
+            const trough = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.20, 0.26), darkWood);
+            trough.position.set(-0.62, 0.18, 0.72); inner.add(trough);
+            const hayFill = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.20), strawMat);
+            hayFill.position.set(-0.62, 0.29, 0.72); inner.add(hayFill);
+            const wBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.18, 10), strawMat);
+            wBasket.position.set(0.66, 0.17, 0.84); inner.add(wBasket);
+            const wPuff = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), smat(0xfffdf7));
+            wPuff.position.set(0.66, 0.28, 0.84); inner.add(wPuff);
+            if (typeof addFlowerBox === 'function') addFlowerBox(inner, 0.96, 0.58, -0.58, 0.44, 0x93c5fd, 0xfef08a, Math.PI / 2);
+
+            // Sculpted Fluffy 3D Sheep with multi-puff cloud fleece, floppy ears, expressive eyes & gentle animation!
+            const woolM = smat(0xfffdf5), woolWarm = smat(0xf5f0e1), faceM = smat(0x3f3a36), eyeM = smat(0x111111), glintM = smat(0xffffff);
+            meta.sheep = [];
+            const sheepSpots = [[-0.36, 0.24, 0.55, 1.0], [0.38, 0.18, -0.78, 0.95], [0.04, -0.32, 0.20, 0.90]];
+            sheepSpots.slice(0, Math.min(3, 1 + lvl)).forEach(([sx, sz, srot, sc], si) => {
               const sh = new THREE.Group();
-              sh.position.set(sx, 0.08, sz); sh.rotation.y = srot;
-              const fl = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), woolM));
-              fl.scale.set(0.95, 0.9, 1.25); fl.position.y = 0.28; fl.castShadow = true; sh.add(fl);
-              const hd = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), faceM));
-              hd.position.set(0, 0.34, 0.25); sh.add(hd);
-              [[-0.08,0.12],[0.08,0.12],[-0.08,-0.12],[0.08,-0.12]].forEach(([lx, lz]) => {
-                const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.18, 6), faceM);
-                lg.position.set(lx, 0.09, lz); sh.add(lg);
+              sh.position.set(sx, 0.08, sz); sh.rotation.y = srot; sh.scale.setScalar(sc);
+              const torso = new THREE.Group();
+              const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), woolM);
+              core.scale.set(0.96, 0.92, 1.24); core.position.y = 0.30; core.castShadow = true; torso.add(core);
+              // Cloud fleece puffs around body
+              [[-0.12,0.34,0.08],[0.12,0.34,0.08],[-0.11,0.32,-0.12],[0.11,0.32,-0.12],[0,0.42,-0.02],[0,0.31,-0.22]].forEach(([fx,fy,fz], fi) => {
+                const pf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 6), fi % 2 === 0 ? woolM : woolWarm);
+                pf.position.set(fx, fy, fz); torso.add(pf);
+              });
+              sh.add(torso);
+              const headGrp = new THREE.Group();
+              headGrp.position.set(0, 0.35, 0.24);
+              const hd = new THREE.Mesh(new THREE.SphereGeometry(0.11, 9, 7), faceM);
+              hd.scale.set(0.92, 0.95, 1.15); hd.position.set(0, 0, 0.05); headGrp.add(hd);
+              const topknot = new THREE.Mesh(new THREE.SphereGeometry(0.082, 7, 6), woolM);
+              topknot.scale.set(1.1, 0.72, 1.0); topknot.position.set(0, 0.085, 0.03); headGrp.add(topknot);
+              [-1, 1].forEach(side => {
+                const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 5), faceM);
+                ear.scale.set(1.4, 0.55, 0.7); ear.position.set(side * 0.11, 0.02, 0.02); ear.rotation.z = -side * 0.4; headGrp.add(ear);
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 6, 5), eyeM);
+                eye.position.set(side * 0.058, 0.02, 0.145); headGrp.add(eye);
+                const gl = new THREE.Mesh(new THREE.SphereGeometry(0.007, 5, 4), glintM);
+                gl.position.set(side * 0.062, 0.028, 0.16); headGrp.add(gl);
+              });
+              sh.add(headGrp);
+              [[-0.085,0.12],[0.085,0.12],[-0.085,-0.12],[0.085,-0.12]].forEach(([lx, lz]) => {
+                const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.20, 6), faceM);
+                lg.position.set(lx, 0.10, lz); sh.add(lg);
               });
               inner.add(sh);
+              meta.sheep.push({ root: sh, torso, head: headGrp, baseX: sx, baseZ: sz, baseRot: srot, phase: si * 2.15 });
             });
           } else if (type === 'jam_house') {
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.12, 2.18), tmat(H_TEX.stone, 0xe7e5e4)));
-            pad.position.y = 0.06; inner.add(pad);
-            const wall = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.12, 1.38), tmat(H_TEX.plaster, 0xfff1f2)));
-            wall.position.set(0, 0.68, -0.12); wall.castShadow = true; inner.add(wall);
-            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.36, 0.76, 4), smat(0xbe123c)));
-            roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.62, -0.12); roof.castShadow = true; inner.add(roof);
-            const chim = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.28), tmat(H_TEX.stone, 0x78716c)));
-            chim.position.set(0.46, 1.72, -0.32); inner.add(chim);
-            const pot = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), smat(0xb45309)));
-            pot.scale.set(1.0, 0.78, 1.0); pot.position.set(-0.42, 0.34, 0.72); inner.add(pot);
-            const jamTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 10), smat(0xe11d48));
-            jamTop.position.set(-0.42, 0.56, 0.72); inner.add(jamTop);
-            [0.24, 0.46, 0.68].forEach((jx, ji) => {
-              const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.18, 8), smat(ji===1?0x9333ea:0xe11d48));
-              jar.position.set(jx, 0.36, 0.74); inner.add(jar);
+            // Cozy Berry-Cottage Jam Kitchen with timber trim, awning, steaming chimney, copper cauldron & jam counter
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.10, 2.18), tmat(H_TEX.fairCobble, 0xede6da));
+            pad.position.y = 0.05; pad.receiveShadow = true; inner.add(pad);
+            const wall = new THREE.Mesh(new THREE.BoxGeometry(1.64, 1.14, 1.38), tmat(H_TEX.realStucco, 0xfff5f5));
+            wall.position.set(0, 0.67, -0.14); wall.castShadow = true; inner.add(wall);
+            const trim = smat(0x8a4b23);
+            [[-0.81,-0.82],[0.81,-0.82],[-0.81,0.54],[0.81,0.54]].forEach(([cx, cz]) => {
+              const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.18, 0.09), trim); p.position.set(cx, 0.67, cz); inner.add(p);
+            });
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.80, 4), tmat(H_TEX.roofRed, 0xe11d48));
+            roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.62, -0.14); roof.castShadow = true; inner.add(roof);
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.76, 0.08), tmat(H_TEX.door, 0xd48e78));
+            door.position.set(0.32, 0.48, 0.56); inner.add(door);
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.08), new THREE.MeshLambertMaterial({ map: H_TEX.win, color: 0x93c5fd }));
+            win.position.set(-0.36, 0.78, 0.56); inner.add(win);
+            const awn = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.40), smat(0xfb7185));
+            awn.position.set(-0.36, 1.04, 0.74); awn.rotation.x = 0.28; inner.add(awn);
+            const chim = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.78, 0.28), tmat(H_TEX.realBrick, 0xe7e5e4));
+            chim.position.set(0.48, 1.76, -0.34); inner.add(chim);
+            addChimneySmoke(inner, 0.48, 2.22, -0.34, meta.smokePuffs, 4, 0xfff1f2);
+            if (typeof addFlowerBox === 'function') addFlowerBox(inner, -0.36, 0.54, 0.62, 0.46, 0xf43f5e, 0xfef08a, 0);
+            // Bubbling copper jam cauldron + wooden jam shelf
+            const hearth = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.14, 10), tmat(H_TEX.realStoneWall, 0x78716c));
+            hearth.position.set(-0.46, 0.16, 0.78); inner.add(hearth);
+            const pot = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), smat(0xb45309));
+            pot.scale.set(1.0, 0.78, 1.0); pot.position.set(-0.46, 0.38, 0.78); inner.add(pot);
+            const jamTop = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.04, 10), smat(0xe11d48));
+            jamTop.position.set(-0.46, 0.56, 0.78); inner.add(jamTop);
+            const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.24), tmat(H_TEX.oakWood, 0xc8915c));
+            shelf.position.set(0.44, 0.22, 0.80); inner.add(shelf);
+            [0.24, 0.44, 0.64].forEach((jx, ji) => {
+              const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.16, 8), smat(ji===1?0x9333ea:0xe11d48));
+              jar.position.set(jx, 0.41, 0.80); inner.add(jar);
+              const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.03, 8), smat(0xfef3c7));
+              lid.position.set(jx, 0.50, 0.80); inner.add(lid);
             });
           } else if (type === 'winery') {
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.12, 2.22), tmat(H_TEX.stone, 0xd6d3d1)));
-            pad.position.y = 0.06; inner.add(pad);
-            const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.18, 1.32), tmat(H_TEX.stone, 0xf5f5f4)));
-            body.position.set(0, 0.70, -0.18); body.castShadow = true; inner.add(body);
-            const roofL = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.12, 0.92), smat(0x7e22ce)));
+            // Rustic Stone & Timber Vineyard Press with grape trellises, arched cellar door, vat & oak wine barrels
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.10, 2.20), tmat(H_TEX.fairCobble, 0xe7dfd3));
+            pad.position.y = 0.05; pad.receiveShadow = true; inner.add(pad);
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.70, 1.18, 1.32), tmat(H_TEX.realStoneWall, 0xf3eee6));
+            body.position.set(0, 0.69, -0.18); body.castShadow = true; inner.add(body);
+            const timber = tmat(H_TEX.oakWood, 0x8f562e);
+            [[-0.84,-0.83],[0.84,-0.83],[-0.84,0.47],[0.84,0.47]].forEach(([cx, cz]) => {
+              const beam = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.22, 0.10), timber); beam.position.set(cx, 0.69, cz); inner.add(beam);
+            });
+            const roofL = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.12, 0.94), tmat(H_TEX.realRoofTile, 0x9b5de5));
             roofL.position.set(0, 1.48, -0.52); roofL.rotation.x = -0.38; roofL.castShadow = true; inner.add(roofL);
-            const roofR = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.12, 0.92), smat(0x7e22ce)));
+            const roofR = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.12, 0.94), tmat(H_TEX.realRoofTile, 0x9b5de5));
             roofR.position.set(0, 1.48, 0.16); roofR.rotation.x = 0.38; roofR.castShadow = true; inner.add(roofR);
-            [-0.46, 0.46].forEach(bx => {
-              const bar = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.46, 12), tmat(H_TEX.oakWood, 0x9a5b2c)));
-              bar.rotation.z = Math.PI / 2; bar.position.set(bx, 0.34, 0.72); bar.castShadow = true; inner.add(bar);
+            const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.08, 0.10), smat(0xfef3c7));
+            ridge.position.set(0, 1.66, -0.18); inner.add(ridge);
+            // Arched wooden wine-cellar door + lantern
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.80, 0.08), tmat(H_TEX.door, 0xa8643a));
+            door.position.set(0, 0.50, 0.50); inner.add(door);
+            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.065, 7, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            lamp.position.set(0, 1.02, 0.54); inner.add(lamp);
+            // Climbing green vine & purple grape clusters on facade
+            [[-0.58, 0.84], [0.58, 0.84]].forEach(([vx, vy]) => {
+              const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 6), smat(0x22c55e));
+              leaf.scale.set(1.2, 0.8, 0.5); leaf.position.set(vx, vy, 0.51); inner.add(leaf);
+              const grp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 7, 6), smat(0x7e22ce));
+              grp.scale.set(0.85, 1.25, 0.85); grp.position.set(vx, vy - 0.12, 0.55); inner.add(grp);
+            });
+            // Oak barrels with dark iron hoops + grape crushing vat
+            [-0.56, 0.56].forEach(bx => {
+              const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.44, 10), tmat(H_TEX.oakWood, 0x9a5b2c));
+              bar.rotation.z = Math.PI / 2; bar.position.set(bx, 0.32, 0.78); bar.castShadow = true; inner.add(bar);
+              [-0.14, 0.14].forEach(ho => {
+                const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 10), smat(0x3f3f46));
+                hoop.rotation.z = Math.PI / 2; hoop.position.set(bx + ho, 0.32, 0.78); inner.add(hoop);
+              });
             });
           } else if (type === 'oil_press') {
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.12, 2.22), tmat(H_TEX.stone, 0xe7e5e4)));
-            pad.position.y = 0.06; inner.add(pad);
-            const hall = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.16, 1.24), tmat(H_TEX.logs, 0xffffff)));
+            // Cozy Timber Oil Press with shingled roof, framed door, spinning stone millwheel & golden oil amphorae
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.10, 2.20), tmat(H_TEX.fairCobble, 0xede7dc));
+            pad.position.y = 0.05; pad.receiveShadow = true; inner.add(pad);
+            const hall = new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.16, 1.24), tmat(H_TEX.logs, 0xffffff));
             hall.position.set(0, 0.68, -0.22); hall.castShadow = true; inner.add(hall);
-            const roof = addOutline(new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.74, 4), tmat(H_TEX.shingleOrange, 0xfde047)));
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(1.46, 0.76, 4), tmat(H_TEX.shingleOrange, 0xfde047));
             roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.62, -0.22); roof.castShadow = true; inner.add(roof);
-            const pressGrp = new THREE.Group(); pressGrp.position.set(-0.34, 0.46, 0.68);
-            const wheel = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.18, 14), tmat(H_TEX.stone, 0xa8a29e)));
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.76, 0.08), tmat(H_TEX.door, 0xc88a55));
+            door.position.set(0.38, 0.48, 0.42); inner.add(door);
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.34, 0.08), new THREE.MeshLambertMaterial({ map: H_TEX.win, color: 0x93c5fd }));
+            win.position.set(-0.36, 0.80, 0.42); inner.add(win);
+            if (typeof addFlowerBox === 'function') addFlowerBox(inner, -0.36, 0.56, 0.48, 0.44, 0xfacc15, 0xf97316, 0);
+            const pressGrp = new THREE.Group(); pressGrp.position.set(-0.34, 0.46, 0.74);
+            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.16, 12), tmat(H_TEX.stone, 0xa8a29e));
             pressGrp.add(wheel);
-            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.07, 0.07), tmat(H_TEX.oakWood, 0x92400e));
-            bar.position.y = 0.14; pressGrp.add(bar);
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.07, 0.07), tmat(H_TEX.oakWood, 0x92400e));
+            bar.position.y = 0.13; pressGrp.add(bar);
             inner.add(pressGrp); meta.spinY = pressGrp;
-            [0.36, 0.66].forEach(jx => {
-              const jug = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.36, 10), smat(0xeab308)));
-              jug.position.set(jx, 0.30, 0.72); inner.add(jug);
+            const crate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.32), tmat(H_TEX.oakWood, 0xb87a42));
+            crate.position.set(0.50, 0.18, 0.78); inner.add(crate);
+            [0.36, 0.64].forEach(jx => {
+              const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.30, 8), smat(0xeab308));
+              jug.position.set(jx, 0.40, 0.78); inner.add(jug);
             });
           } else if (type === 'pastry_shop') {
-            const pad = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.12, 2.22), tmat(H_TEX.stone, 0xf5f5f4)));
-            pad.position.y = 0.06; inner.add(pad);
-            const shop = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.24, 1.44), tmat(H_TEX.plaster, 0xfef3c7)));
-            shop.position.set(0, 0.74, -0.10); shop.castShadow = true; inner.add(shop);
-            const roof = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 1.66), smat(0xf472b6)));
-            roof.position.set(0, 1.48, -0.10); roof.castShadow = true; inner.add(roof);
-            const awn = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.10, 0.48), smat(0xfb7185)));
-            awn.position.set(0, 1.06, 0.78); awn.rotation.x = 0.28; inner.add(awn);
-            const c1 = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.42, 0.26, 14), smat(0xfffbeb)));
-            c1.position.set(0, 1.72, -0.10); inner.add(c1);
-            const c2 = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.22, 12), smat(0xfbcfe8)));
-            c2.position.set(0, 1.95, -0.10); inner.add(c2);
+            // Cozy Pastel Confectionery with cream trim, pastry display window, striped awning, cake roof & smoke
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.10, 2.20), tmat(H_TEX.fairCobble, 0xf5efe6));
+            pad.position.y = 0.05; pad.receiveShadow = true; inner.add(pad);
+            const shop = new THREE.Mesh(new THREE.BoxGeometry(1.74, 1.24, 1.44), tmat(H_TEX.realStucco, 0xfff8e7));
+            shop.position.set(0, 0.72, -0.10); shop.castShadow = true; inner.add(shop);
+            [[-0.86,-0.81],[0.86,-0.81],[-0.86,0.61],[0.86,0.61]].forEach(([cx, cz]) => {
+              const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.28, 0.09), smat(0xfbcfe8)); post.position.set(cx, 0.72, cz); inner.add(post);
+            });
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.24, 1.66), smat(0xf472b6));
+            roof.position.set(0, 1.46, -0.10); roof.castShadow = true; inner.add(roof);
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.08), tmat(H_TEX.door, 0xf9a8d4));
+            door.position.set(0, 0.49, 0.64); inner.add(door);
+            [-0.56, 0.56].forEach(wx => {
+              const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.08), new THREE.MeshLambertMaterial({ map: H_TEX.win, color: 0xbae6fd }));
+              win.position.set(wx, 0.72, 0.64); inner.add(win);
+            });
+            const awn = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.10, 0.48), tmat(H_TEX.fairStripes, 0xffd6e7));
+            awn.position.set(0, 1.08, 0.80); awn.rotation.x = 0.28; inner.add(awn);
+            const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.42, 0.26, 12), smat(0xfffbeb));
+            c1.position.set(0, 1.70, -0.10); inner.add(c1);
+            const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.22, 10), smat(0xfbcfe8));
+            c2.position.set(0, 1.93, -0.10); inner.add(c2);
             const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), smat(0xe11d48));
-            cherry.position.set(0, 2.12, -0.10); inner.add(cherry);
-            const pChim = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.74, 0.28), tmat(H_TEX.realBrick, 0xffe4e6)));
-            pChim.position.set(-0.62, 1.84, -0.44); inner.add(pChim);
-            addChimneySmoke(inner, -0.62, 2.28, -0.44, meta.smokePuffs, 4, 0xfff5f8);
-            addFlowerBox(inner, -0.58, 0.42, 0.68, 0.48, 0xf472b6, 0xfef08a, 0);
-            addFlowerBox(inner, 0.58, 0.42, 0.68, 0.48, 0xfb7185, 0xfef08a, 0);
+            cherry.position.set(0, 2.10, -0.10); inner.add(cherry);
+            const pChim = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.74, 0.28), tmat(H_TEX.realBrick, 0xffe4e6));
+            pChim.position.set(-0.62, 1.82, -0.44); inner.add(pChim);
+            addChimneySmoke(inner, -0.62, 2.26, -0.44, meta.smokePuffs, 4, 0xfff5f8);
+            addFlowerBox(inner, -0.56, 0.46, 0.70, 0.46, 0xf472b6, 0xfef08a, 0);
+            addFlowerBox(inner, 0.56, 0.46, 0.70, 0.46, 0xfb7185, 0xfef08a, 0);
           } else if (type === 'egg_collector') {
             // Cozy Wooden Auto-Egg Collector Station with straw egg basket, mini shingle roof & brass spinning vane
             const base = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.14, 1.58), tmat(H_TEX.stone, 0xe7e5e4)));
@@ -10232,10 +10538,34 @@
             meta.harvBeaconMat = beaconMat;
             meta.harvAI = { state: 'idle', wx: null, wz: null, yaw: null, targetKey: null, stopX: 0, stopZ: 0, timer: 0.4, puffTimer: 0 };
           } else if (type === 'drone') {
-            const pad = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.92, 0.16, 12), smat(0x38bdf8))); pad.position.y = 0.28; inner.add(pad);
-            const drone = new THREE.Group(); drone.position.set(0, 2.2, 0);
-            drone.add(addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.26, 0.65), smat(0xf8fafc))));
-            [[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45]].forEach(([px,pz]) => { const p = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.06,8), smat(0xfacc15))); p.position.set(px,0.16,pz); drone.add(p); });
+            // Cozy Rustic Farm Drone Pad & Cream-Emerald Quadcopter with golden rotors & mini harvest basket
+            const padRim = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.14, 14), tmat(H_TEX.realStoneWall, 0xeee6d8));
+            padRim.position.y = 0.07; padRim.receiveShadow = true; inner.add(padRim);
+            const padTop = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.78, 0.04, 14), smat(0x38bdf8));
+            padTop.position.y = 0.15; inner.add(padTop);
+            // Crisp white 'H' landing mark
+            [[-0.22, 0, 0.09, 0.56], [0.22, 0, 0.09, 0.56], [0, 0, 0.48, 0.09]].forEach(([hx, hz, hw, hd]) => {
+              const hm = new THREE.Mesh(new THREE.BoxGeometry(hw, 0.02, hd), smat(0xfffbeb));
+              hm.position.set(hx, 0.175, hz); inner.add(hm);
+            });
+            const drone = new THREE.Group(); drone.position.set(0, 1.95, 0);
+            const hull = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), smat(0xfffbeb));
+            hull.scale.set(1.15, 0.55, 1.15); hull.castShadow = true; drone.add(hull);
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), smat(0x10b981));
+            dome.position.y = 0.12; drone.add(dome);
+            // Cross arms + 4 golden rotor rings
+            [0.78, -0.78].forEach(ang => {
+              const arm = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 0.07), tmat(H_TEX.oakWood, 0xb87a42));
+              arm.rotation.y = ang; drone.add(arm);
+            });
+            [[-0.42,-0.42],[0.42,-0.42],[-0.42,0.42],[0.42,0.42]].forEach(([px,pz]) => {
+              const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.10, 6), smat(0x78350f));
+              hub.position.set(px, 0.06, pz); drone.add(hub);
+              const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.025, 10), smat(0xfacc15));
+              blade.position.set(px, 0.12, pz); drone.add(blade);
+            });
+            const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.16, 8), tmat(H_TEX.straw, 0xfde68a));
+            basket.position.y = -0.24; drone.add(basket);
             inner.add(drone); meta.droneObj = drone;
           } else if (type === 'flowerbed') {
             // Realistic Botanical Stone Flowerbed: masonry ring, beveled sandstone coping, lush rosette, sunflower, roses, lavender & butterfly
@@ -10627,12 +10957,142 @@
         }
       }
 
+      function _mergeGeosFast(geos) {
+        let totalVerts = 0;
+        let hasUv = false;
+        for (let i = 0; i < geos.length; i++) {
+          const p = geos[i].attributes.position;
+          if (!p) continue;
+          totalVerts += p.count;
+          if (geos[i].attributes.uv) hasUv = true;
+        }
+        if (totalVerts === 0) return null;
+        const posArr = new Float32Array(totalVerts * 3);
+        const normArr = new Float32Array(totalVerts * 3);
+        const uvArr = hasUv ? new Float32Array(totalVerts * 2) : null;
+        let off3 = 0, off2 = 0;
+        for (let i = 0; i < geos.length; i++) {
+          const g = geos[i];
+          const p = g.attributes.position;
+          if (!p) continue;
+          const cnt = p.count;
+          posArr.set(p.array, off3);
+          if (g.attributes.normal) normArr.set(g.attributes.normal.array, off3);
+          if (uvArr) {
+            if (g.attributes.uv) uvArr.set(g.attributes.uv.array, off2);
+          }
+          off3 += cnt * 3;
+          off2 += cnt * 2;
+        }
+        const merged = new THREE.BufferGeometry();
+        merged.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        merged.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
+        if (uvArr) merged.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        merged.computeBoundingSphere();
+        return merged;
+      }
+
+      function optimizeStaticTileMeshes(meta) {
+        if (!meta || !meta.group) return;
+        const dyn = new Set();
+        const markSubtree = (obj) => {
+          if (!obj || dyn.has(obj)) return;
+          dyn.add(obj);
+          if (obj.children) {
+            for (let i = 0; i < obj.children.length; i++) markSubtree(obj.children[i]);
+          }
+        };
+        const scanVal = (val, depth) => {
+          if (!val || depth > 3) return;
+          if (val.isObject3D) { markSubtree(val); return; }
+          if (Array.isArray(val)) {
+            for (let i = 0; i < val.length; i++) scanVal(val[i], depth + 1);
+          } else if (typeof val === 'object') {
+            for (const k in val) {
+              if (k === 'group' || k === 'parent') continue;
+              scanVal(val[k], depth + 1);
+            }
+          }
+        };
+        for (const k in meta) {
+          if (k === 'group') continue;
+          scanVal(meta[k], 0);
+        }
+        const winMats = new Set();
+        if (meta.nightWindows) {
+          for (let i = 0; i < meta.nightWindows.length; i++) {
+            if (meta.nightWindows[i] && meta.nightWindows[i].mat) winMats.add(meta.nightWindows[i].mat);
+          }
+        }
+        meta.group.updateMatrixWorld(true);
+        const buckets = new Map();
+        const toInspect = [];
+        meta.group.traverse(obj => {
+          if (!obj.isMesh || obj.isInstancedMesh || dyn.has(obj)) return;
+          if (!obj.geometry || !obj.material || Array.isArray(obj.material)) return;
+          if (winMats.has(obj.material)) return;
+          if (!obj.geometry.attributes || !obj.geometry.attributes.position || !obj.geometry.attributes.normal) return;
+          toInspect.push(obj);
+        });
+        for (let i = 0; i < toInspect.length; i++) {
+          const m = toInspect[i];
+          const bKey = m.material.uuid + '|' + (m.castShadow ? 1 : 0) + '|' + (m.receiveShadow ? 1 : 0);
+          let list = buckets.get(bKey);
+          if (!list) { list = []; buckets.set(bKey, list); }
+          list.push(m);
+        }
+        meta._mergedGeos = [];
+        buckets.forEach(list => {
+          if (list.length < 2) {
+            const single = list[0];
+            single.matrixAutoUpdate = false;
+            single.updateMatrix();
+            return;
+          }
+          const sample = list[0];
+          const tempGeos = [];
+          for (let i = 0; i < list.length; i++) {
+            const m = list[i];
+            const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+            g.applyMatrix4(m.matrixWorld);
+            tempGeos.push(g);
+            if (m.parent) m.parent.remove(m);
+          }
+          const mergedGeo = _mergeGeosFast(tempGeos);
+          for (let i = 0; i < tempGeos.length; i++) tempGeos[i].dispose();
+          if (mergedGeo) {
+            const mergedMesh = new THREE.Mesh(mergedGeo, sample.material);
+            mergedMesh.castShadow = sample.castShadow;
+            mergedMesh.receiveShadow = sample.receiveShadow;
+            mergedMesh.matrixAutoUpdate = false;
+            mergedMesh.updateMatrix();
+            meta.group.add(mergedMesh);
+            meta._mergedGeos.push(mergedGeo);
+          }
+        });
+      }
+
+      function disposeTileMeta(meta) {
+        if (!meta) return;
+        if (meta._mergedGeos) {
+          for (let i = 0; i < meta._mergedGeos.length; i++) {
+            try { meta._mergedGeos[i].dispose(); } catch (_) {}
+          }
+          meta._mergedGeos = null;
+        }
+      }
+
       function rebuildTile(key, pop = false) {
-        if (tileMeshes[key]) { scene.remove(tileMeshes[key].group); delete tileMeshes[key]; }
+        if (tileMeshes[key]) {
+          disposeTileMeta(tileMeshes[key]);
+          scene.remove(tileMeshes[key].group);
+          delete tileMeshes[key];
+        }
         const data = curTiles()[key]; if (!data) return;
         const [c, r] = key.split(',').map(Number), pos = tileCenterWorld(c, r, tileSizeOf(data.type));
         const meta = buildMesh(data.type, data.lvl || 1, Boolean(data.watered), key);
         decorateTileLighting(meta, data.type);
+        optimizeStaticTileMeshes(meta);
         meta.group.position.set(pos.x, -0.335, pos.z);
         meta.group.rotation.y = ((data.type === 'fence' && meta.fenceConnected) || (data.type === 'gate' && meta.gateAutoAxis)) ? 0 : (((data.rot || 0) % 4) * (Math.PI / 2));
         meta.popScale = pop ? 0.1 : 1; meta.group.scale.setScalar(meta.popScale);
@@ -12601,51 +13061,100 @@
         tutRing.visible = false; closeAllPopups(); save();
       }
 
+      function _shortBuildHint(it) {
+        if (it.id === 'plot') return 'Посадка культур';
+        if (BLDG_PRODUCT[it.id] && GOODS[BLDG_PRODUCT[it.id]]) {
+          const g = GOODS[BLDG_PRODUCT[it.id]];
+          return `→ ${g.emoji} ${g.name}`;
+        }
+        if (it.cat === 'decor') return `+${it.decorBonus || 1}% к доходу`;
+        if (it.id === 'silo') return '+25 склад культур';
+        if (it.id === 'barn') return '+25 склад товаров';
+        if (it.id === 'house') return 'Уют и баффы';
+        if (it.id === 'greenhouse') return '+25% рост рядом';
+        if (it.id === 'watertower') return '+20% рост на поле';
+        if (it.id === 'cellar') return '+30 склад и заказы';
+        if (it.id === 'market_hall') return 'Киоск и Газета';
+        if (it.id === 'sprinkler') return 'Автополив 3×3';
+        if (it.id === 'egg_collector') return 'Сбор яиц рядом';
+        if (it.id === 'harvester') return 'Автосбор урожая';
+        if (it.id === 'drone') return 'Сбор всего поля';
+        return (it.desc || '').split('.')[0].slice(0, 26);
+      }
+
       function renderBuildChoices() {
         const box = document.getElementById('buildChoices'); box.innerHTML = '';
-        document.getElementById('buildPopupTitle').innerHTML = activeBuildCat === 'decor'
-          ? 'Декор хутора <span class="text-xs text-emerald-700 font-extrabold">(без ⚡ и 💎)</span>'
-          : 'Что построить? <span class="text-xs text-emerald-700 font-extrabold">(1–2⚡)</span>';
+        box.className = 'scroll-touch grid grid-cols-2 gap-2 max-h-[46dvh] sm:max-h-[304px] overflow-y-auto pr-0.5';
+        const titles = {
+          crops: '🏠 Ферма и грядки',
+          prod:  '🐄 Животные и цеха',
+          auto:  '⚙️ Помощники',
+          decor: '🌸 Декор хутора <span class="text-[11px] text-emerald-700 font-extrabold">(0⚡)</span>'
+        };
+        if (activeBuildCat === 'bldgs') activeBuildCat = 'crops';
+        document.getElementById('buildPopupTitle').innerHTML = titles[activeBuildCat] || '🔨 Стройка';
         document.getElementById('buildPopupTabs').classList.remove('hidden');
         document.getElementById('tabCrops').classList.toggle('tab-active', activeBuildCat === 'crops');
-        document.getElementById('tabBldgs').classList.toggle('tab-active', activeBuildCat === 'bldgs');
         document.getElementById('tabProd').classList.toggle('tab-active', activeBuildCat === 'prod');
         document.getElementById('tabAuto').classList.toggle('tab-active', activeBuildCat === 'auto');
         document.getElementById('tabDecor').classList.toggle('tab-active', activeBuildCat === 'decor');
-        const filterCat = activeBuildCat === 'crops' ? 'plots' : activeBuildCat;
-        ITEMS.filter(it => it.cat === filterCat).forEach(it => {
+
+        const rawList = activeBuildCat === 'crops'
+          ? ITEMS.filter(it => it.cat === 'plots' || it.cat === 'bldgs')
+          : ITEMS.filter(it => it.cat === activeBuildCat);
+
+        const enriched = rawList.map((it, idx) => {
           const isGem = it.currency === 'gems';
           const actualCost = getItemCost(it);
           const inTut = !S.tutFullDone;
-          const tutBlocked = false;
           const isTutCropCap = inTut && it.id === 'plot';
           const builtCnt = isTutCropCap
             ? Object.values(curTiles()).filter(t => t.type === 'plot' || isCrop(t.type)).length
             : (it.maxPerField ? countOnField(it.id) : 0);
           const maxCap = isTutCropCap ? 6 : (it.maxPerField || 0);
           const atLimit = Boolean(maxCap && builtCnt >= maxCap);
-          const locked = tutBlocked || S.level < it.reqLvl;
+          const locked = S.level < it.reqLvl;
           const can = !locked && !atLimit && (isGem ? S.gems >= actualCost : S.gold >= actualCost);
-          const sizeBadge = (it.cat === 'bldgs' || it.cat === 'prod') ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-md ${(it.size || 1) >= 2 ? 'bg-amber-200/90 text-amber-950' : 'bg-slate-200/90 text-slate-700'} font-black">${(it.size || 1) >= 2 ? '2×2' : '1×1'}</span>` : '';
-          const limitBadge = maxCap ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-md ${atLimit ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'} font-black">${builtCnt}/${maxCap}</span>` : '';
-          const priceHtml = atLimit
-            ? `<span class="shrink-0 font-black text-[11px] px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700">Лимит</span>`
-            : (isGem
-              ? `<span class="shrink-0 font-black text-xs px-2.5 py-1 rounded-xl bg-slate-900/90 text-cyan-300 inline-flex items-center gap-1">${actualCost} 💎</span>`
-              : `<span class="shrink-0 font-black text-xs px-2.5 py-1 rounded-xl bg-gradient-to-b from-[#6b3410] to-[#3b1b06] text-amber-200 border border-[#b47228] shadow-sm inline-flex items-center gap-1">${actualCost}<span class="coin-ico" style="width:13px;height:13px;font-size:8px;border-width:1.5px">$</span></span>`);
-          const row = document.createElement('button');
-          row.className = `w-full text-left cartoon-btn p-2.5 rounded-2xl flex items-center justify-between gap-2 border-2 transition ${can ? 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:from-[#ffffff] hover:to-[#fce7b8] border-[#dfbc82] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]' : 'bg-[#efe3c6]/80 border-[#d5be94] opacity-75'}`;
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 flex items-center justify-center text-2xl leading-none shrink-0">${locked ? '🔒' : getItemIconHtml(it, 'w-7 h-7')}</span>
-              <div class="min-w-0">
-                <div class="font-black text-xs text-[#291608] leading-tight flex items-center flex-wrap">${it.name}${sizeBadge}${limitBadge} ${tutBlocked ? `<span class="ml-1 text-amber-700">(После обучения)</span>` : (S.level < it.reqLvl ? `<span class="ml-1 text-rose-600">(Ур.${it.reqLvl})</span>` : '')}</div>
-                <div class="text-[10px] font-bold text-amber-950/75 leading-snug line-clamp-2">${it.desc}</div>
-              </div>
+          // Sort priority: plot always #1, then buildable now, then unlocked unaffordable, then locked by reqLvl, then atLimit
+          let rank = 0;
+          if (it.id === 'plot') rank = -10;
+          else if (can) rank = 0;
+          else if (!locked && !atLimit) rank = 1;
+          else if (locked) rank = 2;
+          else rank = 3;
+          return { it, idx, isGem, actualCost, builtCnt, maxCap, atLimit, locked, can, rank };
+        });
+        enriched.sort((a, b) => (a.rank - b.rank) || (a.it.reqLvl - b.it.reqLvl) || (a.idx - b.idx));
+
+        enriched.forEach(({ it, isGem, actualCost, builtCnt, maxCap, atLimit, locked, can }) => {
+          const szTag = (it.size || 1) >= 2 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-200/90 text-amber-950 text-[9px] font-black leading-none">2×2</span>` : '';
+          const limTag = maxCap ? `<span class="px-1.5 py-0.5 rounded-md ${atLimit ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'} text-[9px] font-black leading-none">${builtCnt}/${maxCap}</span>` : '';
+          const btnPill = locked
+            ? `<div class="w-full py-1 rounded-xl text-center text-[11px] font-black bg-rose-100/90 text-rose-700 border border-rose-200">🔒 Ур. ${it.reqLvl}</div>`
+            : atLimit
+              ? `<div class="w-full py-1 rounded-xl text-center text-[11px] font-black bg-stone-200/90 text-stone-600">✅ Построено</div>`
+              : isGem
+                ? `<div class="w-full py-1 rounded-xl text-center text-[11px] font-black bg-slate-900/90 text-cyan-300">${actualCost} 💎</div>`
+                : `<div class="w-full py-1 rounded-xl text-center text-[11px] font-black ${can ? 'bg-gradient-to-b from-emerald-400 to-green-600 text-white shadow-[0_2px_0_#14532d]' : 'bg-amber-900/15 text-[#6b3410]'}">${actualCost}$</div>`;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `cartoon-btn p-2.5 rounded-2xl border-2 flex flex-col items-center text-center gap-1 transition cursor-pointer ${
+            can
+              ? 'bg-gradient-to-b from-[#fffef9] to-[#fdf1d6] hover:to-[#fce7b8] border-[#d9b372] hover:border-[#b47228] shadow-[0_2px_0_rgba(138,75,20,0.22)]'
+              : 'bg-[#efe3c6]/75 border-[#d5be94] opacity-75'
+          }`;
+          card.innerHTML = `
+            <div class="w-full flex items-center justify-between min-h-[16px] gap-1">
+              <span>${szTag}</span>
+              <span>${limTag}</span>
             </div>
-            ${priceHtml}`;
-          row.addEventListener('click', ev => { ev.stopPropagation(); if (activeBuildHit) buildItemAt(activeBuildHit, it.id); });
-          box.appendChild(row);
+            <div class="w-10 h-10 flex items-center justify-center text-3xl leading-none -mt-1">${locked ? '🔒' : getItemIconHtml(it, 'w-9 h-9')}</div>
+            <div class="font-black text-[12px] text-[#291608] leading-tight line-clamp-1 w-full">${it.name}</div>
+            <div class="text-[10px] font-extrabold text-[#78350f]/80 leading-tight line-clamp-1 w-full mb-1">${_shortBuildHint(it)}</div>
+            ${btnPill}`;
+          card.addEventListener('click', ev => { ev.stopPropagation(); if (activeBuildHit) buildItemAt(activeBuildHit, it.id); });
+          box.appendChild(card);
         });
       }
 
@@ -12684,7 +13193,7 @@
         document.getElementById('btnUpgradePlot').classList.add('hidden');
         document.getElementById('buildPopupTabs').classList.add('hidden');
         document.getElementById('buildPopupTitle').innerHTML = '🪵 Поставить на разметку <span class="text-[11px] text-emerald-700 font-extrabold">(не занимает клетку)</span>';
-        const box = document.getElementById('buildChoices'); box.innerHTML = '';
+        const box = document.getElementById('buildChoices'); box.innerHTML = ''; box.className = 'scroll-touch space-y-1.5 max-h-[42dvh] sm:max-h-[268px] overflow-y-auto pr-0.5';
         ['fence', 'gate'].forEach(id => {
           const it = ITEM_MAP[id];
           const actualCost = getItemCost(it);
@@ -12817,6 +13326,7 @@
         document.getElementById('buildPopupTabs').classList.add('hidden');
         const box = document.getElementById('buildChoices');
         box.innerHTML = '';
+        box.className = 'scroll-touch space-y-1.5 max-h-[42dvh] sm:max-h-[268px] overflow-y-auto pr-0.5';
 
         // 1. Passive level soil perks info strip (all unlocked free & automatically by plot level)
         const statusRow = document.createElement('div');
@@ -12936,7 +13446,6 @@
       }
 
       document.getElementById('tabCrops').addEventListener('click', () => { activeBuildCat = 'crops'; SFX.ui(); renderBuildChoices(); });
-      document.getElementById('tabBldgs').addEventListener('click', () => { activeBuildCat = 'bldgs'; SFX.ui(); renderBuildChoices(); });
       document.getElementById('tabProd').addEventListener('click', () => { activeBuildCat = 'prod'; SFX.ui(); renderBuildChoices(); });
       document.getElementById('tabAuto').addEventListener('click', () => { activeBuildCat = 'auto'; SFX.ui(); renderBuildChoices(); });
       document.getElementById('tabDecor').addEventListener('click', () => { activeBuildCat = 'decor'; SFX.ui(); renderBuildChoices(); });
@@ -13012,6 +13521,102 @@
         return ready;
       }
 
+      function isTileFeedable(tile, onlyHungry = false) {
+        if (!tile || !ANIMAL_PROD_TYPES.has(tile.type)) return false;
+        const rec = PROD_RECIPES[tile.type];
+        if (!rec) return false;
+        const qCount = getProdQueue(tile);
+        const maxQ = getProdMaxQueue(tile);
+        if (onlyHungry) return qCount === 0 && (tile.ready || 0) <= 0;
+        return qCount < maxQ;
+      }
+
+      function countHungryAnimalsOnActiveField() {
+        const tiles = curTiles();
+        let hungry = 0;
+        for (const k in tiles) {
+          if (isTileFeedable(tiles[k], true)) hungry++;
+        }
+        return hungry;
+      }
+
+      function quickFeedAtKey(key, deferSave = false) {
+        const tiles = curTiles(), tile = tiles[key];
+        if (!tile || !ANIMAL_PROD_TYPES.has(tile.type)) return false;
+        const rec = PROD_RECIPES[tile.type];
+        const def = ITEM_MAP[tile.type];
+        if (!rec || !def) return false;
+        const qCount = getProdQueue(tile);
+        const maxQ = getProdMaxQueue(tile);
+        if (qCount >= maxQ) {
+          if (!quickToolStopToastShown) { toast(`✅ ${def.name}: очередь корма уже полная (${qCount}/${maxQ})`); quickToolStopToastShown = true; }
+          return false;
+        }
+        const missing = rec.inputs.find(inp => (S.inv[inp.id] || 0) < inp.qty);
+        if (missing) {
+          if (!quickToolStopToastShown) {
+            const ig = GOODS[missing.id] || { emoji: '🌾', name: missing.id };
+            SFX.err();
+            toast(`🥣 Не хватает корма для «${def.name}»: ${ig.emoji} ${ig.name} (${S.inv[missing.id] || 0}/${missing.qty})`);
+            quickToolStopToastShown = true;
+          }
+          return false;
+        }
+        rec.inputs.forEach(inp => { S.inv[inp.id] = Math.max(0, (S.inv[inp.id] || 0) - inp.qty); });
+        tile.queue = qCount + 1;
+        addXp(rec.xp);
+        triggerTileBounce(key, 0.16);
+        SFX.playForTile(tile.type);
+        const [c, r] = key.split(',').map(Number);
+        const pos = tileCenterWorld(c, r, tileSizeOf(tile.type));
+        const feedEmoji = (rec.inputs[0] && GOODS[rec.inputs[0].id]) ? GOODS[rec.inputs[0].id].emoji : '🥣';
+        floatMsg(pos.x, 1.5, pos.z, `${feedEmoji} +${rec.xp} XP`, '#fb923c');
+        updateLabels();
+        if (!deferSave) save();
+        else updateHUD();
+        return true;
+      }
+
+      function quickFeedAllHungry() {
+        const tiles = curTiles();
+        const hungryKeys = [];
+        const queueableKeys = [];
+        for (const k in tiles) {
+          const t = tiles[k];
+          if (!t || !ANIMAL_PROD_TYPES.has(t.type)) continue;
+          if (isTileFeedable(t, true)) hungryKeys.push(k);
+          else if (isTileFeedable(t, false)) queueableKeys.push(k);
+        }
+        const targets = hungryKeys.length ? hungryKeys : queueableKeys;
+        if (!targets.length) {
+          const anyAnimal = Object.values(tiles).some(t => t && ANIMAL_PROD_TYPES.has(t.type));
+          toast(anyAnimal ? '🐾 Все животные сыты и уже работают!' : '🐾 Построй курятник, свинарник или коровник, чтобы кормить животных!');
+          return;
+        }
+        let fed = 0;
+        let firstMissing = null;
+        for (const k of targets) {
+          const t = tiles[k];
+          const rec = PROD_RECIPES[t.type];
+          const miss = rec.inputs.find(inp => (S.inv[inp.id] || 0) < inp.qty);
+          if (miss) {
+            if (!firstMissing) firstMissing = { tile: t, miss };
+            continue;
+          }
+          if (quickFeedAtKey(k, true)) fed++;
+        }
+        if (fed > 0) {
+          save();
+          updateQuickFarmDock();
+          toast(`🥣 Покормлено загонов: ${fed}!`);
+        } else if (firstMissing) {
+          const def = ITEM_MAP[firstMissing.tile.type] || { name: 'животных' };
+          const ig = GOODS[firstMissing.miss.id] || { emoji: '🌾', name: firstMissing.miss.id };
+          SFX.err();
+          toast(`🥣 Нет корма для «${def.name}»: нужно ${ig.emoji} ${ig.name} ×${firstMissing.miss.qty} (посади или купи в Газете)`);
+        }
+      }
+
       function closeQuickSeedTray() {
         const tray = document.getElementById('quickSeedTray');
         if (tray) tray.classList.add('hidden');
@@ -13022,8 +13627,9 @@
         const mode = forceMode || quickToolMode;
         if (!cur || !mode) return;
         const crop = forceCropId ? ITEM_MAP[forceCropId] : getSelectedQuickCrop();
-        cur.textContent = mode === 'harvest' ? '🧺' : (crop ? crop.emoji : '🌱');
+        cur.textContent = mode === 'harvest' ? '🧺' : (mode === 'feed' ? '🥣' : (crop ? crop.emoji : '🌱'));
         cur.classList.toggle('tool-plant', mode === 'plant');
+        cur.classList.toggle('tool-feed', mode === 'feed');
         cur.classList.toggle('tool-mouse', Boolean(isMouse));
         cur.style.left = `${cx}px`;
         cur.style.top = `${cy}px`;
@@ -13041,7 +13647,7 @@
 
       function hideQuickToolCursor() {
         const cur = document.getElementById('quickToolCursor');
-        if (cur) cur.classList.remove('visible', 'tool-pop', 'tool-mouse');
+        if (cur) cur.classList.remove('visible', 'tool-pop', 'tool-mouse', 'tool-feed', 'tool-plant');
         if (document.body.style.cursor === 'none') document.body.style.cursor = '';
       }
 
@@ -13066,6 +13672,19 @@
           }
         }
         if (hBtn) hBtn.classList.toggle('has-ready', readyCnt > 0 && quickToolMode !== 'harvest' && !hayDayDrag);
+
+        const hungryCnt = countHungryAnimalsOnActiveField();
+        const fBadge = document.getElementById('quickFeedBadge');
+        const fBtn = document.getElementById('btnQuickFeed');
+        if (fBadge) {
+          if (hungryCnt > 0) {
+            fBadge.textContent = hungryCnt > 99 ? '99+' : String(hungryCnt);
+            fBadge.classList.remove('hidden');
+          } else {
+            fBadge.classList.add('hidden');
+          }
+        }
+        if (fBtn) fBtn.classList.toggle('has-ready', hungryCnt > 0 && quickToolMode !== 'feed' && !hayDayDrag);
 
         const crop = getSelectedQuickCrop();
         if (crop) {
@@ -13168,6 +13787,12 @@
                     pulseQuickToolCursor();
                     return true;
                   }
+                } else if (mode === 'feed' && isTileFeedable(tile, false)) {
+                  swipedSet.add(ownerKey);
+                  if (quickFeedAtKey(ownerKey, true)) {
+                    pulseQuickToolCursor();
+                    return true;
+                  }
                 }
               }
             }
@@ -13196,6 +13821,33 @@
           if (bestKey) {
             swipedSet.add(bestKey);
             if (quickHarvestAtKey(bestKey, true)) {
+              pulseQuickToolCursor();
+              return true;
+            }
+          }
+        }
+        // Fallback screen-space sweep for tall/wide animal pens during feed drag
+        if (mode === 'feed') {
+          let bestKey = null, bestDist = Infinity;
+          for (const k in tiles) {
+            if (swipedSet.has(k)) continue;
+            const t = tiles[k];
+            if (!isTileFeedable(t, false)) continue;
+            const sz = tileSizeOf(t.type);
+            const [tc, tr] = k.split(',').map(Number);
+            const pos = tileCenterWorld(tc, tr, sz);
+            const sp = project(pos.x, 1.15, pos.z);
+            if (!sp || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
+            const hitRad = 60 / Math.max(0.55, camZoom);
+            const d = Math.hypot(cx - sp.x, cy - sp.y);
+            if (d <= hitRad && d < bestDist) {
+              bestDist = d;
+              bestKey = k;
+            }
+          }
+          if (bestKey) {
+            swipedSet.add(bestKey);
+            if (quickFeedAtKey(bestKey, true)) {
               pulseQuickToolCursor();
               return true;
             }
@@ -13247,7 +13899,7 @@
                 ? 'bg-[#efe3c6]/70 border-[#d5be94] opacity-65'
                 : 'bg-gradient-to-b from-[#fffdf8] to-[#fdf1d6] hover:to-[#fce7b8] border-[#dfbc82]'
           }`;
-          const growStr = it.growSec >= 60 ? `${Math.round(it.growSec / 60)}м` : `${it.growSec}с`;
+          const growStr = fmtGrowTime(it.growSec);
           btn.innerHTML = `
             <span class="text-2xl leading-none shrink-0 pointer-events-none">${it.emoji}</span>
             <div class="min-w-0 flex-1 pointer-events-none">
@@ -13275,6 +13927,7 @@
       // Bind Hay Day drag & tap events on dock buttons and window
       (function bindQuickFarmDockEvents() {
         const btnH = document.getElementById('btnQuickHarvest');
+        const btnF = document.getElementById('btnQuickFeed');
         const btnS = document.getElementById('btnQuickSeed');
         const btnCloseTray = document.getElementById('btnCloseQuickSeedTray');
         const btnExitMode = document.getElementById('btnExitQuickPlant');
@@ -13283,6 +13936,11 @@
         if (btnH) {
           btnH.addEventListener('pointerdown', ev => {
             startHayDayButtonDrag(ev, 'harvest', null, false);
+          });
+        }
+        if (btnF) {
+          btnF.addEventListener('pointerdown', ev => {
+            startHayDayButtonDrag(ev, 'feed', null, false);
           });
         }
         if (btnS) {
@@ -13339,6 +13997,10 @@
             closeQuickSeedTray();
             closePopup(); closeBuildPopup();
             toast('🧺 Зажми корзинку и потяни её на созревшие грядки или постройки!');
+          } else if (d.mode === 'feed') {
+            closeQuickSeedTray();
+            closePopup(); closeBuildPopup();
+            quickFeedAllHungry();
           } else if (d.mode === 'plant') {
             if (!tray) return;
             const wasHidden = tray.classList.contains('hidden');
@@ -13616,8 +14278,13 @@
       function fmtGrowTime(sec) {
         const s = Math.max(0, Math.ceil(sec));
         if (s < 60) return `${s}с`;
-        const m = Math.floor(s / 60), r = s % 60;
-        return `${m}м ${String(r).padStart(2, '0')}с`;
+        if (s < 3600) {
+          const m = Math.floor(s / 60), r = s % 60;
+          return r === 0 ? `${m}м` : `${m}м ${String(r).padStart(2, '0')}с`;
+        }
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        return m === 0 ? `${h}ч` : `${h}ч ${m}м`;
       }
 
       // --- INTERACTIVE SILO / BARN STORAGE MODAL ---
@@ -15848,16 +16515,17 @@
           else if (tile.type === 'egg_collector' || tile.type === 'harvester' || tile.type === 'drone') yOff = 0.65;
           else if (tile.type === 'apiary') yOff = 0.78;
           else if (tile.type === 'coop') yOff = 0.72;
-          else if (tile.type === 'pigsty' || tile.type === 'sheepfold') yOff = 0.75;
+          else if (tile.type === 'pigsty' || tile.type === 'sheepfold' || tile.type === 'cowbarn') yOff = 0.78;
           else if (tile.type === 'silo') yOff = 1.15;
           else if (tile.type === 'house') yOff = 1.35;
           else if (tile.type === 'mill') yOff = 1.55;
           else yOff = tileSizeOf(tile.type) >= 2 ? 1.05 : 0.75;
           if (isReadyProd) yOff += 0.25;
+          el._wx = pos.x; el._wy = yOff; el._wz = pos.z;
           const pt = project(pos.x, yOff, pos.z);
-          if (el._lx === undefined || Math.abs(pt.x - el._lx) > 0.45 || Math.abs(pt.y - el._ly) > 0.45) {
+          if (el._lx !== pt.x || el._ly !== pt.y) {
             el._lx = pt.x; el._ly = pt.y;
-            el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            el.style.transform = `translate3d(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px, 0) translate(-50%, -50%)`;
           }
           if (cropGrowing) {
             const remSec = Math.max(1, Math.ceil(((1 - (tile.prog || 0)) * def.growSec) / Math.max(0.1, cropSpeedMult(tiles, c, r))));
@@ -15986,6 +16654,23 @@
               <div class="w-12 h-1.5 rounded-full bg-emerald-950/90 overflow-hidden border border-emerald-300/60"><div class="h-full rounded-full bg-gradient-to-r from-emerald-300 via-lime-300 to-amber-300" style="width:100%"></div></div>
             </div>`;
           }
+        }
+      }
+
+      // Ultra-fast per-frame position-only sync during camera movement (prevents 30fps vs 60fps label jitter!)
+      function syncLabelPositions() {
+        camera.updateMatrixWorld();
+        for (const k in labelEls) {
+          const el = labelEls[k];
+          if (!el || el._wx === undefined) continue;
+          const pt = project(el._wx, el._wy, el._wz);
+          if (el._lx !== pt.x || el._ly !== pt.y) {
+            el._lx = pt.x; el._ly = pt.y;
+            el.style.transform = `translate3d(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px, 0) translate(-50%, -50%)`;
+          }
+        }
+        if (typeof wheelSpr !== 'undefined' && typeof updateWheelWorldBadge === 'function') {
+          updateWheelWorldBadge();
         }
       }
 
@@ -18002,14 +18687,16 @@
         const dt = Math.min(0.05, (rafNow - lastTime) / 1000 || 0.016);
         lastTime = rafNow; const t = rafNow * 0.001;
         animate._frame = (animate._frame || 0) + 1;
-        if (camNeedsSync) { camNeedsSync = false; updateCamera(); }
+        let camMovedThisFrame = false;
+        if (camNeedsSync) { camNeedsSync = false; updateCamera(); camMovedThisFrame = true; }
         if (pendingTouchDragPos && touchDragMove) {
           const _pt = pendingTouchDragPos; pendingTouchDragPos = null;
           updateTouchDragTarget(_pt.x, _pt.y);
         }
         if (typeof shaderUniforms !== "undefined") shaderUniforms.uTime.value = t;
+        const isCamInteracting = camMovedThisFrame || activePtrs.size > 0 || (keysDown && keysDown.size > 0);
         const animTick = (animate._frame & 1) === 0;
-        if (animTick) {
+        if (animTick && !isCamInteracting) {
           if (typeof cloudShadows !== 'undefined') {
             const cOp = 0.24 * Math.max(0, 1 - currentNightAmt * 0.85);
             for (let ci = 0; ci < cloudShadows.length; ci++) {
@@ -18178,7 +18865,7 @@
             camRenderZoom = camZoom;
             camChanged = true;
           }
-          if (camChanged) updateCamera();
+          if (camChanged) { updateCamera(); camMovedThisFrame = true; }
         }
         updateDayNightCycle(dt, t, false);
         if (typeof updateForestParticles === 'function') updateForestParticles(dt, t);
@@ -18326,6 +19013,48 @@
                     p.legs[3].rotation.x = stepCycle * 0.36;
                     p.legs[1].rotation.x = -stepCycle * 0.36;
                     p.legs[2].rotation.x = -stepCycle * 0.36;
+                  }
+                }
+                if (meta.cows) {
+                  for (let ci = 0; ci < meta.cows.length; ci++) {
+                    const cw = meta.cows[ci];
+                    const ph = t + cw.phase;
+                    const grazeWave = Math.sin(ph * 0.42);
+                    const isStepping = Math.max(0, grazeWave - 0.15);
+                    const stepCycle = Math.sin(ph * 3.4) * isStepping;
+                    cw.root.position.x = cw.baseX + Math.sin(ph * 0.25) * 0.09;
+                    cw.root.position.z = cw.baseZ + Math.cos(ph * 0.22) * 0.08;
+                    cw.root.position.y = 0.08;
+                    cw.root.rotation.y = cw.baseRot + Math.sin(ph * 0.28) * 0.28;
+                    const breath = 1 + Math.sin(ph * 1.8) * 0.018;
+                    cw.torso.scale.set(breath, 1 / Math.sqrt(breath), 1);
+                    const grazeDip = (1 - Math.min(1, isStepping * 1.5)) * (0.34 + Math.sin(ph * 2.6) * 0.10);
+                    cw.head.rotation.x = grazeDip + Math.sin(ph * 1.1) * 0.04;
+                    cw.head.rotation.y = Math.sin(ph * 0.85) * 0.20;
+                    cw.tail.rotation.z = Math.sin(ph * 4.8) * 0.45;
+                    cw.tail.rotation.x = 0.12 + Math.cos(ph * 2.4) * 0.10;
+                    if (cw.ears && cw.ears.length === 2) {
+                      const eFlap = Math.sin(ph * 2.7) * 0.10;
+                      cw.ears[0].rotation.z = 0.25 + eFlap;
+                      cw.ears[1].rotation.z = -0.25 - eFlap * 0.8;
+                    }
+                    cw.legs[0].rotation.x = stepCycle * 0.28;
+                    cw.legs[3].rotation.x = stepCycle * 0.28;
+                    cw.legs[1].rotation.x = -stepCycle * 0.28;
+                    cw.legs[2].rotation.x = -stepCycle * 0.28;
+                  }
+                }
+                if (meta.sheep) {
+                  for (let si = 0; si < meta.sheep.length; si++) {
+                    const sh = meta.sheep[si];
+                    const ph = t + sh.phase;
+                    sh.root.position.x = sh.baseX + Math.sin(ph * 0.30) * 0.08;
+                    sh.root.position.z = sh.baseZ + Math.cos(ph * 0.25) * 0.07;
+                    sh.root.rotation.y = sh.baseRot + Math.sin(ph * 0.32) * 0.30;
+                    const br = 1 + Math.sin(ph * 2.0) * 0.02;
+                    sh.torso.scale.set(br, 1 / Math.sqrt(br), 1);
+                    sh.head.rotation.x = 0.22 + Math.sin(ph * 2.2) * 0.14;
+                    sh.head.rotation.y = Math.sin(ph * 0.95) * 0.18;
                   }
                 }
                 if (meta.chickens) {
@@ -18723,11 +19452,13 @@
           if (isWheelReady()) wheelSpr.userData.rotor.rotation.z -= dt * 0.85;
         }
         animate._lblTick = (animate._lblTick || 0) + 1;
-        if ((animate._lblTick % 180) === 0) {
+        if ((animate._lblTick % 240) === 0 && !isCamInteracting) {
           renderer.shadowMap.needsUpdate = true;
         }
         renderer.render(scene, camera);
-        if ((activePtrs.size > 0 && (animate._lblTick % 2) === 0) || (animate._lblTick % (isMobileInit ? 4 : 3)) === 0) {
+        if (isCamInteracting) {
+          syncLabelPositions();
+        } else if ((animate._lblTick % (isMobileInit ? 6 : 5)) === 0) {
           updateLabels();
         }
         if ((animate._lblTick % 30) === 0 && activeProdKey) {
@@ -18736,6 +19467,24 @@
         }
         rafId = requestAnimationFrame(animate);
       }
+
+      // Freeze static environment matrices once for zero-overhead camera panning
+      (function freezeStaticEnv() {
+        const dynEnv = new Set();
+        const markEnv = (o) => { if (!o || dynEnv.has(o)) return; dynEnv.add(o); if (o.children) o.children.forEach(markEnv); };
+        if (typeof boatMeshGroup !== 'undefined' && boatMeshGroup) markEnv(boatMeshGroup);
+        if (typeof truckSpr !== 'undefined' && truckSpr) markEnv(truckSpr);
+        if (typeof wheelSpr !== 'undefined' && wheelSpr) markEnv(wheelSpr);
+        if (typeof butterflies !== 'undefined') butterflies.forEach(b => markEnv(b.g));
+        if (typeof sunMotes !== 'undefined') sunMotes.forEach(m => markEnv(m));
+        if (typeof cloudShadows !== 'undefined') cloudShadows.forEach(c => markEnv(c.mesh));
+        if (typeof swayTrees !== 'undefined') swayTrees.forEach(s => { markEnv(s.mesh); markEnv(s.spr); markEnv(s.crown); });
+        env.updateMatrixWorld(true);
+        env.traverse(o => {
+          if (o === env || dynEnv.has(o)) return;
+          if (o.isMesh || o.isSprite) { o.matrixAutoUpdate = false; o.updateMatrix(); }
+        });
+      })();
 
       let splashStarted = false;
       function runSplashOnce() {
