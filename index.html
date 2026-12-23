@@ -27,7 +27,7 @@
       -webkit-touch-callout: none;
     }
     input, textarea { -webkit-user-select: text; user-select: text; }
-    #canvasWrap { position: fixed; inset: 0; width: 100vw; height: 100vh; height: var(--app-h, 100dvh); }
+    #canvasWrap { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
     .scroll-touch { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .safe-top { top: max(10px, env(safe-area-inset-top)); }
     .safe-bottom { bottom: max(10px, env(safe-area-inset-bottom)); }
@@ -37,7 +37,7 @@
     }
     @media (pointer: coarse), (max-width: 900px) {
       /* Disable GPU-heavy backdrop-filter over live 60fps WebGL canvas to eliminate mobile touch lag */
-      .glass-panel, .cartoon-box, .cartoon-btn {
+      .glass-panel, .cartoon-box, .cartoon-btn, [class*="backdrop-blur"] {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
@@ -433,7 +433,6 @@
       #tutModal > div { max-height: calc(var(--app-h, 100dvh) - 16px); border-radius: 22px; }
       .hud-pill { padding-top: 3px; padding-bottom: 3px; }
     }
-    #mobileCamControls { display: none; }
     #quickFarmDock { display: none; }
     #quickFarmDock.dock-visible { display: flex; }
     #miniTutBar { top: max(14px, calc(env(safe-area-inset-top) + 10px)); bottom: auto !important; }
@@ -641,13 +640,21 @@
       line-height: 1.3;
     }
     @media (pointer: coarse), (max-width: 900px) {
-      #mobileCamControls.cam-visible { display: flex; }
       #pcControlsHint, #pcControlsHint.pc-hints-visible { display: none !important; }
     }
     @media (orientation: landscape) and (max-height: 520px) {
       .safe-top { top: max(6px, env(safe-area-inset-top)); }
-      #topHud .hud-stats { transform: scale(0.86); transform-origin: top left; }
-      #topHud .hud-actions { transform: scale(0.86); transform-origin: top right; }
+      #topHud .hud-stats { transform: scale(0.82); transform-origin: top left; }
+      #topHud .hud-actions { transform: scale(0.82); transform-origin: top right; }
+      #quickFarmDock { transform: scale(0.84); transform-origin: bottom right; }
+      #quickSeedTray { max-height: calc(var(--app-h, 100dvh) - 96px); overflow-y: auto; }
+      #btnEvents { transform: scale(0.84); transform-origin: bottom left; }
+      #startMenu { padding-top: max(10px, env(safe-area-inset-top)) !important; padding-bottom: max(10px, env(safe-area-inset-bottom)) !important; }
+      #startMenu .menu-emblem-float img { width: 64px !important; height: 64px !important; border-radius: 18px !important; }
+      #startMenu h1.farm-title-hero { font-size: 32px !important; }
+      #menuFarmRibbon { margin-top: 6px !important; }
+      #btnMenuPlay { margin-top: 10px !important; padding-top: 8px !important; padding-bottom: 8px !important; font-size: 18px !important; }
+      #btnMenuSettings { margin-top: 8px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
       #tutModal > div, #houseModal > div, #barnModal > div, #dailyModal > div, #achModal > div, #ordersModal > div, #settingsModal > div, #siloModal > div, #prodModal > div, #leaderboardModal > div {
         max-height: calc(var(--app-h, 100dvh) - 10px) !important;
       }
@@ -675,7 +682,7 @@
         transform: translateX(-50%);
         width: min(92vw, 380px) !important;
       }
-      #miniTutBar { max-width: 500px; top: max(8px, env(safe-area-inset-top)); bottom: auto !important; }
+      #miniTutBar { max-width: 460px; top: max(6px, env(safe-area-inset-top)); bottom: auto !important; transform: translateX(-50%) scale(0.9); transform-origin: top center; }
     }
     @media (hover: none) {
       .cartoon-btn:hover, .menu-tile:hover, .menu-play-btn:hover,
@@ -1154,13 +1161,6 @@
       <div><kbd>ПКМ</kbd> или <kbd>Q</kbd> <kbd>E</kbd> — вращать обзор</div>
       <div><kbd>Колёсико</kbd> — зум • <kbd>Esc</kbd> — отмена</div>
     </div>
-  </div>
-
-  <!-- MOBILE TOUCH CAMERA ROTATE PILL (bottom-left so bottom-right is free for quick farm dock) -->
-  <div id="mobileCamControls" class="fixed z-20 items-center gap-1.5 p-1.5 rounded-2xl bg-[#fff8e7]/92 border-2 border-[#b47228] shadow-[0_6px_18px_rgba(60,28,8,0.32),0_3px_0_#7c3f14] select-none touch-none" style="bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); left: max(14px, calc(env(safe-area-inset-left) + 10px));">
-    <button id="btnCamRotL" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру влево" aria-label="Повернуть камеру влево">↶</button>
-    <button id="btnCamRotReset" type="button" class="w-8 h-10 rounded-xl bg-[#fffaf0] active:scale-95 border-2 border-[#e0c38e] text-[#7c3f14] font-black text-xs flex items-center justify-center cursor-pointer" title="Сбросить ракурс" aria-label="Сбросить ракурс">🧭</button>
-    <button id="btnCamRotR" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#fffdf8] to-[#f7e4bc] active:scale-95 border-2 border-[#d4a359] text-[#5c2d0c] font-black text-lg flex items-center justify-center shadow-sm cursor-pointer" title="Повернуть камеру вправо" aria-label="Повернуть камеру вправо">↷</button>
   </div>
 
   <!-- QUICK FARM DOCK (BOTTOM-RIGHT: HARVEST BASKET + SEED PICKER + SWIPE-TO-PLANT) -->
@@ -2704,7 +2704,7 @@
           else if (type === 'cowbarn') this.cow();
           else if (type === 'sheepfold') this.sheep();
           else if (type === 'apiary') this.bees();
-          else if (type === 'house' || type === 'barn' || type === 'fence' || type === 'bench' || type === 'gazebo' || type === 'wagon' || type === 'market_hall' || type === 'woodpile' || type === 'barrel_stack' || type === 'birdhouse' || type === 'doghouse' || type === 'picnic_table' || type === 'windmill_mini') this.woodDoor();
+          else if (type === 'house' || type === 'barn' || type === 'fence' || type === 'bench' || type === 'gazebo' || type === 'wagon' || type === 'market_hall' || type === 'woodpile' || type === 'barrel_stack' || type === 'birdhouse' || type === 'picnic_table') this.woodDoor();
           else if (type === 'gate') this.gateCreak(true);
           else if (type === 'silo' || type === 'mill') this.siloGrain();
           else if (type === 'sprinkler' || type === 'well' || type === 'pond' || type === 'fountain' || type === 'watertower') this.waterLap();
@@ -3056,12 +3056,9 @@
         { id: 'birdhouse',      cat: 'decor', name: 'Скворечник',          emoji: '🐦', cost: 72,  reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Резной деревянный скворечник на столбе с синичкой и кормушкой (+2% к доходу).' },
         { id: 'flower_arch',    cat: 'decor', name: 'Цветочная арка',      emoji: '🌸', cost: 115, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.02, desc: 'Садовая арка с вьющимися розами и тёплым фонариком над дорожкой (+2% к доходу).' },
         { id: 'campfire',       cat: 'decor', name: 'Кострище с котелком', emoji: '🔥', cost: 135, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Каменный очаг с котелком на треноге и бревенчатыми лавками (+3% к доходу).' },
-        { id: 'doghouse',       cat: 'decor', name: 'Будка для пса',       emoji: '🐶', cost: 155, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Уютная будка с черепичной крышей, миской и верным щенком-сторожем (+3% к доходу).' },
         { id: 'picnic_table',   cat: 'decor', name: 'Стол для пикника',    emoji: '🧺', cost: 175, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.03, desc: 'Дубовый стол с лавками, клетчатой скатертью, пирогом и корзинкой (+3% к доходу).' },
-        { id: 'apple_tree_dec', cat: 'decor', name: 'Садовая яблоня',      emoji: '🍎', cost: 185, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Пышная яблоня в каменной клумбе с красными плодами и корзиной урожая (+4% к доходу).' },
         { id: 'weathervane',    cat: 'decor', name: 'Флюгер-петушок',      emoji: '🐓', cost: 210, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.04, desc: 'Кованый столб с розой ветров, крутящимся золотым петушком и фонарём (+4% к доходу).' },
         { id: 'fountain',       cat: 'decor', name: 'Фонтан',              emoji: '⛲', cost: 280, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Красивый каменный фонтан с живой водой (+5% к доходу).' },
-        { id: 'windmill_mini',  cat: 'decor', name: 'Садовая мельница',    emoji: '🎐', cost: 320, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.05, desc: 'Декоративная деревенская мельница с крутящимися лопастями и светящимся окошком (+5% к доходу).' },
         { id: 'statue',         cat: 'decor', name: 'Золотая статуя',      emoji: '🗿', cost: 650, reqLvl: 1, maxLvl: 1, upg: [0,0], decorBonus: 0.10, desc: 'Символ богатого урожая — даёт +10% ко всему доходу!' }
       ];
       const ITEM_MAP = Object.fromEntries(ITEMS.map(x => [x.id, x]));
@@ -3143,6 +3140,12 @@
           if (!s.fields[id] || typeof s.fields[id] !== 'object') s.fields[id] = {};
           for (const k in s.fields[id]) {
             const t = s.fields[id][k];
+            if (t && (t.type === 'doghouse' || t.type === 'apple_tree_dec' || t.type === 'windmill_mini')) {
+              const refMap = { doghouse: 155, apple_tree_dec: 185, windmill_mini: 320 };
+              s.gold = (s.gold || 0) + (refMap[t.type] || 0);
+              delete s.fields[id][k];
+              continue;
+            }
             if (t && typeof t === 'object') {
               if (typeof t.lvl !== 'number' || !isFinite(t.lvl) || t.lvl < 1) t.lvl = 1;
               if (typeof t.prog !== 'number' || !isFinite(t.prog)) t.prog = 0;
@@ -3472,11 +3475,18 @@
       scene.background = new THREE.Color(0x6db9e8);
       scene.fog = new THREE.Fog(0xb0ddf5, 86, 200);
 
-      const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024) || window.innerWidth < 768;
+      const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(window.innerWidth, window.innerHeight) < 820) || Math.min(window.innerWidth, window.innerHeight) < 600;
+      const getViewportSize = () => {
+        const vv = window.visualViewport;
+        const w = Math.max(1, Math.round((wrap && wrap.clientWidth) || (vv ? vv.width : window.innerWidth) || window.innerWidth || 360));
+        const h = Math.max(1, Math.round((wrap && wrap.clientHeight) || (vv ? vv.height : window.innerHeight) || window.innerHeight || 640));
+        return { w, h };
+      };
       const isMobileInit = isMobileDevice();
+      const initVp = getViewportSize();
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.25 : 1.5));
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.15 : 1.5));
+      renderer.setSize(initVp.w, initVp.h, false);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.shadowMap.autoUpdate = false;
@@ -3487,7 +3497,7 @@
       renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); }, false);
       renderer.domElement.addEventListener('webglcontextrestored', () => { handleResize(); }, false);
 
-      const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 210);
+      const camera = new THREE.PerspectiveCamera(34, initVp.w / Math.max(1, initVp.h), 0.5, 210);
       let camIdx = 0, camAng = 0, camRenderAng = 0, camZoom = 1.55, camPanX = 0, camPanZ = 0;
       const CAM_ANGLES = [0, -0.36, 0.36];
 
@@ -3500,18 +3510,19 @@
 
       var inStartMenu = true;
       function updateCamera() {
-        const w = window.innerWidth, h = window.innerHeight;
+        const { w, h } = getViewportSize();
         const aspect = w / Math.max(1, h);
-        const isPortrait = aspect < 0.82;
+        const isPortrait = aspect < 0.85;
+        const isPhoneLandscape = h <= 520 && aspect >= 1.55;
         const isFullHD = w >= 1440 && aspect >= 1.55;
-        const targetFov = isFullHD ? 32 : 34;
-        if (camera.fov !== targetFov) {
-          camera.fov = targetFov;
-          camera.updateProjectionMatrix();
-        }
+        const targetFov = isPhoneLandscape ? 40 : (isFullHD ? 32 : 34);
+        let projDirty = false;
+        if (Math.abs(camera.aspect - aspect) > 0.001) { camera.aspect = aspect; projDirty = true; }
+        if (camera.fov !== targetFov) { camera.fov = targetFov; projDirty = true; }
+        if (projDirty) camera.updateProjectionMatrix();
         const sizeScale = Math.max(curCols() / 7, curRows() / 5);
-        const baseDist = isPortrait ? 24.0 : (aspect < 1.25 ? 20.5 : (isFullHD ? 21.4 : 18.4));
-        const baseY = isPortrait ? 18.2 : (isFullHD ? 16.2 : 14.8);
+        const baseDist = isPortrait ? 24.0 : (isPhoneLandscape ? 17.6 : (aspect < 1.25 ? 20.5 : (isFullHD ? 21.4 : 18.4)));
+        const baseY = isPortrait ? 18.2 : (isPhoneLandscape ? 14.0 : (isFullHD ? 16.2 : 14.8));
         const effZoom = inStartMenu ? 1.55 : camZoom;
         const dist = baseDist * (0.88 + 0.12 * sizeScale) * (sizeScale > 1 ? 1.14 : 1) * effZoom;
         const y = baseY * (0.9 + 0.1 * sizeScale) * (sizeScale > 1 ? 1.1 : 1) * effZoom;
@@ -3530,19 +3541,19 @@
       scene.add(hemiLight);
       const sun = new THREE.DirectionalLight(0xffeec2, 0.66);
       sun.position.set(25, 22, 16); sun.castShadow = true;
-      const shSz = 1024;
+      const shSz = isMobileInit ? 512 : 1024;
       sun.shadow.mapSize.width = shSz; sun.shadow.mapSize.height = shSz;
       sun.shadow.camera.near = 4; sun.shadow.camera.far = 115;
       const sd = 34;
       sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd; sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
-      sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.028; sun.shadow.radius = 3.5;
+      sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.028; sun.shadow.radius = isMobileInit ? 2.0 : 3.5;
       scene.add(sun);
       const rimLight = new THREE.DirectionalLight(0xc8e8fa, 0.14);
-      rimLight.position.set(-18, 14, -22);
+      rimLight.position.set(22, 18, -18);
       scene.add(rimLight);
 
-      // Shared warm evening point-light pool (always visible=true to avoid shader rebinds; steady intensity, smooth position)
-      const eveningPointLights = Array.from({ length: 4 }, () => {
+      // Shared warm evening point-light pool (6 steady world-locked lights — never shift or swap on camera rotation!)
+      const eveningPointLights = Array.from({ length: 6 }, () => {
         const pl = new THREE.PointLight(0xffb44c, 0, 12.5, 1.75);
         pl.visible = true;
         pl.userData.tx = 0; pl.userData.ty = 2; pl.userData.tz = 0; pl.userData.active = false;
@@ -3582,9 +3593,9 @@
         },
         evening: {
           sky: new THREE.Color(0x1e2b4a), fog: new THREE.Color(0x2a395e),
-          sunCol: new THREE.Color(0x88a8f5), sunInt: 0.32, sunPos: new THREE.Vector3(-18, 24, 16),
-          hemiSky: new THREE.Color(0x5874ab), hemiGnd: new THREE.Color(0x182330), hemiInt: 0.36,
-          rimCol: new THREE.Color(0x6886c4), rimInt: 0.10,
+          sunCol: new THREE.Color(0x90b0f8), sunInt: 0.30, sunPos: new THREE.Vector3(-18, 26, 16),
+          hemiSky: new THREE.Color(0x6f8ec8), hemiGnd: new THREE.Color(0x2a3b4f), hemiInt: 0.54,
+          rimCol: new THREE.Color(0x7e9ee0), rimInt: 0.28,
           exposure: 1.0, nightAmt: 1.0
         }
       };
@@ -3679,6 +3690,7 @@
         rimLight.intensity += ((a.rimInt + (b.rimInt - a.rimInt) * k) - rimLight.intensity) * blend;
         renderer.toneMappingExposure += ((a.exposure + (b.exposure - a.exposure) * k) - renderer.toneMappingExposure) * blend;
         currentNightAmt += (targetNight - currentNightAmt) * blend;
+        if (window._borderDashMat) window._borderDashMat.opacity = 0.72 * Math.max(0, 1 - currentNightAmt * 1.15);
         if (typeof TREE3D_ASSETS !== 'undefined') {
           const leafEm = 0.20 * (1.0 - currentNightAmt * 0.88);
           const coreEm = 0.14 * (1.0 - currentNightAmt * 0.88);
@@ -3728,12 +3740,13 @@
             }
           }
           if (scanLights && glowAmt > 0.04 && tm.nightAnchor) {
-            const dx = tm.group.position.x - camPanX, dz = tm.group.position.z - camPanZ;
+            const wx = tm.group.position.x + tm.nightAnchor.x;
+            const wz = tm.group.position.z + tm.nightAnchor.z;
             lightCandidates.push({
-              x: tm.group.position.x + tm.nightAnchor.x,
+              x: wx,
               y: tm.group.position.y + tm.nightAnchor.y,
-              z: tm.group.position.z + tm.nightAnchor.z,
-              d2: dx * dx + dz * dz
+              z: wz,
+              d2: wx * wx + wz * wz
             });
           }
         }
@@ -6457,13 +6470,14 @@
         const w = curGridW(), h = curGridH(), cols = curCols(), rows = curRows();
         if (meadow) env.remove(meadow);
         meadowRealTex.repeat.set(cols / 2.2, rows / 2.2);
-        meadow = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.9, h + 0.9), meadowMat);
+        meadow = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.9, h + 0.9, 20, 20), meadowMat);
         meadow.rotation.x = -Math.PI / 2;
         meadow.position.set(0, -0.336, 0); meadow.receiveShadow = true; env.add(meadow);
         while (fenceGroup.children.length) fenceGroup.remove(fenceGroup.children[0]);
         while (territoryBorderGroup.children.length) territoryBorderGroup.remove(territoryBorderGroup.children[0]);
         // Clear, flush-on-grass territory perimeter (dashed golden-cream boundary line + 4 corner boundary posts)
-        const bDashMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.82, depthWrite: false });
+        const bDashMat = new THREE.MeshLambertMaterial({ color: 0xfef08a, transparent: true, opacity: 0.72, depthWrite: false });
+        window._borderDashMat = bDashMat;
         const bDashW = 0.14, dashLen = 0.85, dashStep = 1.35;
         const addDashLine = (x1, z1, x2, z2) => {
           const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
@@ -8128,52 +8142,6 @@
                 foot.position.set(lx, 0.09, bz); inner.add(foot);
               });
             });
-          } else if (type === 'doghouse') {
-            // Cozy Wooden Doghouse on Deck + Tiled Roof + Bone Sign + Red Bowl + Cute Farm Puppy
-            const oakM = tmat(H_TEX.carvedOak, 0xf2d3a2), darkOak = tmat(H_TEX.carvedOak, 0x996438);
-            const roofM = tmat(H_TEX.realRoofTile, 0xffffff), boneM = smat(0xfffbeb);
-            const deck = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.10, 1.62), darkOak));
-            deck.position.set(0, 0.05, 0.06); deck.receiveShadow = true; inner.add(deck);
-            const body = addOutline(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.76, 1.04), oakM));
-            body.position.set(0, 0.48, -0.10); body.castShadow = true; inner.add(body);
-            // Arched dark doorway
-            const door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.05), new THREE.MeshBasicMaterial({ color: 0x241208 }));
-            door.position.set(0, 0.34, 0.41); inner.add(door);
-            const doorArch = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.05, 10), new THREE.MeshBasicMaterial({ color: 0x241208 }));
-            doorArch.rotation.x = Math.PI / 2; doorArch.position.set(0, 0.56, 0.41); inner.add(doorArch);
-            // Gable pitched tiled roof
-            [-1, 1].forEach(s => {
-              const rf = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.09, 1.32), roofM));
-              rf.position.set(s * 0.34, 1.12, -0.06); rf.rotation.z = -s * 0.68; rf.castShadow = true; inner.add(rf);
-            });
-            // White bone signboard above entrance
-            const sign = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.05), boneM));
-            sign.position.set(0, 0.90, 0.45); inner.add(sign);
-            [-0.17, 0.17].forEach(bx => {
-              [-0.04, 0.04].forEach(by => {
-                const kn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), boneM);
-                kn.position.set(bx, 0.90 + by, 0.45); inner.add(kn);
-              });
-            });
-            // Cute golden farm puppy sitting on porch
-            const pupM = smat(0xd99142), earM = smat(0x854d0e);
-            const pBody = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.18, 9, 7), pupM));
-            pBody.scale.set(0.95, 1.05, 1.15); pBody.position.set(0.02, 0.28, 0.52); inner.add(pBody);
-            const pHead = addOutline(new THREE.Mesh(new THREE.SphereGeometry(0.145, 9, 7), pupM));
-            pHead.position.set(0.02, 0.48, 0.60); inner.add(pHead);
-            [-0.12, 0.12].forEach(ex => {
-              const ear = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.08), earM);
-              ear.position.set(0.02 + ex, 0.48, 0.58); ear.rotation.z = ex > 0 ? -0.25 : 0.25; inner.add(ear);
-            });
-            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 5), smat(0x1f2937));
-            nose.position.set(0.02, 0.46, 0.74); inner.add(nose);
-            const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 6, 12), smat(0xdc2626));
-            collar.rotation.x = Math.PI / 2; collar.position.set(0.02, 0.38, 0.57); inner.add(collar);
-            // Red food bowl beside porch
-            const bowl = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.10, 10), smat(0xdc2626)));
-            bowl.position.set(-0.48, 0.15, 0.64); inner.add(bowl);
-            const water = new THREE.Mesh(new THREE.CircleGeometry(0.12, 10), smat(0x38bdf8));
-            water.rotation.x = -Math.PI / 2; water.position.set(-0.48, 0.205, 0.64); inner.add(water);
           } else if (type === 'picnic_table') {
             // Flagstone Patio + A-Frame Carved Oak Picnic Table + Plaid Runner + Golden Pie + Pitcher + Wicker Basket
             const pad = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.055, 1.82), tmat(H_TEX.gardenPaver, 0xeee8dc));
@@ -8212,42 +8180,6 @@
             basket.position.set(-0.46, 0.86, -0.04); basket.rotation.y = 0.22; inner.add(basket);
             const bHandle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 12, Math.PI), darkOak);
             bHandle.position.set(-0.46, 0.96, -0.04); bHandle.rotation.y = 0.22; inner.add(bHandle);
-          } else if (type === 'apple_tree_dec') {
-            // Ornamental Orchard Apple Tree in Stone Planter Ring with Red Apples, Blossoms & Harvest Basket
-            const stoneM = tmat(H_TEX.realStoneWall, 0xe7e1d5), barkM = tmat(H_TEX.logs, 0xd8b896);
-            const leaf1 = smat(0x2f7d24), leaf2 = smat(0x3d942e), leaf3 = smat(0x4ea836);
-            const ring = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.82, 0.20, 12), stoneM));
-            ring.position.y = 0.10; ring.receiveShadow = true; inner.add(ring);
-            const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.21, 12), smat(0x5c3d22));
-            soil.position.y = 0.105; inner.add(soil);
-            // Sculpted trunk & spreading branches
-            const trunk = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.25, 1.34, 9), barkM));
-            trunk.position.y = 0.84; trunk.castShadow = true; inner.add(trunk);
-            [[-0.24, 1.32, 0.12, 0.45], [0.24, 1.36, -0.10, -0.42]].forEach(([bx, by, bz, rz]) => {
-              const br = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, 0.56, 7), barkM);
-              br.position.set(bx, by, bz); br.rotation.z = rz; inner.add(br);
-            });
-            // Lush 5-lobe orchard canopy
-            const puffs = [
-              [0, 2.02, 0, 0.82, leaf2], [-0.52, 1.82, 0.24, 0.56, leaf1],
-              [0.54, 1.84, 0.16, 0.54, leaf3], [0.06, 1.88, -0.46, 0.58, leaf1], [0, 2.48, 0.04, 0.52, leaf3]
-            ];
-            puffs.forEach(([px, py, pz, pr, pm]) => {
-              const pf = addOutline(new THREE.Mesh(new THREE.DodecahedronGeometry(pr, 1), pm));
-              pf.position.set(px, py, pz); pf.castShadow = true; inner.add(pf);
-            });
-            // Bright red apples & tiny white blossoms dotted around canopy
-            [[-0.54,1.76,0.68],[0.46,1.88,0.62],[-0.16,2.14,0.72],[0.58,1.72,-0.16],[-0.62,1.92,-0.12],[0.18,2.42,0.44],[-0.28,1.62,0.52]].forEach(([ax, ay, az], idx) => {
-              const ap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 7, 6), smat(idx % 3 === 0 ? 0xef4444 : 0xdc2626));
-              ap.position.set(ax, ay, az); inner.add(ap);
-            });
-            // Woven harvest basket brimming with apples at roots
-            const bask = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.24, 10), tmat(H_TEX.straw, 0xe8c488)));
-            bask.position.set(0.48, 0.30, 0.44); bask.castShadow = true; inner.add(bask);
-            [[0.44,0.43,0.42],[0.53,0.44,0.45],[0.47,0.43,0.50]].forEach(([ax, ay, az]) => {
-              const ap = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), smat(0xdc2626));
-              ap.position.set(ax, ay, az); inner.add(ap);
-            });
           } else if (type === 'weathervane') {
             // Stone & Timber Pillar + Warm Lantern Bracket + Wrought-Iron Compass Cross + Spinning Gold Rooster Vane
             const stoneM = tmat(H_TEX.realStoneWall, 0xeee8dc), oakM = tmat(H_TEX.carvedOak, 0xdfb98a);
@@ -8288,37 +8220,6 @@
             rTail.position.set(-0.17, 0.22, 0); rTail.rotation.z = 0.45; vane.add(rTail);
             inner.add(vane);
             meta.spinY = vane;
-          } else if (type === 'windmill_mini') {
-            // Charming Decorative Garden Windmill: Stone Base, Timber-Framed Plaster Tower, Glowing Window & Rotating 4 Cloth Sails
-            const stoneM = tmat(H_TEX.realStoneWall, 0xeee8dc), plasterM = tmat(H_TEX.plaster, 0xfff8eb);
-            const oakM = tmat(H_TEX.carvedOak, 0x9b6639), roofM = tmat(H_TEX.realRoofTile, 0xffffff);
-            const sailM = tmat(H_TEX.sailCloth, 0xfffdf5);
-            const base = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.44, 8), stoneM));
-            base.position.y = 0.22; base.castShadow = true; base.receiveShadow = true; inner.add(base);
-            const tower = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.56, 8), plasterM));
-            tower.position.y = 1.22; tower.castShadow = true; inner.add(tower);
-            // Tiny wooden door & glowing cottage window
-            const mDoor = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.40, 0.08), oakM));
-            mDoor.position.set(0, 0.62, 0.56); inner.add(mDoor);
-            const mWin = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.06), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-            mWin.position.set(0, 1.32, 0.48); inner.add(mWin);
-            // Conical tiled cap
-            const cap = addOutline(new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.62, 8), roofM));
-            cap.position.y = 2.28; cap.castShadow = true; inner.add(cap);
-            // Rotating 4-sail windmill rotor
-            const hub = new THREE.Group(); hub.position.set(0, 1.92, 0.50);
-            const hubCap = addOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.16, 8), oakM));
-            hubCap.rotation.x = Math.PI / 2; hub.add(hubCap);
-            for (let i = 0; i < 4; i++) {
-              const armG = new THREE.Group(); armG.rotation.z = (i * Math.PI) / 2;
-              const spar = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.12, 0.045), oakM));
-              spar.position.y = 0.58; armG.add(spar);
-              const cloth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.86, 0.022), sailM));
-              cloth.position.set(0.16, 0.66, 0.01); cloth.castShadow = true; armG.add(cloth);
-              hub.add(armG);
-            }
-            inner.add(hub);
-            meta.rotor = hub;
           } else {
           if (type !== 'coop' && type !== 'pigsty' && type !== 'sprinkler' && type !== 'flowerbed' && type !== 'lantern' && type !== 'well' && type !== 'fountain' && type !== 'statue') {
             const plinth = addOutline(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.22, 1.95), tmat(H_TEX.stone, 0xffffff))); plinth.position.y = 0.11; plinth.castShadow = true; inner.add(plinth);
@@ -10272,7 +10173,7 @@
         return meta;
       }
 
-      const NIGHT_GLOW_TYPES = new Set(['house','market_hall','lantern','bakery','cheese','mill','barn','cowbarn','greenhouse','jam_house','winery','oil_press','pastry_shop','cellar','gazebo','bench','gate','well','scarecrow','flower_arch','campfire','weathervane','windmill_mini']);
+      const NIGHT_GLOW_TYPES = new Set(['house','market_hall','lantern','bakery','cheese','mill','barn','cowbarn','greenhouse','jam_house','winery','oil_press','pastry_shop','cellar','gazebo','bench','gate','well','scarecrow','flower_arch','campfire','weathervane']);
       const CONTACT_SHADOW_SKIP = new Set(['plot','stone_tile','harvester','fence','gate']);
       function decorateTileLighting(meta, type) {
         const sz = tileSizeOf(type);
@@ -11343,22 +11244,41 @@
       }
 
       async function fetchLeaderboardRows(sortBy = 'level') {
+        const base = SB_SYNC.url.replace(/\/rpc\/upsert_player$/, '');
+        const hdrs = { 'apikey': SB_SYNC.key, 'Accept': 'application/json' };
         const orderExpr = sortBy === 'earned'
           ? 'total_earned.desc.nullslast,level.desc.nullslast'
           : 'level.desc.nullslast,total_earned.desc.nullslast';
-        const base = SB_SYNC.url.replace(/\/rpc\/upsert_player$/, '');
-        const endpoint = `${base}/players?select=*&order=${orderExpr}&limit=50`;
-        const resp = await fetch(endpoint, {
-          method: 'GET',
-          headers: {
-            'apikey': SB_SYNC.key,
-            'Accept': 'application/json'
+
+        let raw = null;
+        let lastErr = '';
+
+        // 1) Try SECURITY DEFINER RPC get_leaderboard (same auth path as upsert_player)
+        try {
+          const rRpc = await fetch(`${base}/rpc/get_leaderboard`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SB_SYNC.key, 'Accept': 'application/json' },
+            body: JSON.stringify({})
+          });
+          if (rRpc.ok) raw = await rRpc.json();
+        } catch (_) {}
+
+        // 2) Fallback: direct REST SELECT on players (ordered, then unordered fallback if column name differs)
+        if (!Array.isArray(raw)) {
+          let resp = await fetch(`${base}/players?select=*&order=${orderExpr}&limit=50`, { method: 'GET', headers: hdrs });
+          if (!resp.ok && resp.status === 400) {
+            resp = await fetch(`${base}/players?select=*&limit=50`, { method: 'GET', headers: hdrs });
           }
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const raw = await resp.json();
+          if (!resp.ok) {
+            let bodyTxt = '';
+            try { bodyTxt = (await resp.text()).slice(0, 140); } catch (_) {}
+            throw new Error(`HTTP ${resp.status}${bodyTxt ? ': ' + bodyTxt : ''}`);
+          }
+          raw = await resp.json();
+        }
+
         if (!Array.isArray(raw)) return [];
-        return raw.map(r => ({
+        const mapped = raw.map(r => ({
           id: String(r.vk_id ?? r.player_id ?? r.id ?? ''),
           name: r.name || r.player_name || r.vk_name || 'Фермер',
           farmName: r.farm_name || 'Мой Хутор',
@@ -11368,6 +11288,11 @@
           harvests: Math.max(0, Math.round(Number(r.harvests) || 0)),
           zones: Math.max(1, Math.round(Number(r.zones_count) || 1))
         }));
+        mapped.sort((a, b) => sortBy === 'earned'
+          ? ((b.earned - a.earned) || (b.level - a.level))
+          : ((b.level - a.level) || (b.earned - a.earned))
+        );
+        return mapped.slice(0, 50);
       }
 
       function renderLeaderboardView(rows, errMsg = '') {
@@ -11476,7 +11401,8 @@
           renderLeaderboardView(rows);
         } catch (err) {
           lbLoading = false;
-          renderLeaderboardView([], 'Проверь подключение к интернету или права чтения таблицы players в Supabase.');
+          const detail = (err && err.message) ? ` (${err.message})` : '';
+          renderLeaderboardView([], 'Проверь права чтения таблицы players / RPC get_leaderboard в Supabase' + detail);
         }
       }
 
@@ -11568,7 +11494,7 @@
         tutRing.visible = false;
       }
       function enterGameFromMenu() {
-        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _mcc = document.getElementById('mobileCamControls'); if (_mcc) _mcc.classList.add('cam-visible'); const _qfd = document.getElementById('quickFarmDock'); if (_qfd) _qfd.classList.add('dock-visible'); if (typeof syncPcHintsUI === 'function') syncPcHintsUI(); if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
+        inStartMenu = false; camAng = CAM_ANGLES[camIdx] ?? 0; updateCamera(); const _qfd = document.getElementById('quickFarmDock'); if (_qfd) _qfd.classList.add('dock-visible'); if (typeof syncPcHintsUI === 'function') syncPcHintsUI(); if (typeof updateQuickFarmDock === 'function') updateQuickFarmDock();
         if (typeof syncDailyAndOffline === 'function') {
           const _res = syncDailyAndOffline(false);
           if ((_res && _res.elapsedSec >= 2) || _pendingOfflineRipened > 0) {
@@ -15909,83 +15835,6 @@
       window.addEventListener('pointerup', onPointerEnd);
       window.addEventListener('pointercancel', onPointerEnd);
       const resetTouchPointers = () => { cancelLongPressTimer(); if (touchDragMove) revertTouchDragMove(false, true); activePtrs.clear(); if (typeof keysDown !== 'undefined') keysDown.clear(); renderer.domElement.style.cursor = ''; ptrDownPos = null; isDragging = false; isRotating = false; lastPinchDist = 0; lastPinchMid = null; lastPinchAngle = null; twistAccum = 0; twistUnlocked = false; panVelX = 0; panVelZ = 0; angVel = 0; camHoldDir = 0; };
-      // Wire mobile touch camera rotate pill: tap = silky 45° snap, hold = smooth orbit with glide, horizontal swipe = direct 360° orbit!
-      (function bindMobileCamControls() {
-        const pill = document.getElementById('mobileCamControls');
-        const btnL = document.getElementById('btnCamRotL');
-        const btnR = document.getElementById('btnCamRotR');
-        const btnReset = document.getElementById('btnCamRotReset');
-        if (!pill || !btnL || !btnR || !btnReset) return;
-        let swipePid = null, swipeStartX = 0, swipeLastX = 0, swipeLastTs = 0, didSwipe = false;
-
-        const bindDir = (el, dir) => {
-          let holdTimer = null, didHold = false, active = false;
-          const start = e => {
-            e.preventDefault(); e.stopPropagation();
-            SFX.unlock(); active = true; didHold = false; didSwipe = false; angVel = 0;
-            swipePid = e.pointerId; swipeStartX = swipeLastX = e.clientX; swipeLastTs = performance.now();
-            holdTimer = setTimeout(() => {
-              if (!active || didSwipe) return;
-              didHold = true; camTargetAng = null; camHoldDir = dir;
-            }, 150);
-          };
-          const end = e => {
-            if (!active) return;
-            active = false;
-            if (e) { e.preventDefault(); e.stopPropagation(); }
-            if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-            if (!didHold && !didSwipe) {
-              const base = (camTargetAng !== null) ? camTargetAng : camAng;
-              camTargetAng = base + dir * (Math.PI / 4);
-              SFX.plant();
-            } else if (didHold && !didSwipe) {
-              angVel = dir * 0.65;
-            }
-            camHoldDir = 0;
-            swipePid = null;
-          };
-          el.addEventListener('pointerdown', start);
-          el.addEventListener('pointerup', end);
-          el.addEventListener('pointercancel', end);
-          window.addEventListener('pointerup', ev => { if (active && ev.pointerId === swipePid) end(ev); });
-        };
-        bindDir(btnL, 1);
-        bindDir(btnR, -1);
-
-        btnReset.addEventListener('pointerdown', e => {
-          e.preventDefault(); e.stopPropagation();
-          SFX.unlock(); didSwipe = false;
-          swipePid = e.pointerId; swipeStartX = swipeLastX = e.clientX; swipeLastTs = performance.now();
-        });
-        btnReset.addEventListener('pointerup', e => {
-          e.preventDefault(); e.stopPropagation();
-          if (!didSwipe) {
-            angVel = 0; camHoldDir = 0;
-            const curMod = ((camAng % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-            camTargetAng = camAng - (curMod > Math.PI ? curMod - Math.PI * 2 : curMod);
-            SFX.plant();
-          }
-          swipePid = null;
-        });
-
-        window.addEventListener('pointermove', e => {
-          if (swipePid === null || e.pointerId !== swipePid) return;
-          const totalDx = e.clientX - swipeStartX;
-          if (!didSwipe && Math.abs(totalDx) > 10) {
-            didSwipe = true; camHoldDir = 0; camTargetAng = null;
-          }
-          if (didSwipe) {
-            const now = performance.now();
-            const dtS = Math.max(0.008, Math.min(0.05, (now - swipeLastTs) * 0.001));
-            const dx = e.clientX - swipeLastX;
-            swipeLastX = e.clientX; swipeLastTs = now;
-            const step = -dx * 0.0135;
-            camAng += step;
-            angVel = angVel * 0.5 + (step / dtS) * 0.5;
-            camNeedsSync = true;
-          }
-        });
-      })();
       window.addEventListener('blur', resetTouchPointers);
       document.addEventListener('visibilitychange', () => { if (document.hidden) { resetTouchPointers(); if (typeof SB_SYNC !== 'undefined') SB_SYNC.push(true); } });
       renderer.domElement.addEventListener('wheel', e => {
@@ -16377,11 +16226,15 @@
       let wheelCdTimer = null;
       let wheelBadgeEl = null;
 
+      const WHEEL_MIN_LVL = 2;
+      function isWheelUnlocked() {
+        return (S.level || 1) >= WHEEL_MIN_LVL;
+      }
       function wheelRemainingMs() {
         return Math.max(0, WHEEL_COOLDOWN_MS - (Date.now() - (S.lastWheelSpinAt || 0)));
       }
       function isWheelReady() {
-        return wheelRemainingMs() <= 0;
+        return isWheelUnlocked() && wheelRemainingMs() <= 0;
       }
       function fmtWheelCountdown(ms) {
         const tot = Math.max(0, Math.ceil(ms / 1000));
@@ -16412,12 +16265,15 @@
           wheelBadgeEl._lx = pt.x; wheelBadgeEl._ly = pt.y;
           wheelBadgeEl.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
         }
+        const unlocked = isWheelUnlocked();
         const ready = isWheelReady();
-        const remMin = ready ? 0 : Math.ceil(wheelRemainingMs() / 60000);
-        const sig = ready ? 'ready' : `cd:${Math.floor(remMin / 60)}:${remMin % 60}`;
+        const remMin = (!unlocked || ready) ? 0 : Math.ceil(wheelRemainingMs() / 60000);
+        const sig = !unlocked ? 'locked' : (ready ? 'ready' : `cd:${Math.floor(remMin / 60)}:${remMin % 60}`);
         if (wheelBadgeEl._sig !== sig) {
           wheelBadgeEl._sig = sig;
-          if (ready) {
+          if (!unlocked) {
+            wheelBadgeEl.innerHTML = `<div class="bg-[#291608]/85 border border-amber-300/60 px-2 py-0.5 rounded-xl text-[10px] font-black text-amber-200 whitespace-nowrap cursor-pointer">🔒 Фортуна • Ур. ${WHEEL_MIN_LVL}</div>`;
+          } else if (ready) {
             wheelBadgeEl.innerHTML = `<div class="cartoon-btn bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-[#7c2d12] text-[#291608] px-2.5 py-1 rounded-full text-[11px] font-black shadow-md animate-bounce whitespace-nowrap flex items-center gap-1 cursor-pointer">🎡 Фортуна! 🎁</div>`;
           } else {
             const hh = Math.floor(remMin / 60), mm = remMin % 60;
@@ -16514,6 +16370,11 @@
       }
 
       function openWheelModal() {
+        if (!isWheelUnlocked()) {
+          SFX.err();
+          toast(`🎡 Колесо Фортуны откроется на ${WHEEL_MIN_LVL} уровне!`);
+          return;
+        }
         document.getElementById('wheelResultBox').classList.add('hidden');
         document.getElementById('wheelModal').classList.remove('hidden');
         renderWheelModalUI();
@@ -17125,16 +16986,17 @@
         toast('🔄 Прогресс сброшен!');
       });
       function handleResize() {
-        const vv = window.visualViewport;
-        const w = Math.round(vv ? vv.width : window.innerWidth);
-        const h = Math.round(vv ? vv.height : window.innerHeight);
+        const { w, h } = getViewportSize();
         document.documentElement.style.setProperty('--app-h', h + 'px');
+        renderer.domElement.style.width = '';
+        renderer.domElement.style.height = '';
         camera.aspect = w / Math.max(1, h);
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.25 : 1.5));
-        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice() ? 1.15 : 1.5));
+        renderer.setSize(w, h, false);
         refreshCanvasRect();
         updateCamera();
+        try { renderer.render(scene, camera); } catch (_) {}
       }
       // Mobile browser guards: prevent iOS Safari pinch-zoom page scaling & unlock audio on first touch
       ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
@@ -17185,9 +17047,7 @@
       });
 
       function clampVisiblePopupsOnRotate() {
-        const vv = window.visualViewport;
-        const w = Math.round(vv ? vv.width : window.innerWidth);
-        const h = Math.round(vv ? vv.height : window.innerHeight);
+        const { w, h } = getViewportSize();
         ['buildPopup', 'upgradePopup'].forEach(pid => {
           const el = document.getElementById(pid);
           if (!el || el.classList.contains('hidden')) return;
@@ -17204,24 +17064,38 @@
       }
       let _rotTimers = [];
       function scheduleOrientationResize() {
+        if (typeof resetTouchPointers === 'function') resetTouchPointers();
         _rotTimers.forEach(clearTimeout);
         _rotTimers = [];
         const doSync = () => {
           window.scrollTo(0, 0);
           handleResize();
           clampVisiblePopupsOnRotate();
-          updateLabels();
+          if (typeof updateLabels === 'function') updateLabels();
         };
         doSync();
-        [80, 240, 480].forEach(ms => _rotTimers.push(setTimeout(doSync, ms)));
+        [60, 180, 420, 750].forEach(ms => _rotTimers.push(setTimeout(doSync, ms)));
       }
-      window.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); });
+      window.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); if (typeof updateLabels === 'function') updateLabels(); });
       window.addEventListener('orientationchange', scheduleOrientationResize);
       if (screen.orientation && screen.orientation.addEventListener) {
         screen.orientation.addEventListener('change', scheduleOrientationResize);
       }
+      if (typeof ResizeObserver !== 'undefined' && wrap) {
+        let _roRaf = 0;
+        const _wrapRO = new ResizeObserver(() => {
+          if (_roRaf) return;
+          _roRaf = requestAnimationFrame(() => {
+            _roRaf = 0;
+            handleResize();
+            clampVisiblePopupsOnRotate();
+            if (typeof updateLabels === 'function') updateLabels();
+          });
+        });
+        _wrapRO.observe(wrap);
+      }
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); });
+        window.visualViewport.addEventListener('resize', () => { handleResize(); clampVisiblePopupsOnRotate(); if (typeof updateLabels === 'function') updateLabels(); });
         window.visualViewport.addEventListener('scroll', () => { window.scrollTo(0, 0); });
       }
       handleResize();
